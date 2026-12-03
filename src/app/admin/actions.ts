@@ -164,7 +164,7 @@ export async function excluirCategoria(fd: FormData) {
  */
 function tokenBlob() {
   if (process.env.VERCEL_ENV === "production") return process.env.BLOB_READ_WRITE_TOKEN;
-  return process.env.BLOB_DEV_READ_WRITE_TOKEN ?? process.env.BLOB_READ_WRITE_TOKEN;
+  return process.env.BLOB_DEV_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN;
 }
 
 async function enviarFoto(tenantId: string, foto: FormDataEntryValue | null) {
