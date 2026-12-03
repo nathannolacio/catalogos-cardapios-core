@@ -1,7 +1,7 @@
 ---
 id: 000
 titulo: Fase 2 · índice das specs
-status: aguardando-aprovacao
+status: aprovada
 ---
 
 # Fase 2 · índice das specs
