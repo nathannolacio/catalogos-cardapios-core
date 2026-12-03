@@ -6,9 +6,8 @@ artifact: https://claude.ai/artifact/AphT6q5LpmBRMH8ZwKJD2U
 
 # Telas: Página pública do catálogo (template do front)
 
-Visual de referência, neutro de propósito: cada cliente recebe o visual dela feito à mão, então estas telas fixam
-**estrutura, hierarquia e comportamento**, não a identidade. Fonte Inter, fundo branco, texto quase preto, uma cor de
-destaque (ajustável no artifact) usada só no botão do WhatsApp e no atalho ativo.
+Visual padrão neutro, seguindo `docs/design/_linguagem-visual.md` (tokens tirados das referências do Nathan):
+fundo cinza-claro, cada categoria num cartão branco, uma cor de destaque só na ação principal (WhatsApp).
 
 ## Tema por cliente (decisão do Nathan, 03/12)
 Estas telas, e as do painel, são o **padrão neutro** (branco, preto e no máximo uma cor neutra). Depois de fazer o
@@ -38,16 +37,17 @@ Estados sem tela própria (respondidos nas notas do artifact):
 - Reutilizados: nenhum (primeira tela pública do produto).
 - Novos:
   - **Cabeçalho:** nome do negócio + "Serviços e preços".
-  - **Atalhos de categoria:** pílulas de 44 px, fixas no topo ao rolar, rolagem horizontal quando não cabem; a da seção visível fica preenchida com a cor de destaque.
-  - **Item de serviço:** nome (quebra linha, sem cortar palavra), descrição inteira, miniatura quadrada de 88 px à direita só quando há foto; embaixo, preço · duração à esquerda e botão "Solicitar" (contorno, 44 px) à direita. Itens separados por linha fina, sem caixa.
-  - **Bloco de contato:** botão cheio "Chamar no WhatsApp" + lista com ícone e rótulo (Instagram, Endereço com "Ver no mapa", Horário).
-  - **Estado de mensagem:** ícone em quadrado suave, título, frase, ação opcional, centralizado.
+  - **Atalhos de categoria:** abas de 44 px, fixas no topo ao rolar, rolagem horizontal quando não cabem; a da seção visível fica em fundo branco com borda e sombra leve.
+  - **Cartão de categoria:** título + contagem ("3 serviços"), itens separados por linha fina.
+  - **Item de serviço:** nome (quebra linha, sem cortar palavra), descrição inteira, miniatura de 80 px à direita só quando há foto; embaixo, preço em destaque + etiqueta de duração à esquerda e botão "Solicitar" (secundário) à direita.
+  - **Cartão de contato:** botão cheio "Chamar no WhatsApp" + lista com ícone em quadrado e rótulo (Instagram, Endereço com "Ver no mapa", Horário).
+  - **Estado de mensagem:** ícone em quadrado branco com borda, título, frase, ação opcional, centralizado.
 
 ## Decisões de interação
 - "Outros serviços" entra como **último atalho** quando os atalhos aparecem, para dar acesso direto ao grupo final.
 - No celular o contato fica **no fim** da página; no computador vira uma coluna fixa à direita, sempre visível.
 - "Solicitar" é secundário (contorno) para não competir com o WhatsApp, que é a ação principal da página. O que ele faz é da spec 002.
-- Sem duração, some também o ponto separador; sem descrição, o nome encosta direto no preço.
+- Sem duração, some a etiqueta; sem descrição, o nome encosta direto no preço.
 - Em "Catálogo em montagem" o WhatsApp aparece como botão principal no meio da tela e **não se repete** no bloco de contato abaixo.
 - "Fora do ar" ganha o botão "Tentar de novo" (recarrega a página); "Indisponível" e "Não encontrado" não têm ação.
 - Alvos de toque com no mínimo 44 px; textos secundários em #52525B (contraste 7,7:1 sobre branco).
