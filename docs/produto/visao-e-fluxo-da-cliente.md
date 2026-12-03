@@ -1,7 +1,7 @@
 ---
 status: em-discussao
 dono: produto
-atualizado: 2026-12-03
+atualizado: 2026-12-03 (respostas do Nathan)
 fonte: Plano estratégico (doc de 24 e 25/11) + estado do repositório após a fase 1
 ---
 
@@ -24,8 +24,8 @@ mensalidade de app. A profissional edita tudo sozinha no painel; o Nathan não f
 
 | | **Start** | **Pro** |
 |---|---|---|
-| Mensal (lançamento, travado) | R$ 29,90 | R$ 39,90 |
-| Mensal (depois do lote de lançamento, exemplo) | R$ 39,90 | R$ 59,90 |
+| Mensal (preço de lançamento, travado; também é o preço dos pilotos) | R$ 29,90 | R$ 39,90 |
+| Mensal (depois; o Nathan decide quando encerra o lançamento) | a definir | a definir |
 | Página com front sob medida, serviços e categorias ilimitados, foto, preço e duração | ✓ | ✓ |
 | Painel de edição | ✓ | ✓ |
 | Solicitação com nome e telefone, código (#A12) e envio pelo WhatsApp | ✓ | ✓ |
@@ -37,7 +37,8 @@ mensalidade de app. A profissional edita tudo sozinha no painel; o Nathan não f
 | Números (visitas, solicitações, confirmados) | | ✓ |
 | Preço diferenciado no futuro plano Agenda | | ✓ |
 
-- **Implantação:** R$ 147 no lançamento, R$ 197 depois. Paga 100% no fechamento. **Grátis no anual** (à vista, Pix ou boleto).
+- **Implantação:** R$ 97, paga no fechamento, de preferência por Pix (cartão de crédito também). Sem cortesia.
+- **Só plano mensal.** O plano anual fica para depois, para baixar a barreira de entrada.
 - **Mensalidade:** começa na publicação. Sem fidelidade, sem plano grátis, sem teste grátis. Reajuste anual pelo IPCA (opcional).
 - **Upgrade** imediato, pagando a diferença proporcional. **Downgrade** vale no mês seguinte.
 - **Cancelou, o site sai do ar.** Não há venda do código.
@@ -66,21 +67,20 @@ flowchart TD
   subgraph V["2 · Venda"]
     V1["Envia link + vídeo de 30 s<br/>ou apresenta pessoalmente"] --> V2{"Fechou?"}
     V2 -- "não, após follow-up no 2º e 5º dia" --> V3["Prévia desativada em 30 dias"]
-    V2 -- sim --> V4["Escolhe Start ou Pro<br/>e mensal ou anual"]
-    V4 --> V5["Aceita os termos online"]
-    V5 --> V6["Paga a implantação<br/>R$ 147 · grátis no anual"]
+    V2 -- "sim, no WhatsApp" --> V4["Escolhe Start ou Pro"]
+    V4 --> V6["Paga a implantação<br/>R$ 97 por Pix"]
   end
 
   subgraph I["3 · Implantação (até 5 dias úteis)"]
-    I1["Briefing curto: serviços e preços reais,<br/>fotos, WhatsApp, domínio"] --> I2["Nathan faz o primeiro cadastro<br/>e ajusta o visual"]
-    I2 --> I3["Cliente recebe o acesso ao painel<br/>por e-mail e cria a senha"]
-    I3 --> I4["Primeiro acesso: tutorial guiado"]
-    I4 --> I5{"Aprova a página?<br/>1 rodada de ajustes"}
+    I1["Briefing curto: WhatsApp, contato,<br/>identidade, domínio"] --> I2["Nathan finaliza o front"]
+    I2 --> I5{"Cliente aprova o front?<br/>1 rodada de ajustes"}
     I5 -- ajustes --> I2
   end
 
   subgraph PUB["4 · Publicação"]
-    U1["Nathan publica: status ativo,<br/>sai o noindex, domínio ligado"] --> U2["Começa a mensalidade"]
+    U1["Nathan publica oficialmente o front"] --> U4["Cliente recebe o acesso ao painel<br/>por e-mail, cria a senha e aceita os termos"]
+    U4 --> U5["Primeiro acesso: tutorial guiado"]
+    U5 --> U2["Começa a mensalidade<br/>link do Asaas enviado no WhatsApp"]
     U2 --> U3["Entrega: vídeo e PDF de passo a passo,<br/>imagem de compartilhamento, página de links"]
   end
 
@@ -91,7 +91,7 @@ flowchart TD
   end
 
   subgraph COB["6 · Cobrança mensal"]
-    C1["Lembrete 3 dias antes e no dia"] --> C2{"Pagou?"}
+    C1["Nathan manda o link do Asaas no WhatsApp<br/>(automático depois)"] --> C2{"Pagou?"}
     C2 -- sim --> C1
     C2 -- "3º dia de atraso" --> C3["Aviso"]
     C3 -- "7º dia" --> C4["Status suspenso<br/>site indisponível"]
@@ -131,31 +131,34 @@ Hoje o sistema só tem `previa`, `ativo` e `suspenso`. "Desativada" e "cancelada
 | Acesso ao painel | Sistema envia, cliente cria a senha | E-mail de boas-vindas, tela de criar senha, tutorial | Não. Painel da cliente e Resend são fase 2 |
 | Publicação | Nathan | Site no ar, no `.vercel.app` ou no domínio dela | Status `ativo` existe; publicar o front é manual |
 | Uso diário | Cliente | Painel com serviços, categorias e solicitações | Só no admin do Nathan |
-| Cobrança e suspensão | Manual até ~5 clientes, Asaas na fase 4 | Lembretes, aviso, site fora do ar | Status `suspenso` existe; régua não |
+| Cobrança e suspensão | Manual: link do Asaas no WhatsApp; integração depois | Lembretes, aviso, site fora do ar | Status `suspenso` existe; régua não |
 | Upgrade, downgrade, cancelamento | Cliente pede, Nathan aplica | Recursos do Pro liberados ou bloqueados | Plano `start`/`pro` existe; bloqueio é fase 2 |
 
-## 6. Em aberto
+## 6. Decisões de 03/12
 
-### Perguntas para o Nathan (precisam de resposta antes das specs)
+1. **Acesso ao painel só depois do front aprovado e publicado.** O Nathan monta o front, a cliente aprova, o Nathan publica
+   e então libera o painel. A partir daí a própria cliente cadastra serviços, preços e fotos.
+2. **Cobrança manual no começo.** Implantação por Pix (ou cartão) combinada no WhatsApp. Mensalidade no Asaas, com o Nathan
+   mandando o link de pagamento pelo WhatsApp. A integração do Asaas com o sistema vem depois.
+3. **Preço:** Start R$ 29,90 e Pro R$ 39,90 para os pilotos e o lançamento. O Nathan decide quando o lançamento acaba.
+4. **Implantação a R$ 97, só plano mensal.** Sem anual e sem implantação grátis por enquanto.
 
-1. **Quando a cliente ganha acesso ao painel?** Recomendo **no fechamento**, logo depois de pagar a implantação: ela mesma
-   sobe fotos e confere serviços e preços durante a implantação, e o Nathan só revisa. Isso troca o "Nathan faz o primeiro
-   cadastro" por "Nathan revisa o cadastro", e o tutorial vira parte da implantação. A alternativa é liberar o acesso só na publicação.
-2. **Como é a cobrança até a fase 4?** Recomendo: implantação por Pix ou link avulso do Asaas, mensalidade por assinatura
-   do Asaas criada à mão na publicação, e o Nathan muda o status para suspenso à mão. O painel só mostra o status.
-3. **Preço dos pilotos:** o plano fala em "preço de piloto bem baixo" para os 10 primeiros e em lançamento a R$ 29,90 e
-   R$ 39,90. É o mesmo preço ou os pilotos pagam menos ainda? E o lote de lançamento vai até quantas clientes (10, 15 ou 20)?
+## 7. Em aberto
+
+- **Com que dados o site vai ao ar?** Como a cliente só cadastra depois da publicação, proposta: o site sobe com os serviços
+  reais que o Nathan já pôs na prévia (tirados do Instagram), e ela ajusta no painel. A alternativa é publicar só depois
+  que ela cadastrar.
+- **Quando começa a mensalidade:** proposta, na publicação, mesmo dia em que o painel é liberado.
 
 ### Pontos com proposta (aceitos se o Nathan não contestar)
 
-- **Cliente suspensa entra no painel** e vê um aviso de pagamento com o que fazer; o site público fica fora do ar.
-- **Termos aceitos no primeiro acesso ao painel**, com data e hora gravadas, se a resposta da pergunta 1 for "no fechamento".
-  Antes disso, o aceite vai junto da cobrança da implantação.
-- **Prévia que não fecha** fica oculta (não some do banco) por 30 dias e depois é apagada, com as fotos.
-- **Cancelamento** é um status próprio ("cancelada"), diferente de suspensa: não recebe lembretes e o site sai do ar.
-- **Domínio próprio** é configurado pelo Nathan na implantação; a cliente registra no nome dela no registro.br.
-- **Uma conta por negócio** no painel. Mais de um usuário por cliente fica fora desta versão.
+- **Cliente suspensa entra no painel** e vê um aviso de pagamento; o site público fica fora do ar. Até a automação, o Nathan suspende à mão.
+- **Termos aceitos no primeiro acesso ao painel**, com data e hora gravadas.
+- **Prévia que não fecha** fica oculta por 30 dias e depois é apagada, com as fotos.
+- **Cancelamento** é um status próprio ("cancelada"), diferente de suspensa.
+- **Domínio próprio** é configurado pelo Nathan; a cliente registra no nome dela no registro.br.
+- **Uma conta por negócio** no painel.
 
 ### Fora do MVP (já decidido)
 
-Agenda com horários livres, avaliação, cupom, pagamento no agendamento, login do cliente final, atualização instantânea do site.
+Plano anual, agenda com horários livres, avaliação, cupom, pagamento no agendamento, login do cliente final, atualização instantânea do site.
