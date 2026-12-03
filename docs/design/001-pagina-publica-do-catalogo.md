@@ -10,6 +10,12 @@ Visual de referência, neutro de propósito: cada cliente recebe o visual dela f
 **estrutura, hierarquia e comportamento**, não a identidade. Fonte Inter, fundo branco, texto quase preto, uma cor de
 destaque (ajustável no artifact) usada só no botão do WhatsApp e no atalho ativo.
 
+## Tema por cliente (decisão do Nathan, 03/12)
+Estas telas, e as do painel, são o **padrão neutro** (branco, preto e no máximo uma cor neutra). Depois de fazer o
+front de cada cliente, o Nathan aplica o design system dela por cima, **inclusive no painel**, para dar continuidade
+visual. Por isso o padrão deve ser construído sobre poucos tokens (cores, fonte, raio dos cantos, espaçamento): trocar
+o visual = trocar os tokens, sem mexer na estrutura. Ponto para o Tech Lead considerar no plano.
+
 ## Telas e estados
 | Tela | Estados desenhados |
 |---|---|
