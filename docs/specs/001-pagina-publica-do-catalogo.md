@@ -63,7 +63,7 @@ O botão "Solicitar" de cada serviço aparece nesta spec, mas o que acontece ao 
   atalhos de categoria continuam utilizáveis (rolam na horizontal se não couberem).
 - **Textos longos:** nome de serviço de 80 caracteres ou descrição de 500 → quebram linha, sem sair da tela nem cortar
   palavras pela metade. Descrição aparece inteira.
-- **Mudança de status:** ativo → suspenso some em até 60 s; suspenso → ativo volta em até 60 s; prévia → ativo passa
+- **Mudança de status:** ativo → suspenso some em até 60 s (com a API no ar; ver regra 13); suspenso → ativo volta em até 60 s; prévia → ativo passa
   a ser indexável na próxima atualização.
 
 ## O que muda
@@ -92,7 +92,7 @@ O botão "Solicitar" de cada serviço aparece nesta spec, mas o que acontece ao 
 - [ ] Editar um preço no admin aparece no site em até 60 s, sem republicar.
 - [ ] Em prévia, a página abre pelo link e está marcada para não ser indexada; em ativo, está indexável e o título da aba tem o nome do negócio.
 - [ ] Sem serviços visíveis, aparece "Catálogo em montagem" (em prévia e em ativo), com o botão do WhatsApp só quando houver número cadastrado.
-- [ ] Ao suspender a cliente no admin, em até 60 s a página mostra só "temporariamente indisponível", sem nome nem contato, e não indexável; ao reativar, volta em até 60 s.
+- [ ] Ao suspender a cliente no admin, em até 60 s a página mostra só "temporariamente indisponível", sem nome nem contato, e não indexável; ao reativar, volta em até 60 s. Com a API fora no momento da suspensão, o prazo de 60 s conta a partir da volta da API (regra 13).
 - [ ] Com a API fora do ar depois de um carregamento bem-sucedido, a página continua mostrando a última versão.
 - [ ] Com a API fora do ar e nada guardado, aparece a mensagem de erro amigável.
 - [ ] Identificador de cliente inexistente mostra "Não encontrado".
