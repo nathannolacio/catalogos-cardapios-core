@@ -39,6 +39,15 @@ O **Nathan é o diretor** e aprova: spec (1), telas (2), entrega final (3).
 - **GitHub Issues + Project:** tasks e bugs. Status = coluna do Project: `A fazer | Fazendo | Revisão | QA | Feito | Bloqueada`. Mudar status: `scripts/status.sh N "Coluna"`.
 - Comentários nas issues começam com o papel: `Dev:`, `Tech Lead:`, `QA:`.
 
+## Comandos do GitHub (só REST: `gh issue`/`gh pr` não funcionam nas sessões)
+`R=repos/nathannolacio/catalogos-cardapios-core`
+- Ver issue: `gh api $R/issues/N -q '.title,.body'` · comentários: `gh api $R/issues/N/comments -q '.[].body'`
+- Criar issue: `gh api $R/issues -f title='...' -f body="$(cat arquivo.md)" -f 'labels[]=task'`
+- Comentar: `gh api $R/issues/N/comments -f body='Dev: ...'`
+- Abrir PR: `gh api $R/pulls -f title='...' -f head=BRANCH -f base=main -f body='Closes #N ...'`
+- Ver PR: `gh api $R/pulls/P/files -q '.[].filename'` · diff: `git fetch origin BRANCH && git diff main...FETCH_HEAD`
+- Mudar status: `scripts/status.sh N "Coluna"` (troca o label `status:*`; uma Action atualiza o quadro)
+
 ## Regras do processo
 - Comunicação por documentos e issues, não por conversa. O que não está escrito não foi decidido.
 - Só o `produto` muda escopo.

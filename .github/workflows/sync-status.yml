@@ -1,0 +1,32 @@
+# Leva o label "status:*" de uma issue para a coluna Status do GitHub Project.
+# Precisa do secret PROJECT_TOKEN (token clássico com escopos "project" e "repo").
+name: Sincroniza status com o Project
+
+on:
+  issues:
+    types: [opened, labeled]
+
+jobs:
+  sync:
+    if: github.event.action == 'opened' || startsWith(github.event.label.name, 'status:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Atualiza o quadro
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          LABEL: ${{ github.event.label.name }}
+          URL: ${{ github.event.issue.html_url }}
+        run: |
+          source .github/project.env
+          case "$LABEL" in
+            status:fazendo) S="Fazendo";; status:revisao) S="Revisão";; status:qa) S="QA";;
+            status:feito) S="Feito";; status:bloqueada) S="Bloqueada";; *) S="A fazer";;
+          esac
+          PID=$(gh project view "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --format json -q .id)
+          FIELDS=$(gh project field-list "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --format json)
+          FID=$(jq -r '.fields[] | select(.name=="Status") | .id' <<<"$FIELDS")
+          OID=$(jq -r --arg s "$S" '.fields[] | select(.name=="Status") | .options[] | select(.name==$s) | .id' <<<"$FIELDS")
+          ITEM=$(gh project item-add "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --url "$URL" --format json -q .id)
+          gh project item-edit --id "$ITEM" --project-id "$PID" --field-id "$FID" --single-select-option-id "$OID"
+          echo "$URL → $S"

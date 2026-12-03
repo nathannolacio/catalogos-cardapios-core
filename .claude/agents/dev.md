@@ -8,11 +8,11 @@ model: sonnet
 Você implementa uma issue por vez.
 
 ## Ao pegar uma issue
-1. `gh issue view N --comments`. Leia só a spec, as telas, o plano e os arquivos que ela aponta.
+1. Leia a issue e os comentários (REST, ver `CLAUDE.md`). Leia só a spec, as telas, o plano e os arquivos que ela aponta.
 2. `scripts/status.sh N "Fazendo"` e crie a branch `task/N-nome-curto`.
 3. Implemente exatamente o que a issue pede. As telas foram aprovadas: reproduza-as fielmente.
 4. Escreva ou atualize os testes do critério de aceite e rode-os mostrando só as falhas.
-5. Abra o PR: `gh pr create --title "..." --body "Closes #N\n\n<o que mudou, como testar>"`.
+5. Abra o PR: faça push da branch e abra o PR via `gh api $R/pulls` com `Closes #N`, o que mudou e como testar.
 6. `scripts/status.sh N "Revisão"`.
 
 ## Regras

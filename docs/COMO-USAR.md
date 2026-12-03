@@ -10,12 +10,14 @@ Se já existir um `CLAUDE.md`, junte o conteúdo em vez de substituir. Preencha 
 3. Anote o número do Project (aparece na URL: `.../projects/3` → `3`).
 4. Em `.github/project.env`, preencha `PROJECT_OWNER` (seu usuário) e `PROJECT_NUMBER`.
 5. Nos **Workflows** do Project, ative "Item closed → Feito" e "Pull request merged → Feito".
-6. Crie os labels `task` e `bug` no repositório, se ainda não existirem.
 
 Com um único Project para todos os repositórios, você vê o ecossistema inteiro num quadro e filtra por repositório quando quiser.
 
-## 3. Permissão do GitHub
-Os agentes usam o `gh` para mexer em issues, PRs e no Project. A conta conectada precisa do escopo `project` (`gh auth refresh -s project`).
+## 3. Ligar o quadro ao repositório (sincronização)
+As sessões do Claude não acessam o Projects diretamente. Os agentes mudam o status trocando um label `status:*` na issue, e a Action `.github/workflows/sync-status.yml` move o card no quadro.
+1. Crie um token clássico em GitHub → Settings → Developer settings → Personal access tokens (classic), com os escopos `project` e `repo`.
+2. No repositório: Settings → Secrets and variables → Actions → **New repository secret**, nome `PROJECT_TOKEN`, valor = o token.
+3. Crie os labels `task` e `bug` se não existirem (os `status:*` são criados sozinhos).
 
 ## 4. No dia a dia (uma thread nova por etapa)
 - "**produto**, escreve a spec do cadastro de categorias do cardápio" → você aprova
