@@ -46,7 +46,9 @@ O botão "Solicitar" de cada serviço aparece nesta spec, mas o que acontece ao 
 12. **Status suspenso:** a página mostra só "Este catálogo está temporariamente indisponível." Sem serviços, sem
     contato, sem nome do negócio, e não indexável. Volta ao normal em até 60 s depois que o Nathan reativa.
 13. **API fora do ar:** a página continua mostrando a **última versão boa** que conseguiu carregar. Uma resposta de
-    "suspenso" não é falha: a suspensão vale mesmo que exista versão guardada.
+    "suspenso" não é falha: a suspensão vale mesmo que exista versão guardada. Se a cliente for suspensa enquanto a
+    API está fora, a página não tem como saber: continua com a última versão boa e passa a mostrar "indisponível" em
+    até 60 s depois que a API volta. Manter o site de pé vale mais que suspender na hora, porque a suspensão é manual.
 14. **Plano:** nesta spec, Start e Pro veem a mesma página. Diferenças de plano são da spec 006.
 
 ## Casos de borda
@@ -83,13 +85,13 @@ O botão "Solicitar" de cada serviço aparece nesta spec, mas o que acontece ao 
 ## Pronto quando
 - [ ] Com serviços cadastrados, a página mostra categorias e serviços ativos na ordem do painel, com nome, descrição, preço ou "Sob consulta", duração formatada e foto.
 - [ ] Serviço inativo, serviço de categoria inativa e categoria sem serviço ativo não aparecem.
-- [ ] Serviço sem categoria aparece em "Outros serviços", no fim.
+- [ ] Serviço sem categoria aparece em "Outros serviços", no fim; se nenhum serviço tiver categoria, aparece uma lista única sem título.
 - [ ] Serviço sem foto não deixa espaço vazio; foto com link quebrado não mostra ícone quebrado.
 - [ ] Com 2+ categorias aparecem atalhos que levam à categoria; com 1 não aparecem.
 - [ ] O bloco de contato mostra só os campos preenchidos; o botão do WhatsApp abre conversa com o número do negócio.
 - [ ] Editar um preço no admin aparece no site em até 60 s, sem republicar.
 - [ ] Em prévia, a página abre pelo link e está marcada para não ser indexada; em ativo, está indexável e o título da aba tem o nome do negócio.
-- [ ] Sem serviços visíveis, aparece "Catálogo em montagem" com o botão do WhatsApp (em prévia e em ativo).
+- [ ] Sem serviços visíveis, aparece "Catálogo em montagem" (em prévia e em ativo), com o botão do WhatsApp só quando houver número cadastrado.
 - [ ] Ao suspender a cliente no admin, em até 60 s a página mostra só "temporariamente indisponível", sem nome nem contato, e não indexável; ao reativar, volta em até 60 s.
 - [ ] Com a API fora do ar depois de um carregamento bem-sucedido, a página continua mostrando a última versão.
 - [ ] Com a API fora do ar e nada guardado, aparece a mensagem de erro amigável.
