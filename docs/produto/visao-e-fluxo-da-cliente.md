@@ -145,9 +145,9 @@ Hoje o sistema só tem `previa`, `ativo` e `suspenso`. "Desativada" e "cancelada
 
 ## 7. Em aberto
 
-- **Com que dados o site vai ao ar?** Como a cliente só cadastra depois da publicação, proposta: o site sobe com os serviços
-  reais que o Nathan já pôs na prévia (tirados do Instagram), e ela ajusta no painel. A alternativa é publicar só depois
-  que ela cadastrar.
+- **O site vai ao ar sem produtos.** A prévia usa serviços de exemplo só para a cliente ver como fica. Antes de publicar,
+  o Nathan apaga os exemplos e o catálogo sobe vazio para a cliente cadastrar os dela. Proposta: enquanto não houver
+  nenhum serviço, a página pública mostra um aviso "Catálogo em montagem" com o WhatsApp, em vez de uma lista vazia.
 - **Quando começa a mensalidade:** proposta, na publicação, mesmo dia em que o painel é liberado.
 
 ### Pontos com proposta (aceitos se o Nathan não contestar)
