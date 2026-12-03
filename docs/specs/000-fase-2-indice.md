@@ -21,7 +21,7 @@ O Nathan aprova **uma spec por vez**, nesta ordem.
 | 001 | Página pública do catálogo | Template do front: vitrine por categoria, contato, estados prévia, ativo, vazio ("Catálogo em montagem"), suspenso e API fora do ar | Fase 1 |
 | 002 | Solicitação pelo WhatsApp | No template: escolher serviço, nome e telefone com aviso de privacidade e "concordo", código #A12, abrir o WhatsApp; o aparelho lembra o cliente | 001 |
 | 003 | Publicação e acesso da cliente | No admin, o Nathan publica (confere que os exemplos saíram, muda para ativo) e libera o acesso; e-mail de convite, criar senha, aceite dos termos com data e hora, entrar, sair, recuperar senha | Fase 1 (pode correr em paralelo com 001 e 002) |
-| 004 | Painel da cliente: catálogo e dados | A cliente edita os dados do negócio, categorias e serviços (foto, preço, duração, ordem, ativo) | 003 |
+| 004 | Painel da cliente: catálogo e dados | A cliente edita os dados do negócio, categorias e serviços (foto, preço, duração, ordem, ativo); categoria é opcional | 003 |
 | 005 | Solicitações no painel da cliente | Lista de solicitações, marcar Confirmado ou Não enviou, selo de pendentes | 002, 004 |
 | 006 | Planos e suspensão | O que o Start vê bloqueado e como aparece ("Disponível no Pro"); troca de plano pelo Nathan; cliente suspensa vê aviso de pagamento no painel | 001, 004, 005 |
 
@@ -43,11 +43,12 @@ O Nathan aprova **uma spec por vez**, nesta ordem.
 | Onboarding guiado / tutorial no primeiro acesso | Fase 4 |
 | Números do Pro (visitas, solicitações, confirmados) | Fase 4 |
 | Promoções programadas (de/por, selo, datas) | Fase 4 |
-| Destaques e faixa de aviso do Pro. **Proposta (confirmar com o Nathan):** ir junto com as promoções na fase 4, para a 006 não crescer | Fase 4 |
-| Status "desativada" (prévia que não fechou em 30 dias) e "cancelada"; apagar prévia e fotos. Até lá o Nathan suspende ou apaga à mão. **Proposta (confirmar com o Nathan)** | Fase 3 |
+| Destaques e faixa de aviso do Pro: vão junto com as promoções | Fase 4 |
+| Status "desativada" (prévia que não fechou em 30 dias) e "cancelada"; apagar prévia e fotos. Até lá o Nathan suspende ou apaga à mão. | Fase 3 |
 | Página de links para a bio, imagem de compartilhamento, vídeo e PDF de passo a passo (kit de entrega). **Proposta (confirmar com o Nathan)** | Fase 3 (feito à mão nos pilotos), kit em série na fase 5 |
 | Mais de um login por negócio | Fora do MVP (decidido: uma conta por negócio) |
 | Atualização instantânea do site (hoje até 60 s), login do cliente final, plano anual, agenda | Fora do MVP (já decidido) |
 
 ## Histórico
 - 2026-12-03: criada
+- 2026-12-03: Nathan confirmou destaques e faixa de aviso na fase 4, desativada e cancelada na fase 3, e categoria opcional

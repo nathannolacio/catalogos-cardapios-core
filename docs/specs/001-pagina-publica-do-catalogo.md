@@ -28,17 +28,17 @@ O botão "Solicitar" de cada serviço aparece nesta spec, mas o que acontece ao 
 2. **O que aparece:** só categorias ativas e só serviços ativos. Serviço ativo dentro de categoria inativa não aparece.
    Categoria sem nenhum serviço ativo não aparece.
 3. **Ordem:** categorias pela ordem definida no painel; serviços pela ordem definida dentro da categoria.
-4. **Serviço sem categoria** aparece num grupo final chamado "Outros serviços". **Proposta (confirmar com o Nathan).**
+4. **Categoria é opcional.** A profissional pode separar os serviços por categoria ou não usar categoria nenhuma. **Serviço sem categoria** aparece num grupo final chamado "Outros serviços".
    Se só existirem serviços sem categoria, eles aparecem numa lista única, sem título de grupo.
 5. **Cada serviço mostra:** nome; descrição, se houver; preço em reais (ex.: "R$ 80,00") ou "Sob consulta" quando
    não houver preço; duração, se houver, no formato "40 min", "1 h" ou "1 h 30 min"; foto, se houver; botão "Solicitar".
-   Sem foto, o cartão aparece sem espaço vazio de imagem. Preço zero aparece como "Gratuito". **Proposta (confirmar com o Nathan).**
+   Sem foto, o cartão aparece sem espaço vazio de imagem. Preço zero aparece como "Gratuito".
 6. **Atalhos de categoria** no topo quando houver 2 ou mais categorias visíveis; tocar leva à categoria.
 7. **Contato:** botão do WhatsApp (abre uma conversa com o negócio, sem mensagem pronta), Instagram, endereço com link
    para o mapa e horário de funcionamento. Campo não preenchido não aparece (nem o rótulo).
 8. **Atualização:** mudanças feitas no painel aparecem no site em até 60 s, sem republicar.
 9. **Status prévia:** a página abre normalmente pelo link, mas **não pode ser indexada** por buscadores. Sem selo
-   ou tarja visível de "prévia", para não atrapalhar a venda. **Proposta (confirmar com o Nathan).**
+   ou tarja visível de "prévia", para não atrapalhar a venda. Se o Nathan sentir falta, um selo entra depois.
 10. **Status ativo:** a página pode ser indexada. Título da aba e descrição para buscadores e compartilhamento
     usam o nome do negócio (ex.: "Studio Ana · serviços e preços").
 11. **Catálogo vazio** (nenhum serviço visível, em prévia ou ativo): em vez da lista, mostra "Catálogo em montagem",
@@ -101,3 +101,4 @@ O botão "Solicitar" de cada serviço aparece nesta spec, mas o que acontece ao 
 
 ## Histórico
 - 2026-12-03: criada
+- 2026-12-03: Nathan confirmou categoria opcional, "Gratuito" para preço zero, prévia sem selo e suspensa sem nome nem contato
