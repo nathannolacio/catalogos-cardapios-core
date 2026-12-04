@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
-import { put, del } from "@vercel/blob";
 import { db } from "@/db";
 import { tenants, categorias, servicos, solicitacoes } from "@/db/schema";
 import { exigirAdmin } from "@/lib/admin";
+import { apagarFotos, enviarFoto } from "@/lib/fotos";
 import { lerInteiro, lerPreco, slugify, texto } from "@/lib/formato";
 
 export type Resultado = { ok?: boolean; erro?: string } | undefined;
@@ -157,42 +157,6 @@ export async function excluirCategoria(fd: FormData) {
 }
 
 // ---------- Serviços ----------
-
-/**
- * Production usa o store de prod (BLOB_READ_WRITE_TOKEN).
- * Preview e Development usam o store de dev (BLOB_DEV_READ_WRITE_TOKEN), se existir.
- */
-function tokenBlob() {
-  if (process.env.VERCEL_ENV === "production") return process.env.BLOB_READ_WRITE_TOKEN;
-  return process.env.BLOB_DEV_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN;
-}
-
-async function enviarFoto(tenantId: string, foto: FormDataEntryValue | null) {
-  if (!(foto instanceof File) || foto.size === 0) return undefined;
-  if (!foto.type.startsWith("image/")) throw new Error("A foto precisa ser uma imagem.");
-  const token = tokenBlob();
-  if (!token) {
-    throw new Error("Upload de fotos indisponível: falta configurar o Vercel Blob.");
-  }
-  const ext = foto.type === "image/webp" ? "webp" : foto.type === "image/png" ? "png" : "jpg";
-  const blob = await put(`servicos/${tenantId}/${crypto.randomUUID()}.${ext}`, foto, {
-    access: "public",
-    contentType: foto.type,
-    token,
-  });
-  return blob.url;
-}
-
-async function apagarFotos(urls: (string | null | undefined)[]) {
-  const validas = urls.filter((u): u is string => !!u && u.includes(".blob.vercel-storage.com"));
-  const token = tokenBlob();
-  if (!validas.length || !token) return;
-  try {
-    await del(validas, { token });
-  } catch (e) {
-    console.error("Falha ao apagar fotos do Blob", e);
-  }
-}
 
 function dadosServico(fd: FormData) {
   const nome = texto(fd.get("nome"));

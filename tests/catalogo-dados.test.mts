@@ -132,3 +132,92 @@ test("tenant suspenso: escrita recusada com a mensagem de só leitura", () => {
   const d = decidirAcesso({ temSessao: true, role: "cliente", tenantId: A, tenantStatus: "suspenso", termosAceitos: true, escrita: true });
   assert.deepEqual(d, { tipo: "erro", mensagem: MSG_SUSPENSA });
 });
+
+// ---------- Serviços (#33) ----------
+
+const sv = (o: Record<string, string> = {}) => ({ nome: "Corte", preco: "45,90", duracaoMin: "30", ...o });
+const lista = async (t: string, cat: string | null) =>
+  (await db.select().from(servicos).where(eq(servicos.tenantId, t))).filter((s) => s.categoriaId === cat).sort((a, b) => a.ordem - b.ordem);
+
+test("serviço: limites da r13", () => {
+  const r = (o: Record<string, string | boolean> = {}) =>
+    c.servicoSchema.safeParse({ nome: "Corte", descricao: "", sobConsulta: false, preco: "10", duracaoMin: "", categoriaId: "", ativo: true, ...o });
+  assert.equal(r({ nome: "A" }).success, false);
+  assert.equal(r({ nome: "x".repeat(81) }).success, false);
+  assert.equal(r({ descricao: "x".repeat(501) }).success, false);
+  assert.equal(r({ preco: "0" }).data?.precoCentavos, 0); // zero aceito
+  assert.equal(r({ preco: "45,90" }).data?.precoCentavos, 4590);
+  assert.equal(r({ preco: "99999,99" }).data?.precoCentavos, 9999999);
+  assert.equal(r({ preco: "100000" }).success, false);
+  assert.equal(r({ preco: "" }).success, false);
+  assert.equal(r({ preco: "", sobConsulta: true }).data?.precoCentavos, null); // sob consulta
+  assert.equal(r({ duracaoMin: "" }).data?.duracaoMin, null);
+  assert.equal(r({ duracaoMin: "3" }).success, false);
+  assert.equal(r({ duracaoMin: "7" }).success, false);
+  assert.equal(r({ duracaoMin: "725" }).success, false);
+  assert.equal(r({ duracaoMin: "5" }).data?.duracaoMin, 5);
+  assert.equal(r({ duracaoMin: "720" }).data?.duracaoMin, 720);
+});
+
+test("serviço: categoria de outro tenant é recusada; novo entra no fim", async () => {
+  const [catA] = await db.insert(categorias).values({ tenantId: A, nome: "SvA" }).returning();
+  const [catB] = await db.insert(categorias).values({ tenantId: B, nome: "SvB" }).returning();
+  const ruim = await c.criarServico(A, sv({ categoriaId: catB.id }));
+  assert.ok("erro" in ruim && ruim.campos?.categoriaId);
+  assert.ok("ok" in (await c.criarServico(A, sv({ nome: "Um", categoriaId: catA.id }))));
+  assert.ok("ok" in (await c.criarServico(A, sv({ nome: "Dois", categoriaId: catA.id }))));
+  assert.deepEqual((await lista(A, catA.id)).map((s) => [s.nome, s.ordem]), [["Um", 0], ["Dois", 1]]);
+});
+
+test("serviço: mudar de categoria vai para o fim da nova; outro tenant não altera nada", async () => {
+  const [x] = await db.insert(categorias).values({ tenantId: A, nome: "SvX" }).returning();
+  const [y] = await db.insert(categorias).values({ tenantId: A, nome: "SvY" }).returning();
+  await c.criarServico(A, sv({ nome: "X1", categoriaId: x.id }));
+  await c.criarServico(A, sv({ nome: "Y1", categoriaId: y.id }));
+  await c.criarServico(A, sv({ nome: "Y2", categoriaId: y.id }));
+  const [x1] = await lista(A, x.id);
+  assert.ok("ok" in (await c.salvarServico(A, x1.id, sv({ nome: "X1", categoriaId: y.id }))));
+  assert.deepEqual((await lista(A, y.id)).map((s) => s.nome), ["Y1", "Y2", "X1"]);
+  // sem trocar de categoria mantém a posição
+  const [y1] = await lista(A, y.id);
+  await c.salvarServico(A, y1.id, sv({ nome: "Y1b", categoriaId: y.id }));
+  assert.deepEqual((await lista(A, y.id)).map((s) => s.nome), ["Y1b", "Y2", "X1"]);
+  // mover
+  assert.equal(await c.moverItem(A, "servicos", y1.id, "baixo"), true);
+  assert.deepEqual((await lista(A, y.id)).map((s) => s.nome), ["Y2", "Y1b", "X1"]);
+
+  // tenant B tentando mexer em serviço de A
+  assert.ok("erro" in (await c.salvarServico(B, y1.id, sv({ nome: "Hack" }))));
+  assert.ok("erro" in (await c.ativarServico(B, y1.id, false)));
+  assert.ok("erro" in (await c.apagarServico(B, y1.id)));
+  const [depois] = await db.select().from(servicos).where(eq(servicos.id, y1.id));
+  assert.equal(depois.nome, "Y1b");
+  assert.equal(depois.ativo, true);
+});
+
+test("serviço: ativar/desativar e apagar", async () => {
+  await c.criarServico(A, sv({ nome: "Temp" }));
+  const [s] = (await db.select().from(servicos).where(eq(servicos.nome, "Temp")));
+  await c.ativarServico(A, s.id, false);
+  assert.equal((await db.select().from(servicos).where(eq(servicos.id, s.id)))[0].ativo, false);
+  assert.deepEqual(await c.apagarServico(A, s.id), { ok: true });
+  assert.equal((await db.select().from(servicos).where(eq(servicos.id, s.id))).length, 0);
+});
+
+test("foto: não imagem e acima de 2 MB são recusadas no servidor; falha de upload salva sem foto", async () => {
+  const grande = new File([new Uint8Array(2 * 1024 * 1024 + 1)], "a.jpg", { type: "image/jpeg" });
+  const pdf = new File(["x"], "a.pdf", { type: "application/pdf" });
+  const gif = new File(["x"], "a.gif", { type: "image/gif" });
+  for (const f of [grande, pdf, gif]) {
+    const r = await c.criarServico(A, { ...sv({ nome: "ComFoto" }), foto: f });
+    assert.ok("erro" in r && r.campos?.foto);
+  }
+  assert.equal((await db.select().from(servicos).where(eq(servicos.nome, "ComFoto"))).length, 0);
+  // arquivo válido, mas sem Blob configurado: salva sem foto e avisa
+  delete process.env.BLOB_READ_WRITE_TOKEN;
+  delete process.env.BLOB_DEV_READ_WRITE_TOKEN;
+  const ok = new File(["x"], "a.png", { type: "image/png" });
+  const r = await c.criarServico(A, { ...sv({ nome: "SemBlob" }), foto: ok });
+  assert.deepEqual(r, { ok: true, aviso: "O serviço foi salvo sem a foto." });
+  assert.equal((await db.select().from(servicos).where(eq(servicos.nome, "SemBlob")))[0].fotoUrl, null);
+});

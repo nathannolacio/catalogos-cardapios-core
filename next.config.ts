@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   experimental: {
     serverActions: {
-      bodySizeLimit: "4mb", // upload de fotos já comprimidas no navegador
+      bodySizeLimit: "3mb", // foto de até 2 MB (ADR-008) + campos do formulário
     },
   },
   serverExternalPackages: ["@electric-sql/pglite"],
