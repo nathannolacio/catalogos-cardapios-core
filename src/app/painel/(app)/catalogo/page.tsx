@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, asc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { categorias, servicos } from "@/db/schema";
 import { exigirCliente } from "@/lib/cliente";
@@ -19,7 +19,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   // Mesma ordem usada por moverItem (ordem, criação, id).
   const [cats, servs] = await Promise.all([
     db.select().from(categorias).where(eq(categorias.tenantId, tenant.id)).orderBy(asc(categorias.ordem), asc(categorias.createdAt), asc(categorias.id)),
-    db.select().from(servicos).where(and(eq(servicos.tenantId, tenant.id))).orderBy(asc(servicos.ordem), asc(servicos.createdAt), asc(servicos.id)),
+    db.select().from(servicos).where(eq(servicos.tenantId, tenant.id)).orderBy(asc(servicos.ordem), asc(servicos.createdAt), asc(servicos.id)),
   ]);
 
   const titulo = <h1 className="m-0 text-2xl font-bold tracking-tight md:text-[26px]">Catálogo</h1>;

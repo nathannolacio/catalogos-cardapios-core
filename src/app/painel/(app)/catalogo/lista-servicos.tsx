@@ -79,8 +79,8 @@ export function ListaServicos({ grupos, somenteLeitura }: { grupos: GrupoServico
                   <Miniatura item={it} lado={44} />
                   <span className="min-w-0 flex-1">
                     <span className={`block truncate text-[15px] font-semibold ${it.ativo ? "" : "text-[#71717A]"}`}>{it.nome}</span>
-                    <span className="mt-0.5 flex items-center gap-1.5 text-[13px] text-[#52525B]">
-                      <span className="truncate">{[it.preco, it.duracao].filter(Boolean).join(" · ")}</span>
+                    <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-[#52525B]">
+                      <span className="whitespace-nowrap">{[it.preco, it.duracao].filter(Boolean).join(" · ")}</span>
                       {!it.ativo && <span className="inline-flex h-5 shrink-0 items-center rounded-full border border-[#E4E4E7] bg-[#F4F4F5] px-[7px] text-[11px] font-semibold text-[#52525B]">Desativado</span>}
                     </span>
                   </span>
