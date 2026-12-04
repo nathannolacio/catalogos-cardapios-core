@@ -98,3 +98,4 @@ mesmo nos dois planos. A visão agrupada por cliente é do Pro (006).
 ## Histórico
 - 2026-12-04: criada
 - 2026-12-04: aprovada pelo Nathan, com as propostas como estão
+- 2026-12-04: Nathan revisou e aprovou as propostas

@@ -48,8 +48,9 @@ senha. Ela entrega só a casca do painel; o conteúdo vem nas specs 004 e 005.
 7. **Situação do acesso no admin:** "Sem acesso" (prévia), "Convite enviado em dd/mm, vale até dd/mm", "Convite
    expirado", "Acesso ativo, termos aceitos em dd/mm/aaaa hh:mm, último acesso em dd/mm".
 8. **Reenviar convite:** disponível enquanto a senha não foi criada. Manda um link novo e invalida o anterior.
-9. **Copiar link do convite:** o Nathan copia o link válido para mandar pelo WhatsApp, caso o e-mail caia no spam ou
-   não chegue. Copiar não invalida nada. **Proposta (confirmar com o Nathan).**
+9. **Copiar link do convite:** o Nathan copia um link para mandar pelo WhatsApp, caso o e-mail caia no spam ou não
+   chegue. Por segurança o sistema não guarda o link, então copiar gera um convite novo, com nova validade de 7 dias, e
+   o link anterior deixa de valer. Vale o último link copiado ou enviado. (Decidido pelo Nathan em 04/12.)
 10. **Envio que falha:** o admin mostra "Não foi possível enviar o e-mail" e oferece reenviar. A publicação continua
     feita.
 
@@ -66,7 +67,9 @@ senha. Ela entrega só a casca do painel; o conteúdo vem nas specs 004 e 005.
 14. **Termos de uso:** o texto fica numa página pública fixa, escrita e mantida pelo Nathan; o conteúdo jurídico não
     faz parte desta spec. **Proposta (confirmar com o Nathan).** No primeiro acesso, logo depois de criar a senha, a
     cliente vê "Li e aceito os termos de uso", com link para essa página. Sem aceitar, ela não chega ao painel e só
-    pode sair. O aceite grava data e hora e aparece no admin (regra 7).
+    pode sair. O aceite grava data e hora e aparece no admin (regra 7). O texto final dos termos é escrito pelo Nathan
+    antes da primeira publicação de uma cliente real. Quando o Nathan mudar os termos, a cliente precisa aceitar a
+    versão nova no próximo acesso (task própria, depois da fase 2). (Decidido pelo Nathan em 04/12.)
 15. **Entrar:** com e-mail e senha. Qualquer falha, inclusive e-mail sem conta, convite não aceito ou senha errada,
     mostra a mesma mensagem: "E-mail ou senha incorretos." Assim ninguém descobre quem é cliente.
 16. **Tentativas:** depois de 5 senhas erradas em 15 minutos para o mesmo e-mail, novas tentativas ficam bloqueadas
@@ -90,8 +93,9 @@ senha. Ela entrega só a casca do painel; o conteúdo vem nas specs 004 e 005.
     se a senha nunca foi criada, um convite novo é enviado. **Proposta (confirmar com o Nathan).**
 25. **E-mails:** em português, sem nenhuma senha no texto. Responder ao e-mail chega ao suporte. Enquanto o produto
     não tem nome, o e-mail de suporte (respostas) é o e-mail pessoal do Nathan, guardado na configuração e não no
-    código nem nos documentos. O remetente usa o domínio do Nathan, `nathannolacio.dev`, por um subdomínio só para
-    e-mails verificado no Resend (o Resend não envia em nome de um Gmail). Exemplo: "Cardápios <nao-responda@{subdomínio}>".
+    código nem nos documentos. O remetente usa o domínio do Nathan, `nathannolacio.dev`, que já está verificado no Resend
+    (o Resend não envia em nome de um Gmail): "Cardápios <contato@nathannolacio.dev>", porque a resposta chega de fato
+    ao suporte. (Decidido pelo Nathan em 04/12.)
     Quando o produto ganhar nome e domínio próprio, o remetente muda sem mudar as regras. (Decidido pelo Nathan em 04/12.)
 
 ## Casos de borda
@@ -120,7 +124,6 @@ senha. Ela entrega só a casca do painel; o conteúdo vem nas specs 004 e 005.
 
 ## Fora desta versão
 - Tutorial guiado no primeiro acesso (fase 4).
-- Novo aceite quando o Nathan mudar os termos; versões dos termos.
 - Cliente trocar o próprio e-mail ou a senha de dentro do painel (troca de senha só pelo "Esqueci a senha").
 - Mais de um login por negócio; Nathan "entrar como" a cliente.
 - Login com Google, código por SMS ou WhatsApp, verificação em duas etapas.
@@ -136,7 +139,7 @@ senha. Ela entrega só a casca do painel; o conteúdo vem nas specs 004 e 005.
 - [ ] O link do convite leva a Criar senha; senha com menos de 8 caracteres ou igual ao e-mail é recusada.
 - [ ] Depois de criar a senha, aparece a tela de termos; sem aceitar não se chega ao painel; ao aceitar, o admin mostra a data e a hora do aceite.
 - [ ] O link do convite usado uma vez, aberto depois de 7 dias ou substituído por um reenvio mostra "Este link não vale mais.".
-- [ ] "Reenviar convite" invalida o link anterior; "Copiar link do convite" copia um link que funciona.
+- [ ] "Reenviar convite" e "Copiar link do convite" geram um link que funciona e invalidam o anterior.
 - [ ] Trocar o e-mail antes da senha criada manda convite ao e-mail novo e invalida o antigo; trocar depois faz o login funcionar só com o e-mail novo e manda um aviso ao antigo.
 - [ ] E-mail já usado por outra conta é recusado com a mensagem da regra 5.
 - [ ] Entrar com e-mail inexistente, senha errada ou convite não aceito mostra sempre "E-mail ou senha incorretos.".
@@ -153,3 +156,4 @@ senha. Ela entrega só a casca do painel; o conteúdo vem nas specs 004 e 005.
 ## Histórico
 - 2026-12-04: criada
 - 2026-12-04: aprovada pelo Nathan, com as propostas como estão; suporte no e-mail pessoal dele até o produto ter nome
+- 2026-12-04: Nathan revisou a spec: copiar link gera convite novo; remetente contato@; termos com versão e novo aceite (task depois da fase 2)
