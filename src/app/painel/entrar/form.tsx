@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { mensagem429 } from "@/lib/erro-entrar";
 import { authClient } from "@/lib/auth-client";
 import { CampoSenha } from "@/components/painel/campo-senha";
 import { Erro, classeBotao, classeCampo } from "@/components/painel/acesso-ui";
@@ -25,7 +26,7 @@ export function FormEntrar() {
       if (error) {
         setErro(
           error.status === 429
-            ? error.message || "Muitas tentativas. Tente de novo mais tarde."
+            ? mensagem429(error.message)
             : error.status === 0 || !error.status
               ? "Não foi possível conectar. Tente de novo."
               : "E-mail ou senha incorretos.",

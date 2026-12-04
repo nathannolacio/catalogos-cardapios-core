@@ -39,3 +39,12 @@ test("iniciais roda no servidor (bug #57)", () => {
   assert.equal(iniciais("Studio Ana"), "SA");
   assert.equal(iniciais("  "), "?");
 });
+
+test("429 na tela Entrar: nunca mostra o texto cru em inglês do servidor", async () => {
+  const { mensagem429, MUITAS_TENTATIVAS } = await import("../src/lib/erro-entrar");
+  assert.equal(mensagem429("Too many requests. Please try again later."), MUITAS_TENTATIVAS);
+  assert.equal(mensagem429(undefined), MUITAS_TENTATIVAS);
+  assert.equal(mensagem429(""), MUITAS_TENTATIVAS);
+  const nossa = "Muitas tentativas. Tente de novo em 15 minutos ou redefina a senha.";
+  assert.equal(mensagem429(nossa), nossa);
+});
