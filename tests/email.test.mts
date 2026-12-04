@@ -109,6 +109,9 @@ test("modelos trazem assunto, link e validade", () => {
     assert.match(t, /token=t/);
     assert.match(t, /1 hora/);
   }
+  assert.match(r.texto, /senha do seu painel\./);
+  const rn = redefinirSenha({ link: "https://x.test/r?token=t", negocio: "Studio Ana" });
+  for (const x of [rn.html, rn.texto]) assert.match(x, /senha do painel do Studio Ana\./);
   const t = trocaDeEmail({ negocio: "Studio Ana", emailNovo: "novo@x.test" });
   assert.equal(t.assunto, "Seu e-mail de acesso mudou");
   assert.match(t.texto, /novo@x\.test/);
