@@ -121,11 +121,9 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <ListaServicos grupos={visiveis} somenteLeitura={somenteLeitura} />
       </div>
 
-      {!somenteLeitura && (
-        <div className="fixed bottom-[92px] right-4 z-10 md:hidden">
-          <NovoServico somenteLeitura={false} className="h-[50px] rounded-full px-5 text-[15px] shadow-[0_8px_24px_rgba(9,9,11,0.2)]" />
-        </div>
-      )}
+      <div className="fixed bottom-[92px] right-4 z-10 md:hidden">
+        <NovoServico somenteLeitura={somenteLeitura} className="h-[50px] rounded-full px-5 text-[15px] shadow-[0_8px_24px_rgba(9,9,11,0.2)]" />
+      </div>
     </>
   );
 }
