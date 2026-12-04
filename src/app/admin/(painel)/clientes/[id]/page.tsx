@@ -3,15 +3,18 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { tenants, categorias, servicos, solicitacoes } from "@/db/schema";
 import { BadgePlano, BadgeSolicitacao, BadgeTenant } from "@/components/badges";
+import { situacaoDoAcesso } from "@/lib/acesso";
 import { formatarPreco } from "@/lib/formato";
 import {
   excluirCategoria,
   excluirCliente,
   excluirServico,
+  mudarPlanoCliente,
   mudarStatusCliente,
   mudarStatusSolicitacao,
   salvarCategoria,
 } from "@/app/admin/actions";
+import { PublicacaoCard } from "./publicacao-card";
 import { DadosClienteForm } from "./dados-form";
 import { NovaCategoriaForm } from "./nova-categoria-form";
 import { ServicoForm } from "./servico-form";
@@ -24,6 +27,7 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
   const [t] = await db.select().from(tenants).where(eq(tenants.id, id));
   if (!t) notFound();
 
+  const acesso = await situacaoDoAcesso(t);
   const [cats, servs, sols] = await Promise.all([
     db.select().from(categorias).where(eq(categorias.tenantId, id)).orderBy(asc(categorias.ordem), asc(categorias.nome)),
     db.select().from(servicos).where(eq(servicos.tenantId, id)).orderBy(asc(servicos.ordem), asc(servicos.nome)),
@@ -51,20 +55,92 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
             </a>
           </div>
         </div>
-        <form action={mudarStatusCliente} className="flex gap-2">
-          <input type="hidden" name="id" value={t.id} />
-          {(["previa", "ativo", "suspenso"] as const).map((s) => (
-            <button
-              key={s}
-              name="status"
-              value={s}
-              disabled={t.status === s}
-              className={t.status === s ? "botao" : "botao-sec"}
-            >
-              {s === "previa" ? "Prévia" : s === "ativo" ? "Ativar" : "Suspender"}
-            </button>
-          ))}
-        </form>
+      </div>
+
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <PublicacaoCard
+          clienteId={t.id}
+          status={t.status}
+          acesso={{
+            ...acesso,
+            conviteEnviadoEm: acesso.conviteEnviadoEm?.toISOString() ?? null,
+            conviteValidoAte: acesso.conviteValidoAte?.toISOString() ?? null,
+            termosAceitosEm: acesso.termosAceitosEm?.toISOString() ?? null,
+            ultimoAcessoEm: acesso.ultimoAcessoEm?.toISOString() ?? null,
+          }}
+        />
+        <section className="cartao space-y-4">
+          <h2 className="text-lg font-semibold">Plano e status</h2>
+          <div>
+            <p className="mb-2 text-sm font-medium">Plano</p>
+            <form action={mudarPlanoCliente} className="grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1">
+              <input type="hidden" name="id" value={t.id} />
+              {(["start", "pro"] as const).map((p) => (
+                <button
+                  key={p}
+                  name="plano"
+                  value={p}
+                  role="radio"
+                  aria-checked={t.plano === p}
+                  className={`h-10 rounded-[9px] border text-sm ${
+                    t.plano === p
+                      ? "border-stone-200 bg-white font-semibold shadow-sm"
+                      : "border-transparent font-medium text-stone-600"
+                  }`}
+                >
+                  {p === "start" ? "Start · R$ 29,90" : "Pro · R$ 39,90"}
+                </button>
+              ))}
+            </form>
+            {t.planoAlteradoEm && (
+              <p className="mt-2 text-[13px] text-stone-500">
+                Plano alterado em {t.planoAlteradoEm.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}
+              </p>
+            )}
+          </div>
+          <div>
+            <p className="mb-2 text-sm font-medium">Status</p>
+            <div className="space-y-2">
+              <div className={`rounded-xl border p-3 ${t.status === "previa" ? "border-stone-900" : "border-stone-200"}`}>
+                <p className="text-sm font-semibold">Prévia</p>
+                {t.status === "previa" && (
+                  <p className="mt-0.5 text-[13px] text-stone-600">Para passar a ativo, use “Publicar”.</p>
+                )}
+                {t.status === "ativo" && (
+                  <form action={mudarStatusCliente} className="mt-2">
+                    <input type="hidden" name="id" value={t.id} />
+                    <button name="status" value="previa" className="botao-sec">Voltar para prévia</button>
+                  </form>
+                )}
+              </div>
+              <div className={`rounded-xl border p-3 ${t.status === "ativo" ? "border-stone-900" : "border-stone-200"}`}>
+                <p className="text-sm font-semibold">Ativo</p>
+                {t.status === "suspenso" && (
+                  <form action={mudarStatusCliente} className="mt-2">
+                    <input type="hidden" name="id" value={t.id} />
+                    <button name="status" value="ativo" className="botao-sec">Reativar</button>
+                  </form>
+                )}
+              </div>
+              <div
+                className={`flex items-center justify-between gap-3 rounded-xl border p-3 ${
+                  t.status === "suspenso" ? "border-stone-900" : "border-stone-200"
+                }`}
+              >
+                <div>
+                  <p className="text-sm font-semibold">Suspensa</p>
+                  <p className="mt-0.5 text-[13px] text-stone-600">Site fora do ar e painel só para leitura.</p>
+                </div>
+                {t.status === "ativo" && (
+                  <form action={mudarStatusCliente}>
+                    <input type="hidden" name="id" value={t.id} />
+                    <button name="status" value="suspenso" className="botao-sec text-red-700">Suspender</button>
+                  </form>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 
       <section className="cartao space-y-4">

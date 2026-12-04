@@ -316,3 +316,11 @@ export async function trocarEmail(tenantId: string, novo: string): Promise<{ ok:
   }
   return { ok: true };
 }
+
+/** Transições manuais de status (003/006). `previa → ativo` só por `publicar`. */
+export function transicaoPermitida(de: Tenant["status"], para: Tenant["status"]) {
+  return (
+    (de === "ativo" && (para === "suspenso" || para === "previa")) ||
+    (de === "suspenso" && para === "ativo")
+  );
+}
