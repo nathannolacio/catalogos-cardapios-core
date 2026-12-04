@@ -3,11 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { iniciais } from "@/components/painel/iniciais";
+import { iniciais } from "@/lib/iniciais";
 
 const ic = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "#52525B", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 const item = "flex h-11 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-left text-sm text-[#18181B] hover:bg-[#F4F4F5]";
-
 
 /** Botão Sair do painel da cliente (volta para Entrar). */
 export function BotaoSairPainel({ className = "botao-sec" }: { className?: string }) {
