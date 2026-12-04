@@ -1,6 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
+import type { Catalogo } from "@/lib/tipos";
+import { BotaoWhatsapp, Contato } from "@/components/vitrine/Contato";
+import { Cabecalho } from "@/components/vitrine/Cabecalho";
 
 export function EstadoMensagem({
   icone,
@@ -86,5 +89,36 @@ export function ForaDoAr() {
         </button>
       }
     />
+  );
+}
+
+/** Catálogo sem serviços visíveis. O WhatsApp vira botão central e não se repete no contato. */
+export function EmMontagem({ catalogo }: { catalogo: Catalogo }) {
+  const { negocio } = catalogo;
+  return (
+    <div className="mx-auto min-h-screen max-w-[480px] pb-10">
+      <Cabecalho nome={negocio.nome} />
+      <main className="mx-3 flex flex-col items-center rounded-cartao border border-borda bg-superficie px-6 pt-10 pb-7 text-center">
+        <div
+          aria-hidden="true"
+          className="flex size-14 items-center justify-center rounded-[14px] border border-borda bg-superficie text-texto-2 shadow-controle"
+        >
+          <svg {...traco}>
+            <path d="M8 4h8M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z" />
+            <path d="M9 14h6" />
+          </svg>
+        </div>
+        <h2 className="mt-5 text-[22px] leading-tight font-semibold tracking-[-0.01em]">Catálogo em montagem</h2>
+        <p className="mt-2.5 max-w-[300px] text-[15px] leading-[1.55] text-texto-2">
+          {negocio.whatsapp
+            ? "Os serviços e preços aparecem aqui em breve. Enquanto isso, chame no WhatsApp e tire suas dúvidas."
+            : "Os serviços e preços aparecem aqui em breve. Enquanto isso, fale com a gente pelos contatos abaixo."}
+        </p>
+        {negocio.whatsapp && <BotaoWhatsapp numero={negocio.whatsapp} grande />}
+      </main>
+      <div className="mx-3 mt-3">
+        <Contato negocio={negocio} semWhatsapp simples />
+      </div>
+    </div>
   );
 }
