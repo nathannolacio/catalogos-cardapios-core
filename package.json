@@ -11,7 +11,7 @@
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
     "criar-admin": "tsx --env-file-if-exists=.env.local scripts/criar-admin.ts",
     "seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
-    "test": "tsx --test tests/*.test.mts",
+    "test": "tsx --test tests/*.test.mts template/tests/*.test.mts",
     "typecheck": "tsc --noEmit",
     "vercel-build": "tsx scripts/migrate.ts && next build"
   },

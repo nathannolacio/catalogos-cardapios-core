@@ -7,6 +7,8 @@ import { auth } from "@/lib/auth";
 export async function exigirAdmin() {
   const s = await auth.api.getSession({ headers: await headers() });
   if (!s) redirect("/admin/login");
-  if ((s.user as { role?: string }).role !== "admin") redirect("/admin/login?erro=sem-permissao");
+  const role = (s.user as { role?: string }).role;
+  if (role === "cliente") redirect("/painel");
+  if (role !== "admin") redirect("/admin/login?erro=sem-permissao");
   return s;
 }
