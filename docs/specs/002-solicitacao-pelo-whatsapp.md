@@ -1,12 +1,12 @@
 ---
 id: 002
 titulo: Solicitação pelo WhatsApp (template do front)
-status: aguardando-aprovacao
+status: aprovada
 ---
 
 # Solicitação pelo WhatsApp (template do front)
 
-Base: `docs/produto/visao-e-fluxo-da-cliente.md` · Índice: `docs/specs/000-fase-2-indice.md` · Página: `docs/specs/001-pagina-publica-do-catalogo.md`
+Base: `docs/produto/visao-e-fluxo-da-cliente.md` (PR #6, ainda não mergeado) · Índice: `docs/specs/000-fase-2-indice.md` · Página: `docs/specs/001-pagina-publica-do-catalogo.md`
 
 ## Conceito
 O cliente final escolhe um serviço na página, informa nome e celular, concorda com o aviso de privacidade e é levado
@@ -34,12 +34,14 @@ para a profissional o valor do produto.
    >
    > ☐ Concordo
 4. **"Concordo" uma vez por aparelho:** o cliente marca "Concordo" no primeiro pedido. Nos pedidos seguintes no mesmo
-   aparelho e no mesmo site, a caixa não aparece de novo; no lugar fica a linha "Você já concordou com o aviso de
-   privacidade" com o link "ver aviso". Cada pedido continua gravando a data e hora do "Concordo" original. Volta a
+   aparelho e **para o mesmo negócio**, a caixa não aparece de novo; no lugar fica a linha "Você já concordou com o
+   aviso de privacidade" com o link "ver aviso". O aceite lembrado vale só para o negócio nomeado no aviso: pedido para
+   outro negócio pede um novo "Concordo". Cada pedido grava a data e hora do envio e se o aceite foi marcado
+   agora ou veio lembrado do aparelho. Volta a
    pedir o "Concordo" se o cliente tocar em "Não é você? Limpar", se os dados do aparelho forem apagados ou se o texto
    do aviso mudar.
 5. **O que cada pedido guarda:** nome, celular, nome do serviço como estava no momento (não muda se o serviço for
-   renomeado ou apagado depois), observação, código, status "Pendente" e data e hora do "Concordo". O IP não é
+   renomeado ou apagado depois), observação, código, status "Pendente", data e hora do envio e se o "Concordo" foi marcado agora ou lembrado do aparelho. O IP não é
    guardado, só uma forma embaralhada dele para o limite anti-spam.
 6. **Código:** curto, letra e números (ex.: #A12), único dentro do negócio, mostrado na tela e incluído na mensagem.
 7. **Mensagem no WhatsApp:**
@@ -87,7 +89,7 @@ para a profissional o valor do produto.
 - **Depois:** o template ganha o formulário, a tela de pedido criado e a memória no aparelho.
 - **Ajustes pedidos ao backend** (o Tech Lead avalia): recusar pedido de serviço inativo ou de categoria inativa
   (regra 14); incluir a observação na mensagem (regra 7, se aprovada); apagar os pedidos da prévia na publicação
-  (regra 11, entra na spec 003).
+  (regra 11, entra na spec 003); registrar em cada pedido se o aceite foi marcado agora ou lembrado do aparelho (regra 4).
 - **Afeta:** a spec 003 (apagar pedidos da prévia na publicação) e a spec 005 (lista no painel, status "Pendente" como padrão).
 
 ## Fora desta versão
@@ -101,11 +103,11 @@ para a profissional o valor do produto.
 
 ## Pronto quando
 - [ ] Tocar em "Solicitar" abre o formulário com nome, preço ou "Sob consulta" e duração do serviço, sem sair da página.
-- [ ] Sem marcar "Concordo", nada é enviado e o aviso indica o que falta.
+- [ ] No primeiro pedido do aparelho para o negócio, sem marcar "Concordo", nada é enviado e o aviso indica o que falta; com o aceite já lembrado, o pedido é enviado sem a caixa.
 - [ ] Nome com menos de 2 caracteres, celular fora de 10 a 13 dígitos e observação acima de 300 são recusados com mensagem no campo.
 - [ ] Com dados válidos, aparece a tela com o código (#A12) e o WhatsApp abre no número do negócio com a mensagem pronta, contendo nome, serviço e código.
 - [ ] No computador, abre o WhatsApp Web ou o aplicativo; se for bloqueado, "Abrir o WhatsApp" e "Copiar mensagem" funcionam e o número aparece.
-- [ ] O pedido aparece gravado (admin ou painel) com nome, celular, serviço, observação, código, status Pendente e data e hora do "Concordo"; o IP não aparece em lugar nenhum.
+- [ ] O pedido aparece gravado (admin ou painel) com nome, celular, serviço, observação, código, status Pendente e data e hora do envio e a origem do aceite (marcado agora ou lembrado); o IP não aparece em lugar nenhum.
 - [ ] Renomear o serviço depois não muda o nome do serviço no pedido já feito.
 - [ ] No segundo pedido do mesmo aparelho, nome e celular já vêm preenchidos e o "Concordo" não é pedido de novo (aparece "Você já concordou…"); "Não é você? Limpar" esvazia os campos e o próximo pedido volta a pedir nome, celular e "Concordo".
 - [ ] Tocar várias vezes em "Enviar" cria um pedido só.
