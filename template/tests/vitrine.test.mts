@@ -32,3 +32,12 @@ test("categoria vazia não conta para os atalhos", () => {
   const g = montarGrupos({ categorias: [c("A", 1), c("Vazia", 0)], semCategoria: [] });
   assert.deepEqual(montarAtalhos(g), []);
 });
+
+test("links do Instagram e Ver no mapa são sublinhados (#48)", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const src = await readFile(new URL("../src/components/vitrine/Contato.tsx", import.meta.url), "utf8");
+  for (const href of ["https://instagram.com/${usuario}", "{negocio.mapsUrl}"]) {
+    const linha = src.split("\n").find((l) => l.includes(`href={${href.startsWith("{") ? href.slice(1, -1) : "`" + href + "`"}}`));
+    assert.ok(linha && /className="[^"]*\bunderline\b/.test(linha), href);
+  }
+});

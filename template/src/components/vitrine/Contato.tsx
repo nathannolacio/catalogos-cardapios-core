@@ -108,7 +108,7 @@ export function Contato({
         </svg>
       ),
       conteudo: (
-        <a href={`https://instagram.com/${usuario}`} target="_blank" rel="noopener noreferrer" className="text-[15px] font-medium wrap-break-word">
+        <a href={`https://instagram.com/${usuario}`} target="_blank" rel="noopener noreferrer" className="underline text-[15px] font-medium wrap-break-word">
           @{usuario}
         </a>
       ),
@@ -128,7 +128,7 @@ export function Contato({
         <>
           <p className={`mt-0.5 text-[15px] leading-[1.45] wrap-break-word ${negocio.mapsUrl ? "mb-1 md:mb-1.5" : ""}`}>{endereco}</p>
           {negocio.mapsUrl && (
-            <a href={negocio.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-medium">
+            <a href={negocio.mapsUrl} target="_blank" rel="noopener noreferrer" className="underline text-sm font-medium">
               Ver no mapa
             </a>
           )}
