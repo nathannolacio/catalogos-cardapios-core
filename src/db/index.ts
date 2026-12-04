@@ -1,5 +1,5 @@
-import { drizzle as drizzleNeon } from "drizzle-orm/neon-http";
-import { neon } from "@neondatabase/serverless";
+import { drizzle as drizzleNeon } from "drizzle-orm/neon-serverless";
+import { Pool } from "@neondatabase/serverless";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "./schema";
 
@@ -8,13 +8,14 @@ export type DB = PgDatabase<PgQueryResultHKT, typeof schema>;
 const globalForDb = globalThis as unknown as { __db?: DB };
 
 /**
- * Produção/preview: DATABASE_URL = connection string do Neon.
+ * Produção/preview: DATABASE_URL = connection string do Neon, pelo driver WebSocket (Pool), que aceita
+ * transações (o driver HTTP não aceita `db.transaction`, usado em publicar e nos convites).
  * Desenvolvimento e testes sem Neon: DATABASE_URL vazio usa PGlite (Postgres em arquivo, em ./.pglite).
  */
 function createDb(): DB {
   const url = process.env.DATABASE_URL;
   if (url && url.startsWith("postgres")) {
-    return drizzleNeon(neon(url), { schema }) as unknown as DB;
+    return drizzleNeon(new Pool({ connectionString: url }), { schema }) as unknown as DB;
   }
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { PGlite } = require("@electric-sql/pglite");
