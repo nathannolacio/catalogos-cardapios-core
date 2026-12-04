@@ -9,7 +9,7 @@ const base = { nome: "Ana", telefone: "11988887777", observacao: "", concordo: t
 const v = (o: Partial<typeof base>) => validar({ ...base, ...o });
 
 test("nome 1/2/80/81", () => {
-  assert.ok(v({ nome: "A" }).erros.nome === "Informe seu nome");
+  assert.ok(v({ nome: "A" }).erros.nome === "Informe seu nome.");
   assert.ok(v({ nome: "Al" }).ok);
   assert.ok(v({ nome: "a".repeat(80) }).ok);
   assert.ok(v({ nome: "a".repeat(81) }).erros.nome);

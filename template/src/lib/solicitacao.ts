@@ -7,13 +7,13 @@ export type CamposSolicitacao = "nome" | "telefone" | "observacao" | "concordo" 
 export type ErrosSolicitacao = Partial<Record<CamposSolicitacao, string>>;
 
 export const MSG = {
-  nome: "Informe seu nome",
+  nome: "Informe seu nome.",
   telefone: "Informe o celular com DDD.",
   observacao: `Use até ${LIMITE_OBSERVACAO} caracteres.`,
-  concordo: 'Marque "Concordo" para continuar.',
+  concordo: "Marque “Concordo” para enviar.",
   servicoId: "Escolha um serviço",
   limite: "Muitas solicitações em pouco tempo. Tente de novo em alguns minutos.",
-  falha: "Não foi possível enviar agora. Seus dados foram mantidos; tente de novo.",
+  falha: "Não foi possível enviar agora. Verifique a conexão e tente de novo.",
   servicoIndisponivel: "Este serviço não está mais disponível.",
 } as const;
 
