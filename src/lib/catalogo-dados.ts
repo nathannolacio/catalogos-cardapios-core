@@ -122,6 +122,7 @@ export async function moverItem(
   id: string,
   direcao: "cima" | "baixo",
 ): Promise<boolean> {
+  if (!ehUuid(id)) return false;
   let irmaos: { id: string; ordem: number }[];
   if (tabela === "categorias") {
     irmaos = await db

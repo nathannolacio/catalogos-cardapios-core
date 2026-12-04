@@ -99,6 +99,7 @@ test("mover serviço troca só dentro da mesma categoria", async () => {
   assert.ok(o(s2.id) < o(s1.id));
   assert.equal(o(solto.id), 2);
   assert.equal(await c.moverItem(A, "servicos", solto.id, "baixo"), false);
+  assert.equal(await c.moverItem(A, "servicos", "xx", "cima"), false); // id não-uuid
 });
 
 test("acesso cruzado: mover, renomear, ativar e apagar categoria de outro tenant não altera nada", async () => {
