@@ -47,3 +47,11 @@ export const ROTULO_STATUS_SOLICITACAO = {
   confirmado: "Confirmado",
   nao_enviou: "Não enviou",
 } as const;
+
+/** 90 -> "1 h 30 min"; 40 -> "40 min"; vazio -> null */
+export function formatarDuracao(min: number | null) {
+  if (!min) return null;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return [h ? `${h} h` : "", m ? `${m} min` : ""].filter(Boolean).join(" ");
+}

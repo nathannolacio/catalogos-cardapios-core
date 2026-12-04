@@ -1,14 +1,38 @@
 import { exigirCliente } from "@/lib/cliente";
+import { config, urlDoSite } from "@/lib/config";
+import { DadosForm } from "./dados-form";
+
+const PLANOS = { start: "Start", pro: "Pro" } as const;
+const STATUS = { previa: "Em prévia", ativo: "Ativo", suspenso: "Suspenso" } as const;
+
+/** 5531987654321 -> (31) 98765-4321. Outro formato: devolve como está. */
+function formatarWhatsapp(v: string | null) {
+  if (!v) return "";
+  const m = /^55(\d{2})(9\d{4})(\d{4})$/.exec(v);
+  return m ? `(${m[1]}) ${m[2]}-${m[3]}` : v;
+}
 
 export default async function Pagina() {
-  await exigirCliente();
+  const { tenant, sessao, somenteLeitura } = await exigirCliente();
+  const site = urlDoSite(tenant.slug);
   return (
-    <>
-      <h1 className="m-0 text-2xl font-bold tracking-tight">Dados</h1>
-      <div className="mt-4 rounded-2xl border border-[#EBEBED] bg-white px-5 py-8 text-center">
-        <span className="inline-flex h-[26px] items-center rounded-full bg-[#F4F4F5] px-2.5 text-xs font-semibold text-[#52525B]">Em breve</span>
-        <p className="m-0 mt-3 text-[15px] leading-normal text-[#52525B]">Aqui você vai atualizar os dados do seu negócio.</p>
-      </div>
-    </>
+    <DadosForm
+      somenteLeitura={somenteLeitura}
+      dados={{
+        nome: tenant.nome,
+        whatsapp: formatarWhatsapp(tenant.whatsapp),
+        instagram: tenant.instagram ? `@${tenant.instagram.replace(/^@/, "")}` : "",
+        endereco: tenant.endereco ?? "",
+        mapsUrl: tenant.mapsUrl ?? "",
+        horario: tenant.horario ?? "",
+      }}
+      fixos={[
+        ["Endereço do site", site ? site.replace(/^https?:\/\//, "") : tenant.slug],
+        ["Plano", PLANOS[tenant.plano]],
+        ["Status", STATUS[tenant.status]],
+        ["E-mail de acesso", sessao.user.email],
+      ]}
+      suporte={config.suporte.email}
+    />
   );
 }

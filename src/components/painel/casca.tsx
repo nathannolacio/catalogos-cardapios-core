@@ -1,21 +1,24 @@
 import { Abas } from "@/components/painel/abas";
-import { MenuConta, BotaoSairPainel, iniciais } from "@/components/painel/menu-conta";
+import { MenuConta, BotaoSairPainel } from "@/components/painel/menu-conta";
+import { iniciais } from "@/lib/iniciais";
 
 type Props = {
   nome: string;
   email: string;
   suporte: string;
   siteUrl?: string;
+  /** Pedidos pendentes (selo da aba Solicitações). */
+  pendentes?: number;
   children: React.ReactNode;
 };
 
 /** Casca do painel da cliente: cabeçalho de 60 px + abas embaixo (celular) ou menu lateral (computador). */
-export function Casca({ nome, email, suporte, siteUrl, children }: Props) {
+export function Casca({ nome, email, suporte, siteUrl, pendentes = 0, children }: Props) {
   return (
     <div className="min-h-screen bg-[#F6F6F7] text-[#18181B] md:flex">
       <aside className="hidden w-[248px] shrink-0 flex-col border-r border-[#EBEBED] bg-white px-3.5 py-5 md:sticky md:top-0 md:flex md:h-screen">
         <p className="mx-2.5 my-0 truncate text-[17px] font-[650] tracking-tight">{nome}</p>
-        <Abas variante="lateral" />
+        <Abas variante="lateral" pendentes={pendentes} />
         <div className="mt-auto flex flex-col gap-0.5">
           {siteUrl && (
             <a href={siteUrl} target="_blank" rel="noopener noreferrer" className="flex h-10 items-center gap-2.5 rounded-[10px] px-2.5 text-sm font-medium text-[#52525B]">
@@ -48,7 +51,7 @@ export function Casca({ nome, email, suporte, siteUrl, children }: Props) {
         </header>
         <main className="px-4 pb-[100px] pt-5 md:px-10 md:py-8">{children}</main>
       </div>
-      <Abas variante="embaixo" />
+      <Abas variante="embaixo" pendentes={pendentes} />
     </div>
   );
 }
