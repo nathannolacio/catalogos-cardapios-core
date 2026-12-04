@@ -169,6 +169,14 @@ test("serviço: categoria de outro tenant é recusada; novo entra no fim", async
   assert.deepEqual((await lista(A, catA.id)).map((s) => [s.nome, s.ordem]), [["Um", 0], ["Dois", 1]]);
 });
 
+test("serviço: id ou categoria que não é uuid responde erro sem lançar", async () => {
+  assert.deepEqual(await c.apagarServico(A, "xx"), { erro: "Não encontrado." });
+  assert.deepEqual(await c.ativarServico(A, "xx", true), { erro: "Não encontrado." });
+  assert.deepEqual(await c.salvarServico(A, "xx", sv({})), { erro: "Não encontrado." });
+  const r = await c.criarServico(A, sv({ categoriaId: "nao-uuid" }));
+  assert.ok("erro" in r && r.campos?.categoriaId);
+});
+
 test("serviço: mudar de categoria vai para o fim da nova; outro tenant não altera nada", async () => {
   const [x] = await db.insert(categorias).values({ tenantId: A, nome: "SvX" }).returning();
   const [y] = await db.insert(categorias).values({ tenantId: A, nome: "SvY" }).returning();
