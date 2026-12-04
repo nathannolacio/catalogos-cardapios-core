@@ -393,7 +393,7 @@ export async function salvarServico(tenantId: string, id: string, e: Entrada): P
       : atual.ordem;
   await db
     .update(servicos)
-    .set({ ...l.dados, fotoUrl, ordem })
+    .set({ ...l.dados, ...(fotoUrl !== atual.fotoUrl ? { fotoUrl } : {}), ordem })
     .where(and(eq(servicos.tenantId, tenantId), eq(servicos.id, id)));
   if (atual.fotoUrl && atual.fotoUrl !== fotoUrl) await apagarFotos([atual.fotoUrl]);
   return envio.aviso ? { ok: true, aviso: envio.aviso } : { ok: true };
