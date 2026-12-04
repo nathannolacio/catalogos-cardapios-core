@@ -2,6 +2,7 @@ import { z } from "zod";
 import { and, asc, eq, isNull, max, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { categorias, servicos, tenants } from "@/db/schema";
+import { apagarFotos, enviarFoto, erroDaFoto, temFoto } from "@/lib/fotos";
 
 // ---------- Normalização (004 r5) ----------
 
@@ -121,6 +122,7 @@ export async function moverItem(
   id: string,
   direcao: "cima" | "baixo",
 ): Promise<boolean> {
+  if (!ehUuid(id)) return false;
   let irmaos: { id: string; ordem: number }[];
   if (tabela === "categorias") {
     irmaos = await db
@@ -163,7 +165,7 @@ export async function moverItem(
 
 // ---------- Categorias ----------
 
-export type ResultadoDados = { ok: true } | { erro: string; campos?: Record<string, string> };
+export type ResultadoDados = { ok: true; aviso?: string } | { erro: string; campos?: Record<string, string> };
 
 export async function criarCategoria(tenantId: string, nomeBruto: string): Promise<ResultadoDados> {
   const p = nomeCategoriaSchema.safeParse(nomeBruto);
@@ -244,5 +246,175 @@ export async function salvarDadosNegocio(
     return { erro: Object.values(campos)[0], campos };
   }
   await db.update(tenants).set(p.data).where(eq(tenants.id, tenantId));
+  return { ok: true };
+}
+
+// ---------- Serviços (004 r13) ----------
+
+export const PRECO_MAX_CENTAVOS = 9_999_999;
+
+/** "45,90" | "45.90" | "1.234,50" | "0" -> centavos; vazio/ inválido -> undefined. */
+function lerReais(v: string): number | undefined {
+  const s = v.replace(/[R$\s]/g, "");
+  if (!s || !/^\d+([.,]\d{1,2})?$|^\d{1,3}(\.\d{3})*(,\d{1,2})?$/.test(s)) return undefined;
+  const n = Number(s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s);
+  return Number.isFinite(n) ? Math.round(n * 100) : undefined;
+}
+
+export const servicoSchema = z
+  .object({
+    nome: z
+      .string()
+      .trim()
+      .min(2, "O nome precisa ter pelo menos 2 caracteres.")
+      .max(80, "O nome pode ter até 80 caracteres."),
+    descricao: opcional(500, "A descrição"),
+    sobConsulta: z.boolean(),
+    preco: z.string().trim(),
+    duracaoMin: z.string().trim(),
+    categoriaId: z.string().trim(),
+    ativo: z.boolean(),
+  })
+  .transform((d, ctx) => {
+    let precoCentavos: number | null = null;
+    if (!d.sobConsulta) {
+      const c = lerReais(d.preco);
+      if (c === undefined || c > PRECO_MAX_CENTAVOS) {
+        ctx.addIssue({ code: "custom", path: ["preco"], message: "Informe um preço entre R$ 0,00 e R$ 99.999,99, ou marque \"Sob consulta\"." });
+      } else precoCentavos = c;
+    }
+    let duracaoMin: number | null = null;
+    if (d.duracaoMin) {
+      const n = /^\d+$/.test(d.duracaoMin) ? Number(d.duracaoMin) : NaN;
+      if (!(n >= 5 && n <= 720 && n % 5 === 0)) {
+        ctx.addIssue({ code: "custom", path: ["duracaoMin"], message: "A duração vai de 5 a 720 minutos, de 5 em 5." });
+      } else duracaoMin = n;
+    }
+    return {
+      nome: d.nome,
+      descricao: d.descricao,
+      precoCentavos,
+      duracaoMin,
+      categoriaId: d.categoriaId || null,
+      ativo: d.ativo,
+    };
+  });
+
+type Entrada = Record<string, FormDataEntryValue | null | undefined>;
+
+function lerServico(e: Entrada) {
+  const txt = (k: string) => String(e[k] ?? "");
+  const p = servicoSchema.safeParse({
+    nome: txt("nome"),
+    descricao: txt("descricao"),
+    sobConsulta: txt("sobConsulta") === "on" || txt("sobConsulta") === "true",
+    preco: txt("preco"),
+    duracaoMin: txt("duracaoMin"),
+    categoriaId: txt("categoriaId"),
+    ativo: e.ativo === undefined ? true : txt("ativo") === "on" || txt("ativo") === "true",
+  });
+  if (!p.success) {
+    const campos = errosPorCampo(p.error);
+    return { erro: Object.values(campos)[0], campos } as const;
+  }
+  return { dados: p.data } as const;
+}
+
+const ehUuid = (v: string) => z.uuid().safeParse(v).success;
+
+async function categoriaDoTenant(tenantId: string, categoriaId: string | null) {
+  if (!categoriaId) return true;
+  if (!ehUuid(categoriaId)) return false;
+  const [c] = await db
+    .select({ id: categorias.id })
+    .from(categorias)
+    .where(and(eq(categorias.tenantId, tenantId), eq(categorias.id, categoriaId)))
+    .limit(1);
+  return !!c;
+}
+
+const AVISO_SEM_FOTO = "O serviço foi salvo sem a foto.";
+const ERRO_CATEGORIA = "Escolha uma categoria da sua lista.";
+
+/** Sobe a foto; se falhar, devolve o aviso em vez de derrubar o salvamento. */
+async function tentarEnviar(tenantId: string, foto: FormDataEntryValue | null) {
+  try {
+    return { url: (await enviarFoto(tenantId, foto)) ?? null };
+  } catch (e) {
+    console.error("Falha ao enviar foto do serviço", e);
+    return { url: null, aviso: AVISO_SEM_FOTO };
+  }
+}
+
+function validarArquivo(foto: FormDataEntryValue | null | undefined): ResultadoDados | null {
+  if (!temFoto(foto)) return null;
+  const erro = erroDaFoto(foto);
+  return erro ? { erro, campos: { foto: erro } } : null;
+}
+
+export async function criarServico(tenantId: string, e: Entrada): Promise<ResultadoDados> {
+  const l = lerServico(e);
+  if (!l.dados) return { erro: l.erro, campos: l.campos };
+  const recusada = validarArquivo(e.foto);
+  if (recusada) return recusada;
+  if (!(await categoriaDoTenant(tenantId, l.dados.categoriaId))) {
+    return { erro: ERRO_CATEGORIA, campos: { categoriaId: ERRO_CATEGORIA } };
+  }
+  const envio = await tentarEnviar(tenantId, e.foto ?? null);
+  const ordem = await proximaOrdem(tenantId, "servicos", l.dados.categoriaId);
+  await db.insert(servicos).values({ tenantId, ...l.dados, fotoUrl: envio.url, ordem });
+  return envio.aviso ? { ok: true, aviso: envio.aviso } : { ok: true };
+}
+
+export async function salvarServico(tenantId: string, id: string, e: Entrada): Promise<ResultadoDados> {
+  const l = lerServico(e);
+  if (!l.dados) return { erro: l.erro, campos: l.campos };
+  const recusada = validarArquivo(e.foto);
+  if (recusada) return recusada;
+  if (!ehUuid(id)) return { erro: "Não encontrado." };
+  const [atual] = await db
+    .select()
+    .from(servicos)
+    .where(and(eq(servicos.tenantId, tenantId), eq(servicos.id, id)))
+    .limit(1);
+  if (!atual) return { erro: "Não encontrado." };
+  if (!(await categoriaDoTenant(tenantId, l.dados.categoriaId))) {
+    return { erro: ERRO_CATEGORIA, campos: { categoriaId: ERRO_CATEGORIA } };
+  }
+  const envio = await tentarEnviar(tenantId, e.foto ?? null);
+  let fotoUrl = atual.fotoUrl;
+  if (envio.url) fotoUrl = envio.url;
+  else if (String(e.removerFoto ?? "") === "on" || String(e.removerFoto ?? "") === "true") fotoUrl = null;
+  const ordem =
+    (l.dados.categoriaId ?? null) !== (atual.categoriaId ?? null)
+      ? await proximaOrdem(tenantId, "servicos", l.dados.categoriaId)
+      : atual.ordem;
+  await db
+    .update(servicos)
+    .set({ ...l.dados, fotoUrl, ordem })
+    .where(and(eq(servicos.tenantId, tenantId), eq(servicos.id, id)));
+  if (atual.fotoUrl && atual.fotoUrl !== fotoUrl) await apagarFotos([atual.fotoUrl]);
+  return envio.aviso ? { ok: true, aviso: envio.aviso } : { ok: true };
+}
+
+export async function ativarServico(tenantId: string, id: string, ativo: boolean): Promise<ResultadoDados> {
+  if (!ehUuid(id)) return { erro: "Não encontrado." };
+  const r = await db
+    .update(servicos)
+    .set({ ativo })
+    .where(and(eq(servicos.tenantId, tenantId), eq(servicos.id, id)))
+    .returning({ id: servicos.id });
+  return r.length ? { ok: true } : { erro: "Não encontrado." };
+}
+
+/** Apaga o serviço e a foto no Blob. Pedidos antigos não mudam (o nome está copiado neles). */
+export async function apagarServico(tenantId: string, id: string): Promise<ResultadoDados> {
+  if (!ehUuid(id)) return { erro: "Não encontrado." };
+  const r = await db
+    .delete(servicos)
+    .where(and(eq(servicos.tenantId, tenantId), eq(servicos.id, id)))
+    .returning({ fotoUrl: servicos.fotoUrl });
+  if (!r.length) return { erro: "Não encontrado." };
+  await apagarFotos([r[0].fotoUrl]);
   return { ok: true };
 }
