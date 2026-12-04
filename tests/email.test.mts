@@ -32,6 +32,38 @@ test("sem chave: não usa rede e devolve ok em modo log", async () => {
   assert.equal(chamadas.length, 0);
 });
 
+test("sem chave: o log não traz link nem token, só o domínio do destinatário", async () => {
+  const logs: string[] = [];
+  const orig = console.info;
+  console.info = (m: string) => logs.push(m);
+  try {
+    await enviarEmail({ ...base, texto: "abra https://l.test/painel/convite/SEGREDO" });
+  } finally {
+    console.info = orig;
+  }
+  assert.equal(logs.length, 1);
+  assert.ok(!logs[0].includes("SEGREDO") && !logs[0].includes("http") && !logs[0].includes("a@b.com"));
+  assert.match(logs[0], /@b\.com/);
+});
+
+test("sem chave em produção: falha explícita, sem rede e sem vazar o link", async () => {
+  simular(200);
+  const env = process.env as Record<string, string | undefined>;
+  const antes = env.NODE_ENV;
+  env.NODE_ENV = "production";
+  const erros: string[] = [];
+  const orig = console.error;
+  console.error = (m: string) => erros.push(m);
+  try {
+    assert.deepEqual(await enviarEmail({ ...base, texto: "https://l.test/painel/convite/SEGREDO" }), { ok: false });
+  } finally {
+    console.error = orig;
+    env.NODE_ENV = antes;
+  }
+  assert.equal(chamadas.length, 0);
+  assert.ok(erros.length === 1 && !erros[0].includes("SEGREDO"));
+});
+
 test("com chave: envia os campos certos", async () => {
   process.env.RESEND_API_KEY = "chave-de-teste";
   simular(200);

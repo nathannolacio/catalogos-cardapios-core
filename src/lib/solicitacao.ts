@@ -88,6 +88,19 @@ export async function criarSolicitacao(t: Tenant, input: z.input<typeof solicita
     servicoId = s.id;
   }
 
+  // Idempotência: a mesma chave na mesma cliente devolve a solicitação já criada.
+  const jaCriada = async () => {
+    if (!input.chave) return null;
+    const [e] = await db
+      .select({ id: solicitacoes.id, codigo: solicitacoes.codigo, servicoNome: solicitacoes.servicoNome })
+      .from(solicitacoes)
+      .where(and(eq(solicitacoes.tenantId, t.id), eq(solicitacoes.chaveEnvio, input.chave)))
+      .limit(1);
+    return e ? { codigo: e.codigo, servicoNome: e.servicoNome, id: e.id } : null;
+  };
+  const existente = await jaCriada();
+  if (existente) return existente;
+
   // Tenta códigos curtos (A12); se colidir várias vezes, passa para 3 e 4 dígitos.
   for (let tentativa = 0; tentativa < 9; tentativa++) {
     const codigo = gerarCodigo(2 + Math.floor(tentativa / 3));
@@ -111,6 +124,9 @@ export async function criarSolicitacao(t: Tenant, input: z.input<typeof solicita
     if (inserido.length) {
       return { codigo, servicoNome, id: inserido[0].id };
     }
+    // Sem linha inserida: pode ser a chave (corrida entre dois envios iguais) ou colisão de código.
+    const aposConflito = await jaCriada();
+    if (aposConflito) return aposConflito;
   }
   throw new Error("Não foi possível gerar um código único");
 }
