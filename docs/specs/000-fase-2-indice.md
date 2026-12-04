@@ -23,7 +23,7 @@ O Nathan aprova **uma spec por vez**, nesta ordem.
 | 003 | Publicação e acesso da cliente | No admin, o Nathan publica (confere que os exemplos saíram, muda para ativo) e libera o acesso; e-mail de convite, criar senha, aceite dos termos com data e hora, entrar, sair, recuperar senha | Fase 1 (pode correr em paralelo com 001 e 002) |
 | 004 | Painel da cliente: catálogo e dados | A cliente edita os dados do negócio, categorias e serviços (foto, preço, duração, ordem, ativo); categoria é opcional | 003 |
 | 005 | Solicitações no painel da cliente | Lista de solicitações, marcar Confirmado ou Não enviou, selo de pendentes | 002, 004 |
-| 006 | Planos e suspensão | O que o Start vê bloqueado e como aparece ("Disponível no Pro"); troca de plano pelo Nathan; cliente suspensa vê aviso de pagamento no painel | 001, 004, 005 |
+| 006 | Planos e suspensão | A visão Pro "Solicitações e clientes" (pedidos agrupados por celular) e o que o Start vê bloqueado e como aparece ("Disponível no Pro"); troca de plano pelo Nathan; cliente suspensa vê aviso de pagamento no painel | 001, 004, 005 |
 
 ### Por que essa divisão
 
@@ -52,3 +52,4 @@ O Nathan aprova **uma spec por vez**, nesta ordem.
 ## Histórico
 - 2026-12-03: criada
 - 2026-12-03: Nathan confirmou destaques e faixa de aviso na fase 4, desativada e cancelada na fase 3, e categoria opcional
+- 2026-12-04: a 006 passa a definir também a visão Pro "Solicitações e clientes", o único recurso do Pro na fase 2 (a 005 cobre só a lista por pedido, igual nos dois planos)
