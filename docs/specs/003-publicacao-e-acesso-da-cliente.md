@@ -93,8 +93,9 @@ senha. Ela entrega só a casca do painel; o conteúdo vem nas specs 004 e 005.
     se a senha nunca foi criada, um convite novo é enviado. **Proposta (confirmar com o Nathan).**
 25. **E-mails:** em português, sem nenhuma senha no texto. Responder ao e-mail chega ao suporte. Enquanto o produto
     não tem nome, o e-mail de suporte (respostas) é o e-mail pessoal do Nathan, guardado na configuração e não no
-    código nem nos documentos. O remetente usa o domínio do Nathan, `nathannolacio.dev`, por um subdomínio só para
-    e-mails verificado no Resend (o Resend não envia em nome de um Gmail). Remetente: "Cardápios <contato@{subdomínio}>", porque a resposta chega de fato ao suporte. (Decidido pelo Nathan em 04/12.)
+    código nem nos documentos. O remetente usa o domínio do Nathan, `nathannolacio.dev`, que já está verificado no Resend
+    (o Resend não envia em nome de um Gmail): "Cardápios <contato@nathannolacio.dev>", porque a resposta chega de fato
+    ao suporte. (Decidido pelo Nathan em 04/12.)
     Quando o produto ganhar nome e domínio próprio, o remetente muda sem mudar as regras. (Decidido pelo Nathan em 04/12.)
 
 ## Casos de borda
