@@ -3,7 +3,21 @@ import assert from "node:assert/strict";
 
 process.env.DATABASE_URL = "pglite:memory";
 process.env.BETTER_AUTH_URL = "http://localhost:3000";
-delete process.env.RESEND_API_KEY;
+process.env.RESEND_API_KEY = "k";
+process.env.EMAIL_REMETENTE = "x <x@ex.com>";
+
+// Só o hash do token fica no banco: o token em claro é lido do e-mail enviado (fetch simulado).
+const enviados: { para: string; texto: string }[] = [];
+globalThis.fetch = (async (_url: string, init: RequestInit) => {
+  const b = JSON.parse(init.body as string);
+  enviados.push({ para: b.to[0], texto: b.text });
+  return new Response("{}", { status: 200 });
+}) as typeof fetch;
+const tokenPara = (email: string) => {
+  const e = [...enviados].reverse().find((m) => m.para === email);
+  return e!.texto.match(/\/painel\/convite\/([\w-]+)/)![1];
+};
+const tokenDe = (c: { email: string }) => tokenPara(c.email);
 
 const { db } = await import("../src/db");
 const { tenants, user, account, convites, solicitacoes } = await import("../src/db/schema");
@@ -66,25 +80,33 @@ test("convite: uma vez, reenviar invalida, copiar não invalida, corrida", async
   const [c1] = await conv(t.id);
   assert.ok(Math.abs(c1.expiraEm.getTime() - Date.now() - 7 * 86_400_000) < 5000);
   assert.equal((await a.situacaoDoAcesso(t)).situacao, "convite_enviado");
-  const l1 = await a.linkDoConvite(t.id);
-  assert.equal(l1, `http://localhost:3000/painel/convite/${c1.token}`);
-  assert.equal(await a.linkDoConvite(t.id), l1); // copiar não invalida
-  assert.ok(await a.validarConvite(c1.token));
+  const tk1 = tokenDe(c1);
+  assert.notEqual(c1.tokenHash, tk1); // o banco não guarda o token
+  assert.equal(c1.tokenHash, a.hashToken(tk1));
+  assert.ok(await a.validarConvite(tk1));
 
   await a.reenviarConvite(t.id);
-  assert.equal(await a.validarConvite(c1.token), null);
+  assert.equal(await a.validarConvite(tk1), null);
   const c2 = (await conv(t.id)).find((c) => !c.invalidadoEm)!;
-  assert.ok(await a.validarConvite(c2.token));
+  const tk2 = tokenDe(c2);
+  assert.ok(await a.validarConvite(tk2));
 
-  assert.ok("erro" in (await a.usarConvite(c2.token, "curta")));
-  assert.ok("erro" in (await a.usarConvite(c2.token, t.email!)));
-  const rs = await Promise.all([a.usarConvite(c2.token, "senha-boa-1"), a.usarConvite(c2.token, "senha-boa-2")]);
+  // copiar o link gera um convite novo (o token antigo não é recuperável) e invalida o anterior
+  const l1 = await a.linkDoConvite(t.id);
+  assert.match(l1!, /^http:\/\/localhost:3000\/painel\/convite\/[\w-]+$/);
+  const tk3 = l1!.split("/").pop()!;
+  assert.equal(await a.validarConvite(tk2), null);
+  assert.ok(await a.validarConvite(tk3));
+
+  assert.ok("erro" in (await a.usarConvite(tk3, "curta")));
+  assert.ok("erro" in (await a.usarConvite(tk3, t.email!)));
+  const rs = await Promise.all([a.usarConvite(tk3, "senha-boa-1"), a.usarConvite(tk3, "senha-boa-2")]);
   assert.equal(rs.filter((r) => "ok" in r).length, 1);
   const [u] = await db.select().from(user).where(eq(user.tenantId, t.id));
   const contas = await db.select().from(account).where(and(eq(account.userId, u.id), eq(account.providerId, "credential")));
   assert.equal(contas.length, 1);
   assert.equal((await a.situacaoDoAcesso(t)).situacao, "ativo");
-  assert.ok("erro" in (await a.usarConvite(c2.token, "outra-senha-3")));
+  assert.ok("erro" in (await a.usarConvite(tk3, "outra-senha-3")));
 });
 
 test("convite expirado", async () => {
@@ -92,7 +114,7 @@ test("convite expirado", async () => {
   await a.publicar(t.id);
   const [c] = await conv(t.id);
   await db.update(convites).set({ expiraEm: ontem() }).where(eq(convites.id, c.id));
-  assert.equal(await a.validarConvite(c.token), null);
+  assert.equal(await a.validarConvite(tokenDe(c)), null);
   assert.equal(await a.linkDoConvite(t.id), null);
   assert.equal((await a.situacaoDoAcesso(t)).situacao, "convite_expirado");
 });
@@ -114,7 +136,7 @@ test("republicar: com senha não manda convite; sem senha manda novo", async () 
   const s = await novo();
   await a.publicar(s.id);
   const [c] = await conv(s.id);
-  await a.usarConvite(c.token, "senha-boa-1");
+  await a.usarConvite(tokenDe(c), "senha-boa-1");
   await a.mudarStatus(s.id, "previa");
   const r2 = await a.publicar(s.id);
   assert.deepEqual(r2, { ok: true, enviado: null });
@@ -125,8 +147,9 @@ test("troca de e-mail antes da senha: atualiza, invalida e manda novo", async ()
   const t = await novo();
   await a.publicar(t.id);
   const [c1] = await conv(t.id);
+  const tk1 = tokenDe(c1);
   assert.deepEqual(await a.trocarEmail(t.id, " Novo1@Ex.com "), { ok: true });
-  assert.equal(await a.validarConvite(c1.token), null);
+  assert.equal(await a.validarConvite(tk1), null);
   const c2 = (await conv(t.id)).find((c) => !c.invalidadoEm)!;
   assert.equal(c2.email, "novo1@ex.com");
   assert.equal((await db.select().from(tenants).where(eq(tenants.id, t.id)))[0].email, "novo1@ex.com");
@@ -136,28 +159,20 @@ test("troca de e-mail antes da senha: atualiza, invalida e manda novo", async ()
 test("troca de e-mail depois da senha: mantém senha e avisa o antigo; recusa e-mail de outra conta", async () => {
   const t = await novo();
   await a.publicar(t.id);
-  await a.usarConvite((await conv(t.id))[0].token, "senha-boa-1");
+  await a.usarConvite(tokenDe((await conv(t.id))[0]), "senha-boa-1");
   const outro = await novo();
   await a.publicar(outro.id);
   assert.deepEqual(await a.trocarEmail(t.id, outro.email!), { erro: a.ERRO_EMAIL_EM_USO });
 
-  const logs: string[] = [];
-  const orig = console.info;
-  console.info = (m: string) => logs.push(m);
-  try {
-    assert.deepEqual(await a.trocarEmail(t.id, "novo2@ex.com"), { ok: true });
-  } finally {
-    console.info = orig;
-  }
-  assert.ok(logs.some((l) => l.includes("[email:troca_email]") && l.includes(`para=${t.email}`)));
+  const antes = enviados.length;
+  assert.deepEqual(await a.trocarEmail(t.id, "novo2@ex.com"), { ok: true });
+  assert.ok(enviados.slice(antes).some((m) => m.para === t.email));
   assert.equal((await conv(t.id)).length, 1);
   assert.equal((await db.select().from(user).where(eq(user.tenantId, t.id)))[0].email, "novo2@ex.com");
   assert.equal((await a.situacaoDoAcesso({ id: t.id, email: "novo2@ex.com" })).situacao, "ativo");
 });
 
 test("falha no envio não desfaz a publicação e aparece na situação", async () => {
-  process.env.RESEND_API_KEY = "k";
-  process.env.EMAIL_REMETENTE = "x <x@ex.com>";
   const orig = globalThis.fetch;
   const origErr = console.error;
   globalThis.fetch = (async () => new Response("{}", { status: 500 })) as typeof fetch;
@@ -176,7 +191,6 @@ test("falha no envio não desfaz a publicação e aparece na situação", async 
   } finally {
     globalThis.fetch = orig;
     console.error = origErr;
-    delete process.env.RESEND_API_KEY;
   }
 });
 
@@ -193,7 +207,7 @@ test("enviarConvitePorRecuperacao só para quem nunca criou a senha", async () =
   const [u] = await db.select().from(user).where(eq(user.tenantId, t.id));
   assert.equal(await a.enviarConvitePorRecuperacao(u.id), true);
   assert.equal((await conv(t.id)).length, 2);
-  await a.usarConvite((await conv(t.id)).find((c) => !c.invalidadoEm)!.token, "senha-boa-1");
+  await a.usarConvite(tokenDe((await conv(t.id)).find((c) => !c.invalidadoEm)!), "senha-boa-1");
   assert.equal(await a.enviarConvitePorRecuperacao(u.id), false);
 });
 
