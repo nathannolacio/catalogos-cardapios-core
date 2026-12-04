@@ -76,3 +76,59 @@ test("chaveTelefone e linkWhatsapp", () => {
   assert.equal(sp.linkWhatsapp("(11) 98888-7777"), "https://wa.me/5511988887777");
   assert.equal(sp.linkWhatsapp("5511988887777"), "https://wa.me/5511988887777");
 });
+
+test("listarClientes: mesmo celular com/sem 55 e formatação vira um cliente, com o nome mais recente", async () => {
+  const [t] = await db.insert(tenants).values({ slug: "g", nome: "G", whatsapp: "5511900000002" }).returning();
+  const mk = (nome: string, telefone: string, status: "pendente" | "confirmado" | "nao_enviou", min: number) => ({
+    tenantId: t.id, codigo: nome.slice(0, 3) + min, nome, telefone, status, consentimentoEm: new Date(),
+    createdAt: new Date(Date.now() - min * 60000),
+  });
+  await db.insert(solicitacoes).values([
+    mk("Ana Antiga", "11 99999-0000", "confirmado", 30),
+    mk("Ana Nova", "5511999990000", "nao_enviou", 10),
+    mk("Bia", "11 98888-1111", "confirmado", 20),
+  ]);
+  const r = await sp.listarClientes(t.id);
+  assert.equal(r.itens.length, 2);
+  assert.equal(r.itens[0].nome, "Ana Nova");
+  assert.equal(r.itens[0].chave, "11999990000");
+  assert.equal(r.itens[0].total, 2);
+  assert.equal(r.itens[0].confirmados, 1);
+  assert.equal(r.itens[0].naoEnviou, 1);
+  assert.ok(r.itens[0].ultimoPedidoEm instanceof Date);
+  const f = await sp.listarClientes(t.id, { naoEnviou: true });
+  assert.deepEqual(f.itens.map((i) => i.nome), ["Ana Nova"]);
+  const h = await sp.historico(t.id, "(11) 99999-0000");
+  assert.deepEqual(h.map((x) => x.nome), ["Ana Nova", "Ana Antiga"]);
+  assert.equal((await sp.historico(a, "11999990000")).length, 0);
+});
+
+test("listarClientes pagina de 30 e não mistura tenants", async () => {
+  const p1 = await sp.listarClientes(a);
+  assert.equal(p1.itens.length, 1); // os 65 pedidos de A são do mesmo celular
+  assert.equal(p1.itens[0].total, 65);
+  assert.ok((await sp.listarClientes(b)).itens.every((i) => i.nome !== "Cliente 1" && i.total <= 1));
+  const [t] = await db.insert(tenants).values({ slug: "p", nome: "P", whatsapp: "5511900000003" }).returning();
+  await db.insert(solicitacoes).values(
+    Array.from({ length: 35 }, (_, i) => ({
+      tenantId: t.id, codigo: `P${i}`, nome: `C${i}`, telefone: `1190000${String(i).padStart(4, "0")}`,
+      consentimentoEm: new Date(), createdAt: new Date(Date.now() - i * 1000),
+    })),
+  );
+  const a1 = await sp.listarClientes(t.id, { pagina: 1 });
+  const a2 = await sp.listarClientes(t.id, { pagina: 2 });
+  assert.equal(a1.itens.length, 30);
+  assert.equal(a1.temMais, true);
+  assert.equal(a2.itens.length, 5);
+  assert.equal(a2.temMais, false);
+  assert.equal(a1.itens[0].nome, "C0");
+});
+
+test("linkWhatsappSuporte: undefined sem variável; com ela, mensagem codificada", async () => {
+  const { linkWhatsappSuporte } = await import("../src/lib/config");
+  delete process.env.SUPORTE_WHATSAPP;
+  assert.equal(linkWhatsappSuporte("Oi"), undefined);
+  process.env.SUPORTE_WHATSAPP = "+55 11 90000-0000";
+  assert.equal(linkWhatsappSuporte("Olá! Quero"), "https://wa.me/5511900000000?text=Ol%C3%A1!%20Quero");
+  delete process.env.SUPORTE_WHATSAPP;
+});

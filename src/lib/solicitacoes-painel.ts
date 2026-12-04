@@ -94,3 +94,49 @@ export async function apagar(tenantId: string, id: string) {
     .returning({ id: solicitacoes.id });
   return r.length > 0;
 }
+
+/** Mesma regra de `chaveTelefone`, em SQL (só dígitos, sem o 55 inicial com 12 ou 13 dígitos). */
+const digitosSql = sql`regexp_replace(${solicitacoes.telefone}, '\\D', '', 'g')`;
+const chaveSql = sql<string>`case when length(${digitosSql}) in (12, 13) and ${digitosSql} like '55%' then substr(${digitosSql}, 3) else ${digitosSql} end`;
+
+/**
+ * Clientes finais agrupados pelo celular (006 r1, r2). Nome do pedido mais recente; ordem pelo último pedido.
+ * `temMais` vem de buscar 1 a mais.
+ */
+export async function listarClientes(
+  tenantId: string,
+  { naoEnviou, pagina = 1 }: { naoEnviou?: boolean; pagina?: number } = {},
+) {
+  const p = Math.max(1, Math.floor(pagina) || 1);
+  const naoEnviouN = sql<number>`count(*) filter (where ${solicitacoes.status} = 'nao_enviou')::int`;
+  const linhas = await db
+    .select({
+      chave: chaveSql.as("chave"),
+      // array_agg ordenado: o primeiro é o pedido mais recente
+      nome: sql<string>`(array_agg(${solicitacoes.nome} order by ${solicitacoes.createdAt} desc, ${solicitacoes.id} desc))[1]`,
+      telefone: sql<string>`(array_agg(${solicitacoes.telefone} order by ${solicitacoes.createdAt} desc, ${solicitacoes.id} desc))[1]`,
+      total: sql<number>`count(*)::int`,
+      confirmados: sql<number>`count(*) filter (where ${solicitacoes.status} = 'confirmado')::int`,
+      naoEnviou: naoEnviouN,
+      ultimoPedidoEm: sql<Date>`max(${solicitacoes.createdAt})`.mapWith(solicitacoes.createdAt),
+    })
+    .from(solicitacoes)
+    .where(eq(solicitacoes.tenantId, tenantId))
+    .groupBy(chaveSql)
+    .having(naoEnviou ? sql`count(*) filter (where ${solicitacoes.status} = 'nao_enviou') > 0` : undefined)
+    .orderBy(sql`max(${solicitacoes.createdAt}) desc`, chaveSql)
+    .limit(POR_PAGINA + 1)
+    .offset((p - 1) * POR_PAGINA);
+  return { itens: linhas.slice(0, POR_PAGINA), temMais: linhas.length > POR_PAGINA, pagina: p };
+}
+
+/** Pedidos de um cliente (chave do celular), mais novos primeiro (006 r3). */
+export async function historico(tenantId: string, chave: string) {
+  const k = chaveTelefone(chave);
+  if (!k) return [];
+  return db
+    .select()
+    .from(solicitacoes)
+    .where(and(eq(solicitacoes.tenantId, tenantId), sql`${chaveSql} = ${k}`))
+    .orderBy(desc(solicitacoes.createdAt), desc(solicitacoes.id));
+}
