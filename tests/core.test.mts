@@ -79,6 +79,27 @@ test("grava a origem do aceite (padrão marcado)", async () => {
   assert.equal(sol.solicitacaoInput.parse({ ...base }).aceite, "marcado");
 });
 
+test("criarSolicitacao é idempotente por chave (mesma cliente), inclusive em paralelo", async () => {
+  const { solicitacoes } = await import("../src/db/schema");
+  const { eq } = await import("drizzle-orm");
+  const t = (await buscarTenant("teste"))!;
+  const base = { cliente: "teste", nome: "Ana", telefone: "11988887777", concordo: true as const };
+  const chave = "7d9f1c1e-6d0b-4a53-9a55-0a1d6c1b2f99";
+  const a = await sol.criarSolicitacao(t, { ...base, chave }, "ipi");
+  const b = await sol.criarSolicitacao(t, { ...base, chave }, "ipi");
+  assert.ok(!("erro" in a) && !("erro" in b));
+  assert.equal(b.id, a.id);
+  assert.equal(b.codigo, a.codigo);
+  const c = "8e9f1c1e-6d0b-4a53-9a55-0a1d6c1b2f99";
+  const [p1, p2] = await Promise.all([
+    sol.criarSolicitacao(t, { ...base, chave: c }, "ipi"),
+    sol.criarSolicitacao(t, { ...base, chave: c }, "ipi"),
+  ]);
+  assert.equal((p1 as { id: string }).id, (p2 as { id: string }).id);
+  const linhas = await db.select().from(solicitacoes).where(eq(solicitacoes.chaveEnvio, c));
+  assert.equal(linhas.length, 1);
+});
+
 test("chave_envio é única por tenant", async () => {
   const { solicitacoes } = await import("../src/db/schema");
   const [t1] = await db.insert(tenants).values({ slug: "chave1", nome: "C1" }).returning();
