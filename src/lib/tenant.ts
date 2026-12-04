@@ -70,11 +70,14 @@ export async function montarCatalogo(t: Tenant) {
       mapsUrl: t.mapsUrl,
       horario: t.horario,
     },
-    categorias: cats.map((c) => ({
-      id: c.id,
-      nome: c.nome,
-      servicos: servs.filter((s) => s.categoriaId === c.id).map(servicoPublico),
-    })),
+    // Categorias sem nenhum serviço ativo são omitidas.
+    categorias: cats
+      .map((c) => ({
+        id: c.id,
+        nome: c.nome,
+        servicos: servs.filter((s) => s.categoriaId === c.id).map(servicoPublico),
+      }))
+      .filter((c) => c.servicos.length > 0),
     // Serviços sem categoria. Os de categoria inativa ficam de fora.
     semCategoria: servs.filter((s) => !s.categoriaId).map(servicoPublico),
     atualizadoEm: new Date().toISOString(),
