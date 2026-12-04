@@ -39,3 +39,10 @@ export function urlDoSite(slug: string): string | undefined {
   if (!modelo) return undefined;
   return modelo.replaceAll("{slug}", encodeURIComponent(slug));
 }
+
+/** Link do WhatsApp do suporte (Nathan) com a mensagem; undefined sem `SUPORTE_WHATSAPP`. */
+export function linkWhatsappSuporte(mensagem: string): string | undefined {
+  const d = config.suporte.whatsapp.replace(/\D/g, "");
+  if (!d) return undefined;
+  return `https://wa.me/${d}?text=${encodeURIComponent(mensagem)}`;
+}
