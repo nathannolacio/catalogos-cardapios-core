@@ -35,6 +35,8 @@ export const auth = betterAuth({
     additionalFields: {
       role: { type: "string", defaultValue: "cliente", input: false },
       tenantId: { type: "string", required: false, input: false },
+      termosAceitosEm: { type: "date", required: false, input: false },
+      ultimoAcessoEm: { type: "date", required: false, input: false },
     },
   },
   session: {

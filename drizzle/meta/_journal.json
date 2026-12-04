@@ -15,6 +15,13 @@
       "when": 1796366376289,
       "tag": "0001_loving_mandroid",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796367508587,
+      "tag": "0002_fuzzy_hex",
+      "breakpoints": true
     }
   ]
 }
