@@ -1,6 +1,6 @@
 ---
 spec: 003
-status: aguardando-aprovacao
+status: aprovado
 artifact: https://claude.ai/artifact/AphT6q5LpmBRMH8ZwKJD2U
 ---
 
@@ -32,5 +32,5 @@ Mesmo artifact das specs 001 e 002, página **"003 · Acesso"**. Segue `_linguag
 - No admin, "Publicar" sempre abre a confirmação, porque apaga os pedidos da prévia e envia o convite.
 
 ## Dúvidas para o Produto
-- Remetente dos e-mails: usei "Cardápios <nao-responda@{subdomínio}>" e o rodapé "Dúvidas? É só responder este e-mail". Um no-reply que aceita resposta é contraditório, então é preciso definir para onde vão as respostas.
+- Remetente dos e-mails: usei "o e-mail de contato do suporte (o mesmo do reply-to)" e o rodapé "Dúvidas? É só responder este e-mail". Um no-reply que aceita resposta é contraditório, então é preciso definir para onde vão as respostas.
 - Com a cliente ativa, o admin mostra "Suspender" e "Voltar para prévia"; quando suspensa, mostra "Reativar". Confirmar se "Voltar para prévia" deve existir.
