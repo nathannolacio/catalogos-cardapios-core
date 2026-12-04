@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { exigirCliente } from "@/lib/cliente";
 import { urlDoSite } from "@/lib/config";
+import { recursosDoPlano } from "@/lib/tenant";
 import { detalhe } from "@/lib/solicitacoes-painel";
 import { AbasTopo } from "../abas-topo";
 import { carregarLista, consulta, lerFiltros, Lista } from "../lista";
@@ -20,7 +21,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
     <div className="md:flex md:items-start">
       <section className="hidden md:block md:w-[480px] md:shrink-0 md:pr-6">
         <h1 className="m-0 text-2xl font-bold tracking-tight">Solicitações</h1>
-        <AbasTopo ativa="solicitacoes" />
+        <AbasTopo ativa="solicitacoes" bloqueada={!recursosDoPlano(tenant.plano).historicoClientes} />
         <Lista dados={dados} filtros={filtros} selecionadoId={pedido.id} siteUrl={urlDoSite(tenant.slug)} />
       </section>
       <section className="min-w-0 flex-1 md:border-l md:border-[#EBEBED] md:pl-8">

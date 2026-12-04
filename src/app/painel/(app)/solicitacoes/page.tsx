@@ -1,5 +1,6 @@
 import { exigirCliente } from "@/lib/cliente";
 import { urlDoSite } from "@/lib/config";
+import { recursosDoPlano } from "@/lib/tenant";
 import { detalhe } from "@/lib/solicitacoes-painel";
 import { AbasTopo } from "./abas-topo";
 import { carregarLista, lerFiltros, Lista } from "./lista";
@@ -15,7 +16,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<R
     <div className="md:flex md:items-start md:gap-0">
       <section className="md:w-[480px] md:shrink-0 md:pr-6">
         <h1 className="m-0 text-2xl font-bold tracking-tight">Solicitações</h1>
-        <AbasTopo ativa="solicitacoes" />
+        <AbasTopo ativa="solicitacoes" bloqueada={!recursosDoPlano(tenant.plano).historicoClientes} />
         <Lista dados={dados} filtros={filtros} selecionadoId={primeiro?.id} siteUrl={urlDoSite(tenant.slug)} />
       </section>
       {primeiro && (
