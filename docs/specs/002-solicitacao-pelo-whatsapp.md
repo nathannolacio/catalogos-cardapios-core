@@ -29,13 +29,15 @@ para a profissional o valor do produto.
    Exemplo na observação: "Ex.: prefiro sábado de manhã".
 3. **Aviso de privacidade e "Concordo":** caixa desmarcada; sem marcar, o botão de enviar não funciona e o aviso
    indica o que falta. Texto proposto, com o nome do negócio no lugar de {Negócio}.
-   **Proposta (confirmar com o Nathan):**
    > Seu nome e celular vão para **{Negócio}**, que é responsável por eles e só os usa para falar com você sobre este
    > pedido. Também ficam salvos neste aparelho para o próximo pedido.
    >
    > ☐ Concordo
-4. **"Concordo" a cada pedido:** a caixa aparece desmarcada sempre, mesmo com nome e celular lembrados, porque o
-   consentimento é registrado em cada pedido. **Proposta (confirmar com o Nathan).**
+4. **"Concordo" uma vez por aparelho:** o cliente marca "Concordo" no primeiro pedido. Nos pedidos seguintes no mesmo
+   aparelho e no mesmo site, a caixa não aparece de novo; no lugar fica a linha "Você já concordou com o aviso de
+   privacidade" com o link "ver aviso". Cada pedido continua gravando a data e hora do "Concordo" original. Volta a
+   pedir o "Concordo" se o cliente tocar em "Não é você? Limpar", se os dados do aparelho forem apagados ou se o texto
+   do aviso mudar.
 5. **O que cada pedido guarda:** nome, celular, nome do serviço como estava no momento (não muda se o serviço for
    renomeado ou apagado depois), observação, código, status "Pendente" e data e hora do "Concordo". O IP não é
    guardado, só uma forma embaralhada dele para o limite anti-spam.
@@ -44,7 +46,7 @@ para a profissional o valor do produto.
    > Olá! Sou {nome} e quero agendar: {serviço}
    > Código da solicitação: #{código}
 
-   Se houver observação, ela entra numa terceira linha: "Obs.: {observação}". **Proposta (confirmar com o Nathan).**
+   Se houver observação, ela entra numa terceira linha: "Obs.: {observação}".
 8. **Abrir o WhatsApp:** ao criar o pedido, a página abre o WhatsApp do número do negócio com a mensagem pronta. No
    celular, abre o aplicativo; no computador, abre o WhatsApp Web ou o aplicativo de computador. Se nada abrir
    (bloqueio do navegador, WhatsApp não instalado), a tela "Solicitação criada" continua visível com "Abrir o
@@ -53,10 +55,10 @@ para a profissional o valor do produto.
    preenchidos no próximo pedido neste mesmo site. Um link "Não é você? Limpar" apaga os dados salvos e limpa o
    formulário. A observação não é lembrada.
 10. **Cliente sem WhatsApp cadastrado:** o botão "Solicitar" não aparece nos serviços; o resto da página continua
-    igual. Assim ninguém cria pedido que não chega a lugar nenhum. **Proposta (confirmar com o Nathan).**
+    igual. Assim ninguém cria pedido que não chega a lugar nenhum.
 11. **Em prévia:** o fluxo funciona inteiro e o pedido é gravado, para a cliente experimentar na prévia como os
     clientes dela vão pedir. Na publicação (spec 003), os pedidos feitos na prévia são apagados junto com os
-    serviços de exemplo, e ela começa o painel com a lista zerada. **Proposta (confirmar com o Nathan).**
+    serviços de exemplo, e ela começa o painel com a lista zerada.
 12. **Suspensa:** não há formulário (a página está "indisponível", spec 001). Se a suspensão acontecer com o
     formulário aberto, o envio mostra "Este catálogo está temporariamente indisponível." e a página passa para o
     estado de suspensa.
@@ -105,7 +107,7 @@ para a profissional o valor do produto.
 - [ ] No computador, abre o WhatsApp Web ou o aplicativo; se for bloqueado, "Abrir o WhatsApp" e "Copiar mensagem" funcionam e o número aparece.
 - [ ] O pedido aparece gravado (admin ou painel) com nome, celular, serviço, observação, código, status Pendente e data e hora do "Concordo"; o IP não aparece em lugar nenhum.
 - [ ] Renomear o serviço depois não muda o nome do serviço no pedido já feito.
-- [ ] No segundo pedido do mesmo aparelho, nome e celular já vêm preenchidos e "Concordo" vem desmarcado; "Não é você? Limpar" esvazia os campos e o próximo pedido não os traz.
+- [ ] No segundo pedido do mesmo aparelho, nome e celular já vêm preenchidos e o "Concordo" não é pedido de novo (aparece "Você já concordou…"); "Não é você? Limpar" esvazia os campos e o próximo pedido volta a pedir nome, celular e "Concordo".
 - [ ] Tocar várias vezes em "Enviar" cria um pedido só.
 - [ ] O 6º pedido ao mesmo negócio pela mesma rede em 10 minutos mostra "Muitas solicitações em pouco tempo…" e mantém os dados digitados.
 - [ ] Preencher o campo isca mostra sucesso e nenhum pedido é gravado.
@@ -118,3 +120,4 @@ para a profissional o valor do produto.
 
 ## Histórico
 - 2026-12-03: criada
+- 2026-12-04: Nathan confirmou o texto do aviso, a observação na mensagem, sem "Solicitar" quando não há WhatsApp e os pedidos da prévia; "Concordo" passou a ser uma vez por aparelho
