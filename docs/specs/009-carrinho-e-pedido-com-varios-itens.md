@@ -1,10 +1,10 @@
 ---
 id: 009
-titulo: Carrinho e pedido com vários itens (tipo Produtos)
-status: aguardando-aprovacao
+titulo: Carrinho e pedido com vários itens (produtos e serviços)
+status: aprovada
 ---
 
-# Carrinho e pedido com vários itens (tipo Produtos)
+# Carrinho e pedido com vários itens (produtos e serviços)
 
 Base: conversa com o Nathan em 04/12 · Issue: #78 · Depende de: 007 (tipo e vocabulário) e 008 (formas, atacado e pedido mínimo) · Afeta: 002, 005, 006.
 
@@ -12,8 +12,10 @@ Base: conversa com o Nathan em 04/12 · Issue: #78 · Depende de: 007 (tipo e vo
 Quem compra numa loja ou distribuidora quer montar um pedido com vários produtos, em quantidades e formas
 diferentes, ver o total e mandar tudo de uma vez. O carrinho faz isso no site da cliente do tipo Produtos e termina
 como hoje: o pedido é gravado com um código e o WhatsApp da loja abre com a mensagem pronta, agora com a lista dos
-itens e o total. Não há pagamento online: valor final, entrega e pagamento são combinados na conversa. O fluxo de
-serviços (um serviço por pedido, spec 002) não muda.
+itens e o total. Não há pagamento online: valor final, entrega e pagamento são combinados na conversa.
+Nos **serviços** vale a mesma ideia, mais simples: quem quer fazer cílios e sobrancelha no mesmo horário escolhe os
+dois e manda **uma** solicitação só, em vez de duas. A profissional recebe uma mensagem só, com os serviços, o total e
+a duração somada.
 
 ## Telas envolvidas
 - **Site · Catálogo:** botão "Adicionar" em cada produto e barra fixa "Ver pedido" no rodapé.
@@ -21,12 +23,14 @@ serviços (um serviço por pedido, spec 002) não muda.
 - **Site · Meu pedido:** lista dos itens, quantidades, total, avisos de pedido mínimo e de atacado, observação.
 - **Site · Seus dados e envio:** nome, celular e "Concordo" (como na 002), botão "Enviar pedido pelo WhatsApp".
 - **Site · Pedido criado:** como a "Solicitação criada" da 002.
-- **Painel · Pedidos** (005) e **Pedidos e clientes** (006): mostram itens e total.
+- **Site · Minha solicitação** (tipo Serviços): serviços escolhidos, total e duração somada, observação.
+- **Painel · Pedidos/Solicitações** (005) e **… e clientes** (006): mostram itens e total.
 
 ## Regras
 
 ### Montar o pedido
-1. **Só no tipo Produtos.** Clientes de Serviços continuam com um serviço por pedido (002).
+1. **Vale para os dois tipos.** As regras 2 a 12 são do tipo Produtos; o tipo Serviços segue a seção "Serviços" abaixo,
+   que aproveita a barra, o envio e o painel.
 2. **Adicionar:** produto com **uma forma** entra no pedido com quantidade 1 ao tocar em "Adicionar", e o botão
    vira um seletor "− 1 +". Produto com **várias formas** abre a folha "Escolher forma e quantidade": a pessoa escolhe
    a forma, a quantidade e toca em "Adicionar ao pedido".
@@ -55,6 +59,24 @@ serviços (um serviço por pedido, spec 002) não muda.
     pedido.", com os valores já atualizados.
 12. **Produto ou forma que saiu do site** enquanto estava no pedido: a linha some do pedido com o aviso "{produto}
     não está mais disponível e saiu do seu pedido."
+
+### Serviços
+S1. **Escolher vários serviços:** no tipo Serviços, cada serviço tem o botão "Adicionar". Tocar marca o serviço como
+    escolhido ("✓ Adicionado"); tocar de novo tira. Não existe quantidade nem forma: cada serviço entra uma vez.
+S2. **Limite:** até 10 serviços numa solicitação. No 11º: "Você chegou ao limite de 10 serviços nesta solicitação."
+S3. **Barra:** "Ver solicitação · {N} serviços · R$ {total}" fixa no rodapé enquanto houver algo escolhido.
+S4. **Minha solicitação:** lista os serviços com preço e duração, o **total** e a **duração somada** (ex.: "Duração
+    aprox.: 2h30"). Serviço sem duração não soma e a linha mostra "Duração a combinar" quando todos estiverem sem.
+    Serviço "Sob consulta" segue a regra 7. Não há atacado nem pedido mínimo em serviços.
+S5. **Mensagem no WhatsApp (serviços):**
+    > Olá! Sou {nome} e quero agendar:
+    > • Alongamento de cílios — R$ 150,00
+    > • Design de sobrancelha — R$ 50,00
+    > Total: R$ 200,00 · duração aprox. 2h30
+    > Código da solicitação: #{código}
+
+    Com um serviço só, a mensagem fica como hoje na 002 (regra 7), com o preço.
+S6. **Horário** continua combinado na conversa, como na 002. Escolher vários serviços não cria agenda.
 
 ### Enviar
 13. **Dados e consentimento como na 002:** nome, celular, "Concordo" uma vez por aparelho e por negócio, aparelho
@@ -111,7 +133,7 @@ serviços (um serviço por pedido, spec 002) não muda.
   (pedido com itens), mensagem do WhatsApp. Responde à issue #78.
 
 ## Fora desta versão
-- Vários serviços num mesmo pedido para clientes de Serviços (proposta: continua um por pedido; ver dúvida 1).
+- Agenda, escolha de horário e cálculo de disponibilidade para vários serviços.
 - Pagamento online, Pix, frete, taxa ou área de entrega, escolha entre entrega e retirada como campo próprio
   (por ora vai na observação).
 - A loja editar o pedido no painel (mudar quantidades ou itens depois de recebido).
@@ -135,14 +157,16 @@ serviços (um serviço por pedido, spec 002) não muda.
 - [ ] Fechar e reabrir o site no mesmo aparelho mantém o pedido; depois de enviar, o pedido fica vazio.
 - [ ] No painel, a lista mostra "{N} itens · R$ total" e o detalhe mostra cada item como foi pedido, mesmo depois de renomear o produto.
 - [ ] Pedidos e clientes (Pro) agrupa por celular e mostra itens e total em cada pedido.
-- [ ] Cliente de Serviços: o fluxo da 002 continua igual, sem carrinho.
+- [ ] Cliente de Serviços: tocar em "Adicionar" em dois serviços mostra a barra com 2 serviços e o total; tocar de novo tira.
+- [ ] "Minha solicitação" mostra total e duração somada; o 11º serviço mostra a mensagem de limite.
+- [ ] O WhatsApp abre com a mensagem da regra S5, com os dois serviços, total, duração e código; o painel mostra os dois serviços na solicitação.
 - [ ] Pedido com 50 itens funciona em 360 px do começo ao fim.
 
 ## Dúvidas para o Nathan
-1. **Serviços com vários itens:** proposta é manter um serviço por pedido (horário é combinado na conversa, e a
-   #78 nasceu para o carrinho). Concorda, ou a profissional de cílios precisaria pedir "alongamento + sobrancelha" juntos?
-2. O pedido guardado no aparelho por **7 dias** está bom?
-3. **Planos:** carrinho nos dois planos (sem ele a loja não funciona)? A proposta é sim.
+Até o Nathan responder, valem as propostas abaixo.
+1. O pedido guardado no aparelho por **7 dias** está bom?
+2. **Planos:** carrinho e vários serviços nos dois planos (sem ele a loja não funciona)? A proposta é sim.
 
 ## Histórico
 - 2026-12-04: criada a partir da conversa com o Nathan e da issue #78
+- 2026-12-04: Nathan aprovou e decidiu que serviços também podem ter vários itens numa solicitação (seção "Serviços")

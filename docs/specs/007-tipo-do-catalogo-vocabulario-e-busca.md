@@ -1,7 +1,7 @@
 ---
 id: 007
 titulo: Tipo do catálogo (serviços ou produtos), vocabulário e busca
-status: aguardando-aprovacao
+status: aprovada
 ---
 
 # Tipo do catálogo (serviços ou produtos), vocabulário e busca
@@ -47,7 +47,7 @@ centenas de itens.
    | Nome do item | Serviço / Serviços | Produto / Produtos |
    | Subtítulo do site | Serviços e preços | Produtos e preços |
    | Grupo sem categoria | Outros serviços | Outros produtos |
-   | Botão no item | Solicitar | Adicionar (comportamento na 009) |
+   | Botão no item | Adicionar (na 009; até lá, Solicitar) | Adicionar (comportamento na 009) |
    | Nome do pedido | Solicitação / Solicitações | Pedido / Pedidos |
    | Menu do painel | Solicitações | Pedidos |
    | Catálogo vazio | Catálogo em montagem | Catálogo em montagem (igual) |
@@ -116,4 +116,5 @@ centenas de itens.
 2. Tipo travado depois de publicar (regra 3) está bom? A alternativa é deixar trocar a qualquer hora com confirmação.
 
 ## Histórico
+- 2026-12-04: Nathan aprovou; as dúvidas seguem com a proposta até ele responder
 - 2026-12-04: criada a partir da conversa com o Nathan (serviços × produtos, marca única Vitrinete, busca desde o começo)
