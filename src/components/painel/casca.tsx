@@ -1,5 +1,6 @@
 import { Abas } from "@/components/painel/abas";
 import { MenuConta, BotaoSairPainel } from "@/components/painel/menu-conta";
+import { FaixaSuspensa } from "@/components/painel/faixa-suspensa";
 import { iniciais } from "@/lib/iniciais";
 
 type Props = {
@@ -7,13 +8,17 @@ type Props = {
   email: string;
   suporte: string;
   siteUrl?: string;
+  /** Site suspenso por falta de pagamento: mostra a faixa fixa. */
+  suspensa?: boolean;
+  /** Link do WhatsApp do suporte já com a mensagem (vazio = botão some). */
+  whatsappSuporte?: string;
   /** Pedidos pendentes (selo da aba Solicitações). */
   pendentes?: number;
   children: React.ReactNode;
 };
 
 /** Casca do painel da cliente: cabeçalho de 60 px + abas embaixo (celular) ou menu lateral (computador). */
-export function Casca({ nome, email, suporte, siteUrl, pendentes = 0, children }: Props) {
+export function Casca({ nome, email, suporte, siteUrl, suspensa = false, whatsappSuporte, pendentes = 0, children }: Props) {
   return (
     <div className="min-h-screen bg-[#F6F6F7] text-[#18181B] md:flex">
       <aside className="hidden w-[248px] shrink-0 flex-col border-r border-[#EBEBED] bg-white px-3.5 py-5 md:sticky md:top-0 md:flex md:h-screen">
@@ -49,6 +54,7 @@ export function Casca({ nome, email, suporte, siteUrl, pendentes = 0, children }
             <MenuConta nome={nome} email={email} suporte={suporte} siteUrl={siteUrl} />
           </div>
         </header>
+        {suspensa && <FaixaSuspensa suporte={suporte} whatsapp={whatsappSuporte} />}
         <main className="px-4 pb-[100px] pt-5 md:px-10 md:py-8">{children}</main>
       </div>
       <Abas variante="embaixo" pendentes={pendentes} />
