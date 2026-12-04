@@ -1,7 +1,7 @@
 ---
 id: 002
 titulo: Solicitação pelo WhatsApp (template do front)
-status: aguardando-aprovacao
+status: aprovada
 ---
 
 # Solicitação pelo WhatsApp (template do front)
