@@ -1,7 +1,7 @@
 ---
 id: 004
 titulo: Painel da cliente · catálogo e dados do negócio
-status: aguardando-aprovacao
+status: aprovada
 ---
 
 # Painel da cliente · catálogo e dados do negócio
@@ -125,3 +125,4 @@ Ficam na casca da 003 (itens "Catálogo" e "Dados do negócio" do menu, que deix
 
 ## Histórico
 - 2026-12-04: criada
+- 2026-12-04: aprovada pelo Nathan, com as propostas como estão

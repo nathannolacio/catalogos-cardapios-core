@@ -1,7 +1,7 @@
 ---
 id: 006
 titulo: Planos e suspensão no painel
-status: aguardando-aprovacao
+status: aprovada
 ---
 
 # Planos e suspensão no painel
@@ -113,3 +113,4 @@ suspende pelo admin, e a cliente suspensa precisa entender no painel por que o s
 
 ## Histórico
 - 2026-12-04: criada
+- 2026-12-04: aprovada pelo Nathan, com as propostas como estão

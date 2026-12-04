@@ -1,7 +1,7 @@
 ---
 id: 005
 titulo: Solicitações no painel da cliente
-status: aguardando-aprovacao
+status: aprovada
 ---
 
 # Solicitações no painel da cliente
@@ -97,3 +97,4 @@ mesmo nos dois planos. A visão agrupada por cliente é do Pro (006).
 
 ## Histórico
 - 2026-12-04: criada
+- 2026-12-04: aprovada pelo Nathan, com as propostas como estão

@@ -1,7 +1,7 @@
 ---
 id: 003
 titulo: Publicação e acesso da cliente
-status: aguardando-aprovacao
+status: aprovada
 ---
 
 # Publicação e acesso da cliente
@@ -150,3 +150,4 @@ senha. Ela entrega só a casca do painel; o conteúdo vem nas specs 004 e 005.
 
 ## Histórico
 - 2026-12-04: criada
+- 2026-12-04: aprovada pelo Nathan, com as propostas como estão
