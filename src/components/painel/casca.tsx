@@ -1,5 +1,6 @@
 import { Abas } from "@/components/painel/abas";
-import { MenuConta, BotaoSairPainel, iniciais } from "@/components/painel/menu-conta";
+import { MenuConta, BotaoSairPainel } from "@/components/painel/menu-conta";
+import { iniciais } from "@/lib/iniciais";
 
 type Props = {
   nome: string;
