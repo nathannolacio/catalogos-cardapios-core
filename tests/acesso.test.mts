@@ -210,3 +210,12 @@ test("enviarConvitePorRecuperacao só para quem nunca criou a senha", async () =
   await a.usarConvite(tokenDe((await conv(t.id)).find((c) => !c.invalidadoEm)!), "senha-boa-1");
   assert.equal(await a.enviarConvitePorRecuperacao(u.id), false);
 });
+
+test("transicaoPermitida: previa → ativo só pela publicação", () => {
+  assert.equal(a.transicaoPermitida("previa", "ativo"), false);
+  assert.equal(a.transicaoPermitida("previa", "suspenso"), false);
+  assert.equal(a.transicaoPermitida("ativo", "suspenso"), true);
+  assert.equal(a.transicaoPermitida("ativo", "previa"), true);
+  assert.equal(a.transicaoPermitida("suspenso", "ativo"), true);
+  assert.equal(a.transicaoPermitida("suspenso", "previa"), false);
+});
