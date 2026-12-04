@@ -159,6 +159,8 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
                   <p className="text-xs text-stone-500">
                     {s.servicoNome ?? "Sem serviço"} · {s.telefone} ·{" "}
                     {s.createdAt.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}
+                    {" · "}
+                    {s.aceiteOrigem === "lembrado" ? "Concordo lembrado" : "Concordo marcado"}
                   </p>
                   {s.observacao && <p className="mt-1 text-xs text-stone-600">“{s.observacao}”</p>}
                 </div>

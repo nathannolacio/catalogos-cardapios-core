@@ -40,6 +40,8 @@ export const solicitacaoInput = z.object({
     .refine((t) => t.length >= 10 && t.length <= 13, "Telefone inválido"),
   observacao: z.string().trim().max(300).optional().nullable(),
   concordo: z.literal(true, { error: "É preciso concordar com o aviso de privacidade" }),
+  aceite: z.enum(["marcado", "lembrado"]).default("marcado"),
+  chave: z.string().uuid().optional().nullable(),
   // Campo isca (anti-bot): o front deixa escondido; humano nunca preenche.
   site: z.string().optional().nullable(),
 });
@@ -73,7 +75,7 @@ export function mensagemWhatsapp(t: Tenant, codigo: string, nome: string, servic
   return { texto, url };
 }
 
-export async function criarSolicitacao(t: Tenant, input: SolicitacaoInput, ipHash: string) {
+export async function criarSolicitacao(t: Tenant, input: z.input<typeof solicitacaoInput>, ipHash: string) {
   let servicoNome: string | null = null;
   let servicoId: string | null = null;
   if (input.servicoId) {
@@ -101,6 +103,8 @@ export async function criarSolicitacao(t: Tenant, input: SolicitacaoInput, ipHas
         observacao: input.observacao ?? null,
         consentimentoEm: new Date(),
         ipHash,
+        aceiteOrigem: input.aceite ?? "marcado",
+        chaveEnvio: input.chave ?? null,
       })
       .onConflictDoNothing()
       .returning({ id: solicitacoes.id, codigo: solicitacoes.codigo });
