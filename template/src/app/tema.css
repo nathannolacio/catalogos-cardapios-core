@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+/* ÚNICO arquivo com valores visuais. Trocar o visual = trocar estes tokens. */
+:root {
+  --cor-fundo: #f6f6f7;
+  --cor-superficie: #ffffff;
+  --cor-borda: #ebebed;
+  --cor-borda-forte: #e4e4e7;
+  --cor-divisor: #f0f0f1;
+  --cor-texto: #18181b;
+  --cor-texto-2: #52525b;
+  --cor-texto-3: #71717a;
+  --cor-etiqueta: #f4f4f5;
+  --cor-destaque: #18181b;
+  --cor-esqueleto: #e7e7ea;
+  --cor-esqueleto-2: #ececef;
+  --cor-erro: #b42318;
+  --cor-erro-fundo: #fef3f2;
+  --raio-cartao: 16px;
+  --raio-controle: 10px;
+  --raio-principal: 12px;
+  --sombra-controle: 0 1px 2px rgba(24, 24, 27, 0.05);
+}
+
+@theme inline {
+  --color-fundo: var(--cor-fundo);
+  --color-superficie: var(--cor-superficie);
+  --color-borda: var(--cor-borda);
+  --color-borda-forte: var(--cor-borda-forte);
+  --color-divisor: var(--cor-divisor);
+  --color-texto: var(--cor-texto);
+  --color-texto-2: var(--cor-texto-2);
+  --color-texto-3: var(--cor-texto-3);
+  --color-etiqueta: var(--cor-etiqueta);
+  --color-destaque: var(--cor-destaque);
+  --color-esqueleto: var(--cor-esqueleto);
+  --color-esqueleto-2: var(--cor-esqueleto-2);
+  --color-erro: var(--cor-erro);
+  --color-erro-fundo: var(--cor-erro-fundo);
+  --radius-cartao: var(--raio-cartao);
+  --radius-controle: var(--raio-controle);
+  --radius-principal: var(--raio-principal);
+  --shadow-controle: var(--sombra-controle);
+  --font-sans: var(--fonte), system-ui, sans-serif;
+}
+
+body {
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte), system-ui, sans-serif;
+}
