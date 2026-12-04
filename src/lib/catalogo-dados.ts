@@ -256,7 +256,9 @@ export const PRECO_MAX_CENTAVOS = 9_999_999;
 function lerReais(v: string): number | undefined {
   const s = v.replace(/[R$\s]/g, "");
   if (!s || !/^\d+([.,]\d{1,2})?$|^\d{1,3}(\.\d{3})*(,\d{1,2})?$/.test(s)) return undefined;
-  const n = Number(s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s);
+  // Sem vírgula, "1.234" é milhar (1234); "45.90" é decimal. Com vírgula, os pontos são milhar.
+  const milhar = s.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(s);
+  const n = Number(milhar ? s.replace(/\./g, "").replace(",", ".") : s);
   return Number.isFinite(n) ? Math.round(n * 100) : undefined;
 }
 
