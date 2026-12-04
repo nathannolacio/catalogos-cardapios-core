@@ -122,6 +122,7 @@ export async function moverItem(
   id: string,
   direcao: "cima" | "baixo",
 ): Promise<boolean> {
+  if (!ehUuid(id)) return false;
   let irmaos: { id: string; ordem: number }[];
   if (tabela === "categorias") {
     irmaos = await db
@@ -321,8 +322,11 @@ function lerServico(e: Entrada) {
   return { dados: p.data } as const;
 }
 
+const ehUuid = (v: string) => z.uuid().safeParse(v).success;
+
 async function categoriaDoTenant(tenantId: string, categoriaId: string | null) {
   if (!categoriaId) return true;
+  if (!ehUuid(categoriaId)) return false;
   const [c] = await db
     .select({ id: categorias.id })
     .from(categorias)
@@ -369,6 +373,7 @@ export async function salvarServico(tenantId: string, id: string, e: Entrada): P
   if (!l.dados) return { erro: l.erro, campos: l.campos };
   const recusada = validarArquivo(e.foto);
   if (recusada) return recusada;
+  if (!ehUuid(id)) return { erro: "Não encontrado." };
   const [atual] = await db
     .select()
     .from(servicos)
@@ -395,6 +400,7 @@ export async function salvarServico(tenantId: string, id: string, e: Entrada): P
 }
 
 export async function ativarServico(tenantId: string, id: string, ativo: boolean): Promise<ResultadoDados> {
+  if (!ehUuid(id)) return { erro: "Não encontrado." };
   const r = await db
     .update(servicos)
     .set({ ativo })
@@ -405,6 +411,7 @@ export async function ativarServico(tenantId: string, id: string, ativo: boolean
 
 /** Apaga o serviço e a foto no Blob. Pedidos antigos não mudam (o nome está copiado neles). */
 export async function apagarServico(tenantId: string, id: string): Promise<ResultadoDados> {
+  if (!ehUuid(id)) return { erro: "Não encontrado." };
   const r = await db
     .delete(servicos)
     .where(and(eq(servicos.tenantId, tenantId), eq(servicos.id, id)))

@@ -99,6 +99,7 @@ test("mover serviço troca só dentro da mesma categoria", async () => {
   assert.ok(o(s2.id) < o(s1.id));
   assert.equal(o(solto.id), 2);
   assert.equal(await c.moverItem(A, "servicos", solto.id, "baixo"), false);
+  assert.equal(await c.moverItem(A, "servicos", "xx", "cima"), false); // id não-uuid
 });
 
 test("acesso cruzado: mover, renomear, ativar e apagar categoria de outro tenant não altera nada", async () => {
@@ -171,6 +172,14 @@ test("serviço: categoria de outro tenant é recusada; novo entra no fim", async
   assert.ok("ok" in (await c.criarServico(A, sv({ nome: "Um", categoriaId: catA.id }))));
   assert.ok("ok" in (await c.criarServico(A, sv({ nome: "Dois", categoriaId: catA.id }))));
   assert.deepEqual((await lista(A, catA.id)).map((s) => [s.nome, s.ordem]), [["Um", 0], ["Dois", 1]]);
+});
+
+test("serviço: id ou categoria que não é uuid responde erro sem lançar", async () => {
+  assert.deepEqual(await c.apagarServico(A, "xx"), { erro: "Não encontrado." });
+  assert.deepEqual(await c.ativarServico(A, "xx", true), { erro: "Não encontrado." });
+  assert.deepEqual(await c.salvarServico(A, "xx", sv({})), { erro: "Não encontrado." });
+  const r = await c.criarServico(A, sv({ categoriaId: "nao-uuid" }));
+  assert.ok("erro" in r && r.campos?.categoriaId);
 });
 
 test("serviço: mudar de categoria vai para o fim da nova; outro tenant não altera nada", async () => {
