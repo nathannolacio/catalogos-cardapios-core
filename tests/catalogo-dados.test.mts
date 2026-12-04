@@ -147,6 +147,10 @@ test("serviço: limites da r13", () => {
   assert.equal(r({ descricao: "x".repeat(501) }).success, false);
   assert.equal(r({ preco: "0" }).data?.precoCentavos, 0); // zero aceito
   assert.equal(r({ preco: "45,90" }).data?.precoCentavos, 4590);
+  assert.equal(r({ preco: "1.234" }).data?.precoCentavos, 123400); // milhar
+  assert.equal(r({ preco: "1.234,50" }).data?.precoCentavos, 123450);
+  assert.equal(r({ preco: "45.90" }).data?.precoCentavos, 4590);
+  assert.equal(r({ preco: "R$ 12.345" }).data?.precoCentavos, 1234500);
   assert.equal(r({ preco: "99999,99" }).data?.precoCentavos, 9999999);
   assert.equal(r({ preco: "100000" }).success, false);
   assert.equal(r({ preco: "" }).success, false);
