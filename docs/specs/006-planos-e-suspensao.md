@@ -56,8 +56,9 @@ suspende pelo admin, e a cliente suspensa precisa entender no painel por que o s
 12. **A cliente suspensa entra no painel** (003, regra 23) e vê no topo de todas as telas, sem poder fechar: "Seu site
     está fora do ar por falta de pagamento. Fale com o Nathan para regularizar." O aviso traz o botão "Falar no
     WhatsApp", com a mensagem "Olá! Quero regularizar o pagamento do {Negócio}.", e o e-mail de suporte.
-13. **O que a suspensa pode fazer:** tudo o que faria ativa (editar o catálogo e os dados, ver e marcar pedidos),
-    para o site voltar pronto quando ela pagar. **Proposta (confirmar com o Nathan).**
+13. **Painel só para leitura enquanto suspensa:** ela vê o catálogo, os dados e os pedidos, mas não consegue criar,
+    editar, apagar nem marcar status. Os botões de ação aparecem desativados, com a dica "Disponível quando o
+    pagamento for regularizado". Pode sair e trocar a própria senha. (Decidido pelo Nathan em 04/12.)
 14. **Reativação:** o Nathan volta o status para ativo. O site volta em até 60 s e o aviso some na próxima tela que ela
     abrir.
 15. **Contato do Nathan** (WhatsApp e e-mail de suporte) é o mesmo para todas as clientes e é definido uma vez pelo
@@ -100,7 +101,7 @@ suspende pelo admin, e a cliente suspensa precisa entender no painel por que o s
 - [ ] Mudar de Start para Pro no admin libera a aba na próxima tela; de Pro para Start, bloqueia, e nenhum pedido some.
 - [ ] O admin mostra a data da última troca de plano.
 - [ ] Suspender no admin: a cliente entra no painel e vê o aviso de pagamento em todas as telas, sem poder fechar, com WhatsApp e e-mail do Nathan.
-- [ ] A cliente suspensa consegue editar serviços e marcar pedidos.
+- [ ] A cliente suspensa vê catálogo, dados e pedidos, mas não consegue criar, editar, apagar nem marcar status; ao ser reativada, volta a editar.
 - [ ] Reativar: o aviso some na próxima tela e o site volta em até 60 s.
 - [ ] Tudo funciona em 360 px de largura.
 
@@ -108,9 +109,9 @@ suspende pelo admin, e a cliente suspensa precisa entender no painel por que o s
 1. Os recursos da fase 4 ficam escondidos até existirem, sem aparecer como bloqueados (regra 6)?
 2. Downgrade aplicado à mão pelo Nathan na data, sem agendamento (regra 9)?
 3. O admin mostra a data da última troca de plano (regra 10)?
-4. A cliente suspensa pode editar tudo normalmente (regra 13)? A alternativa é deixar o painel só para leitura.
+4. ~~A cliente suspensa pode editar?~~ Decidido: painel só para leitura (regra 13).
 5. WhatsApp e e-mail de suporte únicos, definidos uma vez pelo Nathan (regra 15)?
 
 ## Histórico
 - 2026-12-04: criada
-- 2026-12-04: aprovada pelo Nathan, com as propostas como estão
+- 2026-12-04: aprovada pelo Nathan, com as propostas como estão, exceto: cliente suspensa fica com o painel só para leitura

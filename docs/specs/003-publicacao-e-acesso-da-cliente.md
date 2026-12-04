@@ -88,9 +88,11 @@ senha. Ela entrega só a casca do painel; o conteúdo vem nas specs 004 e 005.
 24. **Cliente que volta para prévia:** a conta é mantida, mas ao entrar ela vê "Seu painel está temporariamente
     indisponível. Fale com o suporte: {e-mail}." e só pode sair. Ao publicar de novo, o acesso volta sem novo convite;
     se a senha nunca foi criada, um convite novo é enviado. **Proposta (confirmar com o Nathan).**
-25. **E-mails:** em português, com o nome do serviço do Nathan como remetente, sem nenhuma senha no texto.
-    Responder ao e-mail chega ao suporte. **Proposta (confirmar com o Nathan)**, junto com o nome do remetente e o
-    endereço de suporte.
+25. **E-mails:** em português, sem nenhuma senha no texto. Responder ao e-mail chega ao suporte. Enquanto o produto
+    não tem nome, o e-mail de suporte (respostas) é o e-mail pessoal do Nathan, guardado na configuração e não no
+    código nem nos documentos. O remetente precisa de um domínio próprio verificado no Resend (o Resend não envia
+    em nome de um endereço do Gmail); até existir o domínio, os convites não chegam a clientes reais. O nome do
+    remetente e o domínio são definidos quando o produto ganhar nome. (Decidido pelo Nathan em 04/12.)
 
 ## Casos de borda
 - **Vazio:** cliente sem e-mail → não publica (regra 2). Painel recém-liberado → itens do menu com "Em breve".
@@ -150,4 +152,4 @@ senha. Ela entrega só a casca do painel; o conteúdo vem nas specs 004 e 005.
 
 ## Histórico
 - 2026-12-04: criada
-- 2026-12-04: aprovada pelo Nathan, com as propostas como estão
+- 2026-12-04: aprovada pelo Nathan, com as propostas como estão; suporte no e-mail pessoal dele até o produto ter nome
