@@ -1,0 +1,15 @@
+import { asc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { categorias } from "@/db/schema";
+import { exigirCliente } from "@/lib/cliente";
+import { ServicoForm } from "../servico-form";
+
+export default async function Pagina() {
+  const { tenant, somenteLeitura } = await exigirCliente();
+  const cats = await db
+    .select({ id: categorias.id, nome: categorias.nome })
+    .from(categorias)
+    .where(eq(categorias.tenantId, tenant.id))
+    .orderBy(asc(categorias.ordem), asc(categorias.createdAt));
+  return <ServicoForm categorias={cats} somenteLeitura={somenteLeitura} />;
+}
