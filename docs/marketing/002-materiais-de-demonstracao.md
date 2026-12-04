@@ -1,7 +1,7 @@
 ---
 id: 002
 titulo: Materiais de demonstração para a abordagem direta
-status: rascunho   # planejado; começa depois que o nome (001) for aprovado
+status: rascunho   # nome aprovado (Vitrinete); falta o Nathan confirmar as dores e a ordem das peças
 ---
 
 # Materiais de demonstração para a abordagem direta
@@ -30,7 +30,7 @@ A dona do negócio vê o material e pensa: "eu preciso disso, isso resolve meu p
 | 7 | **Perfil do produto no Instagram** | Bio, link e destaques mínimos para quem for checar o @ depois da abordagem. | — |
 
 ## O que vai precisar
-- O nome aprovado (001) e o @ criado.
+- O nome aprovado (001: **Vitrinete**) e o `@vitrinete.app` criado.
 - Dois catálogos de demonstração bem montados: um salão e uma confeitaria (podem ser fictícios, sem marca de terceiros).
 - A página pública e o painel rodando com esses catálogos para gravar os vídeos.
 

@@ -1,7 +1,7 @@
 ---
 id: 001
 titulo: Nome do produto
-status: aguardando-aprovacao
+status: aprovado
 ---
 
 # Nome do produto
@@ -36,7 +36,8 @@ Descartadas por domínio ou @ ocupados: Vitrin, Vitrinha, Tabelinha, Cardapix, P
 - **Não checado:** registro de marca no INPI. Antes de registrar o domínio, vale uma busca em busca.inpi.gov.br na classe 42 (software) e 35 (publicidade).
 
 ## Decisão do Nathan
-- Pendente. Depois da escolha: registrar o `.com.br`, criar o @ e atualizar este documento para `aprovado`.
+- **04/12/2026: Vitrinete.** Domínio principal `vitrinete.com.br`; Instagram `@vitrinete.app` (o `@vitrinete` está ocupado).
+- Próximos passos do Nathan: buscar "Vitrinete" no INPI (classes 42 e 35), registrar `vitrinete.com.br` (e, se quiser, `.com` e `.app`) e criar o `@vitrinete.app`.
 
 ## Ideias para o Produto
 - Quando houver nome, o link público de cada cliente pode usar o domínio do produto (ex.: `nome.com.br/salao-da-ana`), o que faz a marca aparecer em toda página compartilhada.
