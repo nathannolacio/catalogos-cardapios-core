@@ -14,6 +14,7 @@ import {
 
 export const planoEnum = pgEnum("plano", ["start", "pro"]);
 export const tenantStatusEnum = pgEnum("tenant_status", ["previa", "ativo", "suspenso"]);
+export const aceiteOrigemEnum = pgEnum("aceite_origem", ["marcado", "lembrado"]);
 export const solicitacaoStatusEnum = pgEnum("solicitacao_status", [
   "pendente",
   "confirmado",
@@ -95,10 +96,13 @@ export const solicitacoes = pgTable(
     status: solicitacaoStatusEnum("status").notNull().default("pendente"),
     consentimentoEm: timestamp("consentimento_em", { withTimezone: true }).notNull(),
     ipHash: text("ip_hash"),
+    aceiteOrigem: aceiteOrigemEnum("aceite_origem").notNull().default("marcado"),
+    chaveEnvio: text("chave_envio"),
     ...timestamps,
   },
   (t) => [
     uniqueIndex("solicitacoes_tenant_codigo_uq").on(t.tenantId, t.codigo),
+    uniqueIndex("solicitacoes_tenant_chave_uq").on(t.tenantId, t.chaveEnvio),
     index("solicitacoes_tenant_created_idx").on(t.tenantId, t.createdAt),
     index("solicitacoes_ip_created_idx").on(t.ipHash, t.createdAt),
   ],

@@ -8,6 +8,13 @@
       "when": 1795620526524,
       "tag": "0000_inicial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796366376289,
+      "tag": "0001_loving_mandroid",
+      "breakpoints": true
     }
   ]
 }

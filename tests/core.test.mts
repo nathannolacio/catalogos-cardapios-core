@@ -64,3 +64,30 @@ test("serviço de outra cliente é recusado (isolamento por tenant)", async () =
   const cat = await montarCatalogo(outra!);
   assert.equal(cat.semCategoria.length, 0);
 });
+
+test("grava a origem do aceite (padrão marcado)", async () => {
+  const t = (await buscarTenant("teste"))!;
+  const base = { cliente: "teste", nome: "Ana", telefone: "11988887777", concordo: true as const };
+  const { solicitacoes } = await import("../src/db/schema");
+  const { eq } = await import("drizzle-orm");
+  const a = await sol.criarSolicitacao(t, { ...base, aceite: "lembrado" }, "ip5");
+  const b = await sol.criarSolicitacao(t, base, "ip5");
+  const origem = async (r: unknown) =>
+    (await db.select().from(solicitacoes).where(eq(solicitacoes.id, (r as { id: string }).id)))[0].aceiteOrigem;
+  assert.equal(await origem(a), "lembrado");
+  assert.equal(await origem(b), "marcado");
+  assert.equal(sol.solicitacaoInput.parse({ ...base }).aceite, "marcado");
+});
+
+test("chave_envio é única por tenant", async () => {
+  const { solicitacoes } = await import("../src/db/schema");
+  const [t1] = await db.insert(tenants).values({ slug: "chave1", nome: "C1" }).returning();
+  const [t2] = await db.insert(tenants).values({ slug: "chave2", nome: "C2" }).returning();
+  const chave = "3f1c1c1e-6d0b-4a53-9a55-0a1d6c1b2f11";
+  const v = (tenantId: string, codigo: string) => ({
+    tenantId, codigo, nome: "Ana", telefone: "11988887777", consentimentoEm: new Date(), chaveEnvio: chave,
+  });
+  await db.insert(solicitacoes).values(v(t1.id, "A01"));
+  await assert.rejects(db.insert(solicitacoes).values(v(t1.id, "A02")));
+  await db.insert(solicitacoes).values(v(t2.id, "A01"));
+});
