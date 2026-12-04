@@ -115,5 +115,5 @@ no carrinho e o envio do pedido são da spec 009.
 3. **Planos:** proposta é formas de venda e pedido mínimo nos dois planos, e atacado só no Pro. Ou tudo nos dois por enquanto?
 
 ## Histórico
-- 2026-12-04: Nathan aprovou; as dúvidas seguem com a proposta até ele responder
 - 2026-12-04: criada a partir da conversa com o Nathan (unidade, pacote e caixa; varejo e atacado; pedido mínimo opcional)
+- 2026-12-04: Nathan aprovou; as dúvidas seguem com a proposta até ele responder

@@ -116,5 +116,5 @@ centenas de itens.
 2. Tipo travado depois de publicar (regra 3) está bom? A alternativa é deixar trocar a qualquer hora com confirmação.
 
 ## Histórico
-- 2026-12-04: Nathan aprovou; as dúvidas seguem com a proposta até ele responder
 - 2026-12-04: criada a partir da conversa com o Nathan (serviços × produtos, marca única Vitrinete, busca desde o começo)
+- 2026-12-04: Nathan aprovou; as dúvidas seguem com a proposta até ele responder
