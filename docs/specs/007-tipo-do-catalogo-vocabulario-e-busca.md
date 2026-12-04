@@ -28,7 +28,8 @@ centenas de itens.
 ### Tipo
 1. **Toda cliente tem um tipo:** Serviços ou Produtos. É obrigatório escolher ao criar a cliente no admin; não há
    valor pré-marcado, para o Nathan não esquecer de escolher.
-2. **Clientes que já existem** passam a ser do tipo Serviços, sem nenhuma mudança visível para elas.
+2. **Clientes que já existem** passam a ser do tipo Serviços. Textos, campos e fluxo de pedido continuam como hoje;
+   a única novidade que elas veem é a busca (regras 9 e 12).
 3. **Quem muda o tipo:** só o Nathan, no admin, e só enquanto a cliente está **em prévia**. Depois de publicada, a
    opção aparece travada com "O tipo só muda em prévia. Volte para prévia para trocar." A cliente vê o tipo no painel,
    mas não muda.
@@ -86,7 +87,7 @@ centenas de itens.
 - **Afeta:** 001 (subtítulo, "Outros serviços", busca), 002 (botão e textos do formulário), 004 (textos, campo
   duração, busca na lista), 005 e 006 ("Solicitações" vira "Pedidos" em produtos), o admin (nova cliente) e a API
   pública (o site precisa saber o tipo).
-- **Clientes atuais:** nada muda para quem já está em produção (regra 2).
+- **Clientes atuais:** só ganham a busca; o resto fica igual (regra 2).
 
 ## Fora desta versão
 - Vocabulário escolhido livremente por cliente (ex.: "Cardápio", "Procedimentos"). Quando aparecer um restaurante,
@@ -97,7 +98,7 @@ centenas de itens.
 
 ## Pronto quando
 - [ ] No admin, criar cliente sem escolher o tipo não é possível; escolhendo Produtos, a cliente nasce desse tipo.
-- [ ] Clientes que já existiam aparecem como Serviços e o site e o painel delas não mudam em nada.
+- [ ] Clientes que já existiam aparecem como Serviços; no site e no painel delas os textos, os campos (inclusive duração) e o fluxo de solicitação continuam iguais, e a única mudança é a busca.
 - [ ] Cliente de Produtos: o site mostra "Produtos e preços", "Outros produtos" e "Adicionar"; não mostra duração.
 - [ ] Cliente de Produtos: o painel mostra "Produtos", "Novo produto" e "Pedidos" no menu; o formulário do item não tem duração.
 - [ ] Em prévia, o Nathan troca o tipo e os textos do site e do painel mudam (em até 60 s no site), sem perder itens.

@@ -33,7 +33,8 @@ serviços (um serviço por pedido, spec 002) não muda.
 3. **Quantidade:** número inteiro de 1 a 9.999 por item. Pode digitar ou usar − e +. Chegar a 0 pelo "−" tira o item
    do pedido.
 4. **Item do pedido** é o par produto + forma. O mesmo produto em formas diferentes vira linhas diferentes
-   (ex.: "Bala Fini · Unidade" e "Bala Fini · Caixa com 50"). Adicionar de novo a mesma forma soma à quantidade.
+   (ex.: "Bala Fini · Unidade" e "Bala Fini · Caixa com 50"). Adicionar de novo a mesma forma soma à quantidade. Se a soma passar de 9.999, a quantidade fica em 9.999
+   e aparece "Quantidade máxima por item: 9.999."
 5. **Limite:** até 50 itens diferentes num pedido. No 51º: "Seu pedido chegou ao limite de 50 itens. Envie este e
    faça outro."
 6. **Barra "Ver pedido"** fica fixa no rodapé do site sempre que o pedido tiver algo: "Ver pedido · {N} itens ·
@@ -121,6 +122,7 @@ serviços (um serviço por pedido, spec 002) não muda.
 - [ ] Cliente de Produtos: "Adicionar" num produto de uma forma coloca 1 no pedido e mostra "− 1 +".
 - [ ] Produto com várias formas abre a folha; escolher forma e quantidade adiciona a linha certa.
 - [ ] A mesma forma adicionada de novo soma; outra forma do mesmo produto vira outra linha.
+- [ ] Somar além de 9.999 deixa a linha em 9.999 e mostra "Quantidade máxima por item: 9.999."
 - [ ] Quantidade aceita de 1 a 9.999; "−" no 1 tira o item; o 51º item mostra a mensagem de limite.
 - [ ] A barra "Ver pedido" mostra quantidade de itens e total certos e some com o pedido vazio.
 - [ ] Atacado pela quantidade: ao atingir a quantidade, a linha muda para o preço de atacado com o selo.
