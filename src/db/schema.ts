@@ -42,6 +42,8 @@ export const tenants = pgTable("tenants", {
   endereco: text("endereco"),
   mapsUrl: text("maps_url"),
   horario: text("horario"), // texto livre, ex.: "Seg a sex, 9h às 18h"
+  previaDesde: timestamp("previa_desde", { withTimezone: true }).notNull().defaultNow(),
+  planoAlteradoEm: timestamp("plano_alterado_em", { withTimezone: true }),
   ...timestamps,
 });
 
@@ -105,6 +107,7 @@ export const solicitacoes = pgTable(
     uniqueIndex("solicitacoes_tenant_chave_uq").on(t.tenantId, t.chaveEnvio),
     index("solicitacoes_tenant_created_idx").on(t.tenantId, t.createdAt),
     index("solicitacoes_ip_created_idx").on(t.ipHash, t.createdAt),
+    index("solicitacoes_created_idx").on(t.createdAt),
   ],
 );
 
@@ -118,6 +121,8 @@ export const user = pgTable("user", {
   image: text("image"),
   role: text("role").notNull().default("cliente"), // "admin" | "cliente"
   tenantId: uuid("tenant_id").references(() => tenants.id, { onDelete: "set null" }),
+  termosAceitosEm: timestamp("termos_aceitos_em", { withTimezone: true }),
+  ultimoAcessoEm: timestamp("ultimo_acesso_em", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -162,7 +167,53 @@ export const verification = pgTable("verification", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// ---------- Acesso da cliente (fase 2) ----------
+
+export const convites = pgTable(
+  "convites",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    token: text("token").notNull().unique(),
+    expiraEm: timestamp("expira_em", { withTimezone: true }).notNull(),
+    usadoEm: timestamp("usado_em", { withTimezone: true }),
+    invalidadoEm: timestamp("invalidado_em", { withTimezone: true }),
+    enviadoEm: timestamp("enviado_em", { withTimezone: true }),
+    falhaEnvioEm: timestamp("falha_envio_em", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("convites_tenant_created_idx").on(t.tenantId, t.createdAt)],
+);
+
+export const tentativasLogin = pgTable(
+  "tentativas_login",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("tentativas_login_email_criado_idx").on(t.email, t.criadoEm)],
+);
+
+export const enviosEmail = pgTable(
+  "envios_email",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    tipo: text("tipo").notNull(), // "convite" | "redefinir" | "troca_email"
+    criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("envios_email_email_criado_idx").on(t.email, t.criadoEm)],
+);
+
 export type Tenant = typeof tenants.$inferSelect;
 export type Categoria = typeof categorias.$inferSelect;
 export type Servico = typeof servicos.$inferSelect;
 export type Solicitacao = typeof solicitacoes.$inferSelect;
+export type Convite = typeof convites.$inferSelect;
