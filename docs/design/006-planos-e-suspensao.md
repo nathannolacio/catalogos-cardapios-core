@@ -27,3 +27,4 @@ Página **"006 · Planos e suspensão"** do mesmo artifact. O plano e o status n
 ## Dúvidas para o Produto
 - Na suspensão, a cliente ainda pode mudar a situação das solicitações? Desenhei tudo desativado.
 - O texto de venda do Pro está como rascunho: precisa da sua aprovação.
+- A tela "Painel indisponível" (003) e o painel com aviso de suspensão (006) se sobrepõem. Usei a regra da spec 006: a cliente suspensa entra e vê o aviso. A tela da 003 fica para a prévia. Confirmar.
