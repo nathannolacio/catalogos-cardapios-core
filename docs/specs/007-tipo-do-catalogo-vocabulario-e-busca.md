@@ -111,10 +111,11 @@ centenas de itens.
 - [ ] Painel da cliente e admin: a lista do catálogo tem busca por nome que acha itens desativados também.
 - [ ] Com 500 itens, a busca do site responde enquanto digita em 360 px.
 
-## Dúvidas para o Nathan
-1. Busca no site a partir de **15 itens** está bom, ou prefere sempre visível?
-2. Tipo travado depois de publicar (regra 3) está bom? A alternativa é deixar trocar a qualquer hora com confirmação.
+## Decisões do Nathan (04/12)
+1. Busca no site a partir de **15 itens** visíveis.
+2. Tipo só muda **em prévia** (regra 3).
 
 ## Histórico
 - 2026-12-04: criada a partir da conversa com o Nathan (serviços × produtos, marca única Vitrinete, busca desde o começo)
 - 2026-12-04: Nathan aprovou; as dúvidas seguem com a proposta até ele responder
+- 2026-12-04: Nathan respondeu as dúvidas (seção "Decisões do Nathan")

@@ -162,11 +162,11 @@ S6. **Horário** continua combinado na conversa, como na 002. Escolher vários s
 - [ ] O WhatsApp abre com a mensagem da regra S5, com os dois serviços, total, duração e código; o painel mostra os dois serviços na solicitação.
 - [ ] Pedido com 50 itens funciona em 360 px do começo ao fim.
 
-## Dúvidas para o Nathan
-Até o Nathan responder, valem as propostas abaixo.
-1. O pedido guardado no aparelho por **7 dias** está bom?
-2. **Planos:** carrinho e vários serviços nos dois planos (sem ele a loja não funciona)? A proposta é sim.
+## Decisões do Nathan (04/12)
+1. Pedido guardado no aparelho por **7 dias**.
+2. **Planos:** carrinho e vários serviços numa solicitação valem **nos dois planos**.
 
 ## Histórico
 - 2026-12-04: criada a partir da conversa com o Nathan e da issue #78
 - 2026-12-04: Nathan aprovou e decidiu que serviços também podem ter vários itens numa solicitação (seção "Serviços")
+- 2026-12-04: Nathan respondeu as dúvidas (seção "Decisões do Nathan")

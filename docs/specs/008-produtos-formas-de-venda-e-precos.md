@@ -108,12 +108,13 @@ no carrinho e o envio do pedido são da spec 009.
 - [ ] Cliente de Serviços: nada desta spec aparece no painel, no admin nem no site.
 - [ ] Cartão com 5 formas com atacado cabe em 360 px com o botão "Adicionar" visível.
 
-## Dúvidas para o Nathan
-1. Os três modos de atacado (não, pela quantidade, pelo valor do pedido) cobrem o que você imagina? O mais comum em
-   distribuidora de doces costuma ser o "pela quantidade".
-2. Até **5 formas** por produto é suficiente?
-3. **Planos:** proposta é formas de venda e pedido mínimo nos dois planos, e atacado só no Pro. Ou tudo nos dois por enquanto?
+## Decisões do Nathan (04/12)
+1. Os três modos de atacado (não, pela quantidade, pelo valor do pedido) ficam como estão.
+2. Até **5 formas** de venda por produto.
+3. **Planos:** formas de venda, atacado e pedido mínimo valem **nos dois planos** (Start e Pro). Atacado é essencial
+   para quem vende no atacado, não um extra do Pro.
 
 ## Histórico
 - 2026-12-04: criada a partir da conversa com o Nathan (unidade, pacote e caixa; varejo e atacado; pedido mínimo opcional)
 - 2026-12-04: Nathan aprovou; as dúvidas seguem com a proposta até ele responder
+- 2026-12-04: Nathan respondeu as dúvidas (seção "Decisões do Nathan")
