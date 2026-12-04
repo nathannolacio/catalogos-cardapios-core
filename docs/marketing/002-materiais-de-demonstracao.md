@@ -13,10 +13,18 @@ A dona do negócio vê o material e pensa: "eu preciso disso, isso resolve meu p
 - Conhecidos do Nathan e negócios encontrados no Instagram (salões, confeitarias, estética, manicure).
 - Chega pelo WhatsApp ou pela DM do Instagram, um a um. **Não é anúncio pago.**
 
-## Dores que o material ataca (a confirmar com o Nathan)
-1. Passar o dia respondendo "quanto custa?" no direct e no WhatsApp.
-2. Tabela de preços em foto ou PDF, desatualizada e difícil de achar.
-3. Pedido perdido no meio das conversas; não saber quem pediu o quê.
+## Dores que o material ataca
+Confirmadas pelo Nathan em 04/12:
+1. **Responder "quanto custa?" o dia todo** no direct e no WhatsApp.
+2. **Catálogo mandado na mão** (PDF, foto) que precisa ser reenviado a cada pessoa.
+3. **Preço desatualizado:** o PDF de 3 meses atrás circula com valor velho; toda mudança (ou oferta de Black Friday) vira um catálogo novo. No painel, muda uma vez e vale para todo mundo.
+4. **Pedido perdido no WhatsApp**, principalmente para autônomas que usam um número só para pessoal e trabalho. Pela página, a mensagem já chega pronta, com o serviço e o código do pedido.
+
+Propostas pelo marketing (a confirmar):
+5. **A cliente que não pergunta e vai embora:** muita gente tem vergonha de perguntar o preço; com os preços visíveis, ela decide sozinha.
+6. **"Qual o endereço? Abre que horas?"**: a página já mostra endereço com mapa e horário (spec 001).
+7. **Não saber quem são as clientes que voltam:** no Pro, os pedidos ficam agrupados por cliente (spec 006).
+8. **Parecer amador:** print de tabela no story contra uma página organizada, com fotos e categorias.
 
 ## Peças planejadas (em ordem de prioridade)
 | # | Peça | O que mostra | Base nas specs |
@@ -35,7 +43,7 @@ A dona do negócio vê o material e pensa: "eu preciso disso, isso resolve meu p
 - A página pública e o painel rodando com esses catálogos para gravar os vídeos.
 
 ## Decisão do Nathan
-- Pendente: confirmar as dores acima e a ordem das peças.
+- 04/12: dores 1 a 4 confirmadas. Pendente: dores 5 a 8 e a ordem das peças.
 
 ## Ideias para o Produto
 - …
