@@ -64,3 +64,34 @@ test("serviço de outra cliente é recusado (isolamento por tenant)", async () =
   const cat = await montarCatalogo(outra!);
   assert.equal(cat.semCategoria.length, 0);
 });
+
+test("catálogo omite categorias vazias e inativas, respeitando a ordem", async () => {
+  const { categorias, servicos } = await import("../src/db/schema");
+  const { statusPublico } = await import("../src/lib/tenant");
+  const [t] = await db.insert(tenants).values({ slug: "cat", nome: "Cat", status: "ativo" }).returning();
+  const [b] = await db.insert(categorias).values({ tenantId: t.id, nome: "B", ordem: 2 }).returning();
+  const [a] = await db.insert(categorias).values({ tenantId: t.id, nome: "A", ordem: 1 }).returning();
+  const [vazia] = await db.insert(categorias).values({ tenantId: t.id, nome: "Vazia", ordem: 0 }).returning();
+  const [inativa] = await db.insert(categorias).values({ tenantId: t.id, nome: "Inativa", ordem: 0, ativo: false }).returning();
+  const [soInativo] = await db.insert(categorias).values({ tenantId: t.id, nome: "SoInativo", ordem: 0 }).returning();
+  await db.insert(servicos).values([
+    { tenantId: t.id, nome: "sb", categoriaId: b.id },
+    { tenantId: t.id, nome: "sa", categoriaId: a.id },
+    { tenantId: t.id, nome: "si", categoriaId: inativa.id },
+    { tenantId: t.id, nome: "off", categoriaId: soInativo.id, ativo: false },
+  ]);
+  void vazia;
+  const cat = await montarCatalogo(t);
+  assert.deepEqual(cat.categorias.map((c) => c.nome), ["A", "B"]);
+  assert.equal(cat.semCategoria.length, 0);
+  assert.equal(cat.noindex, false);
+  assert.equal(statusPublico({ ...t, status: "previa" }).noindex, true);
+  const susp = statusPublico({ ...t, status: "suspenso" });
+  assert.equal(susp.disponivel, false);
+  for (const k of ["negocio", "categorias", "semCategoria"]) assert.ok(!(k in susp));
+});
+
+test("CACHE_PUBLICO segue o ADR-003", async () => {
+  const { CACHE_PUBLICO } = await import("../src/lib/http");
+  assert.equal(CACHE_PUBLICO, "public, s-maxage=30, stale-while-revalidate=30, stale-if-error=604800");
+});
