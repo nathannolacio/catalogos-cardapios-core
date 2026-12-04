@@ -180,7 +180,8 @@ export const convites = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     email: text("email").notNull(),
-    token: text("token").notNull().unique(),
+    /** SHA-256 (hex) do token enviado por e-mail; o token em si nunca é gravado. */
+    tokenHash: text("token_hash").notNull().unique(),
     expiraEm: timestamp("expira_em", { withTimezone: true }).notNull(),
     usadoEm: timestamp("usado_em", { withTimezone: true }),
     invalidadoEm: timestamp("invalidado_em", { withTimezone: true }),
