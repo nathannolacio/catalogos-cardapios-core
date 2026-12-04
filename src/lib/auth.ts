@@ -7,7 +7,6 @@ import * as schema from "@/db/schema";
 import { config } from "@/lib/config";
 import { enviarEmail } from "@/lib/email";
 import { redefinirSenha } from "@/lib/emails";
-import { enviarConvitePorRecuperacao } from "@/lib/acesso";
 import {
   MENSAGEM_MUITAS_TENTATIVAS,
   REDEFINIR_JANELA_MS,
@@ -61,6 +60,7 @@ export const auth = betterAuth({
       }
       // Convite ainda não aceito: manda convite novo em vez do link de redefinição.
       if (!(await temContaCredential(user.id))) {
+        const { enviarConvitePorRecuperacao } = await import("@/lib/acesso");
         await enviarConvitePorRecuperacao(user.id);
         await registrarEnvio(user.email, "redefinir");
         return;

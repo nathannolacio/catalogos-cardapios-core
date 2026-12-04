@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { and, count, desc, eq, gt, gte, isNull, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { account, convites, servicos, categorias, solicitacoes, tenants, user } from "@/db/schema";
@@ -116,27 +116,35 @@ export function linkPorToken(token: string) {
   return `${baseUrl() ?? ""}/painel/convite/${token}`;
 }
 
-/** Invalida os convites em aberto e cria um novo (7 dias). */
+/** SHA-256 (hex): só o hash do token fica no banco. */
+export function hashToken(token: string) {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+/** Invalida os convites em aberto e cria um novo (7 dias). Devolve o token em claro (só existe aqui). */
 async function novoConvite(ex: Executor, t: { id: string }, u: { id: string }, email: string) {
   await ex
     .update(convites)
     .set({ invalidadoEm: new Date() })
     .where(and(eq(convites.tenantId, t.id), isNull(convites.usadoEm), isNull(convites.invalidadoEm)));
+  const token = randomBytes(32).toString("base64url");
   const [c] = await ex
     .insert(convites)
     .values({
       tenantId: t.id,
       userId: u.id,
       email,
-      token: randomBytes(32).toString("base64url"),
+      tokenHash: hashToken(token),
       expiraEm: new Date(Date.now() + VALIDADE_CONVITE_DIAS * 86_400_000),
     })
     .returning();
-  return c;
+  return { ...c, token };
 }
 
+type ConviteNovo = Awaited<ReturnType<typeof novoConvite>>;
+
 /** Envia o e-mail do convite. Falha grava `falha_envio_em` e não lança. */
-async function enviarConvite(c: typeof convites.$inferSelect, negocio: string) {
+async function enviarConvite(c: ConviteNovo, negocio: string) {
   const m = modeloConvite({ negocio, link: linkPorToken(c.token), validoAte: c.expiraEm });
   const r = await enviarEmail({ para: c.email, assunto: m.assunto, html: m.html, texto: m.texto, tipo: "convite" });
   await db
@@ -210,7 +218,11 @@ export async function reenviarConvite(tenantId: string): Promise<{ ok: true; env
   return { ok: true, enviado: await recriarConvite(t, u) };
 }
 
-/** Link do convite em aberto, para copiar. Não invalida nada. */
+/**
+ * Link do convite em aberto, para copiar. Como só o hash do token fica no banco, o link antigo
+ * não pode ser recuperado: gera um convite novo (invalida o anterior) sem enviar e-mail.
+ * Null se não há convite em aberto.
+ */
 export async function linkDoConvite(tenantId: string): Promise<string | null> {
   const [c] = await db
     .select()
@@ -225,11 +237,13 @@ export async function linkDoConvite(tenantId: string): Promise<string | null> {
     )
     .orderBy(desc(convites.createdAt))
     .limit(1);
-  return c ? linkPorToken(c.token) : null;
+  if (!c) return null;
+  const novo = await db.transaction((tx) => novoConvite(tx, { id: tenantId }, { id: c.userId }, c.email));
+  return linkPorToken(novo.token);
 }
 
 export async function validarConvite(token: string) {
-  const [c] = await db.select().from(convites).where(eq(convites.token, token)).limit(1);
+  const [c] = await db.select().from(convites).where(eq(convites.tokenHash, hashToken(token))).limit(1);
   if (!c || c.invalidadoEm || c.usadoEm || c.expiraEm <= new Date()) return null;
   const [t] = await db.select().from(tenants).where(eq(tenants.id, c.tenantId));
   return t ? { convite: c, negocio: t.nome, email: c.email } : null;
