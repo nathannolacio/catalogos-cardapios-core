@@ -12,12 +12,20 @@ export type EnvioEmail = {
 
 export type ResultadoEnvio = { ok: true; modo: "log" | "resend" } | { ok: false };
 
-/** Envia por fetch na API do Resend. Sem chave, só registra no log. Nunca lança. */
+/**
+ * Envia por fetch na API do Resend. Nunca lança.
+ * Sem chave: em produção falha de forma explícita (`ok: false`); fora dela só registra no log
+ * que a mensagem seria enviada. O log nunca traz o link nem o corpo (têm token).
+ */
 export async function enviarEmail(e: EnvioEmail): Promise<ResultadoEnvio> {
   const chave = config.resendApiKey;
   if (!chave) {
-    const link = e.texto.match(/https?:\/\/\S+/)?.[0] ?? "";
-    console.info(`[email:${e.tipo}] para=${e.para} assunto="${e.assunto}" link=${link}`);
+    if (process.env.NODE_ENV === "production") {
+      console.error(`[email:${e.tipo}] RESEND_API_KEY ausente em produção: e-mail não enviado`);
+      return { ok: false };
+    }
+    const dominio = e.para.split("@")[1] ?? "?";
+    console.info(`[email:${e.tipo}] sem RESEND_API_KEY: seria enviado para @${dominio}`);
     return { ok: true, modo: "log" };
   }
   try {
