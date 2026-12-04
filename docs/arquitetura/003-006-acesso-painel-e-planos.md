@@ -55,6 +55,7 @@ Regras de dados que valem para todas as issues:
 | `EMAIL_REMETENTE` | Ex.: `Cardápios <nao-responda@mail.nathannolacio.dev>`. |
 | `EMAIL_RESPOSTA` | Reply-to dos e-mails **e** e-mail de suporte mostrado no painel (Gmail do Nathan). |
 | `SUPORTE_WHATSAPP` | WhatsApp do Nathan (só dígitos, com 55) para "Falar com o Nathan" (006 r5, r12). Vazio = botão some. |
+| `SITE_URL_MODELO` | Modelo da URL do front para "Ver meu site" (ex.: `https://{slug}.exemplo.com`). Vazio = link escondido. |
 | `CRON_SECRET` | Protege `/api/cron/*` (a Vercel manda `Authorization: Bearer <CRON_SECRET>`). |
 
 Lidas num único lugar: `src/lib/config.ts` (`config.suporte.email`, `config.suporte.whatsapp`, etc.). O
@@ -186,3 +187,23 @@ destino, assunto e link, e devolve `{ ok: true, modo: "log" }`. Erro HTTP → `{
 ## Ordem das issues
 dados → e-mail → auth → acesso/publicação (lib) → autorização + casca → telas de acesso → admin →
 ações 004 → telas 004 → lib 005 + cron → telas 005 → lib 006 → telas 006.
+
+| Issue | Tarefa | Depende de |
+|---|---|---|
+| #25 | Migração de dados | #11 |
+| #26 | Envio de e-mail e modelos | — |
+| #27 | Better Auth: recuperação, limites, último acesso | #25, #26 |
+| #28 | Lógica de publicação, convite e troca de e-mail | #25, #26 |
+| #29 | Autorização e casca do painel | #25, #26 |
+| #30 | Telas de acesso e /termos | #27, #28, #29 |
+| #31 | Admin: publicação e acesso | #28 |
+| #32 | Regras de dados + ações de dados e categorias | #29 |
+| #33 | Ações de serviços e foto | #32 |
+| #34 | Tela Catálogo | #33 |
+| #35 | Formulário de serviço | #33 |
+| #36 | Telas Categorias e Dados | #32, #35 |
+| #37 | Consultas e ações das solicitações | #29, #11 |
+| #38 | Cron de retenção | #25, #26 |
+| #39 | Telas Solicitações e selo | #37 |
+| #40 | Agrupamento por celular e data do plano | #37, #31 |
+| #41 | Telas Clientes, bloqueio e suspensão | #40, #39 |
