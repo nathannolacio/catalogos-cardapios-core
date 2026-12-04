@@ -17,8 +17,12 @@ function Icone({ children, tamanho }: { children: React.ReactNode; tamanho: numb
   );
 }
 
+export function rotuloSelo(n: number) {
+  return n > 99 ? "99+" : String(n);
+}
+
 /** Menu do painel: 3 abas embaixo no celular, menu lateral no computador. */
-export function Abas({ variante }: { variante: "embaixo" | "lateral" }) {
+export function Abas({ variante, pendentes = 0 }: { variante: "embaixo" | "lateral"; pendentes?: number }) {
   const caminho = usePathname();
   const ativo = (href: string) => caminho === href || caminho.startsWith(href + "/");
 
@@ -30,10 +34,14 @@ export function Abas({ variante }: { variante: "embaixo" | "lateral" }) {
             key={i.href}
             href={i.href}
             aria-current={ativo(i.href) ? "page" : undefined}
-            className={`flex flex-col items-center justify-center gap-1 text-xs ${ativo(i.href) ? "font-semibold text-[#18181B]" : "font-medium text-[#71717A]"}`}
+            aria-label={i.href.endsWith("solicitacoes") && pendentes > 0 ? `${i.rotulo}, ${pendentes} pendentes` : undefined}
+            className={`relative flex flex-col items-center justify-center gap-1 text-xs ${ativo(i.href) ? "font-semibold text-[#18181B]" : "font-medium text-[#71717A]"}`}
           >
             <Icone tamanho={22}>{i.icone}</Icone>
             {i.rotulo}
+            {i.href.endsWith("solicitacoes") && pendentes > 0 && (
+              <span data-testid="selo" className="absolute left-1/2 top-2 ml-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#DC2626] px-[5px] text-[11px] font-bold text-white">{rotuloSelo(pendentes)}</span>
+            )}
           </Link>
         ))}
       </nav>
@@ -49,7 +57,10 @@ export function Abas({ variante }: { variante: "embaixo" | "lateral" }) {
           className={`flex h-10 items-center gap-2.5 rounded-[10px] px-2.5 text-sm ${ativo(i.href) ? "bg-[#F4F4F5] font-semibold text-[#18181B]" : "font-medium text-[#52525B]"}`}
         >
           <Icone tamanho={18}>{i.icone}</Icone>
-          {i.lateral}
+          <span className="flex-1">{i.lateral}</span>
+          {i.href.endsWith("solicitacoes") && pendentes > 0 && (
+            <span data-testid="selo" className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#DC2626] px-1.5 text-[11px] font-bold text-white">{rotuloSelo(pendentes)}</span>
+          )}
         </Link>
       ))}
     </nav>

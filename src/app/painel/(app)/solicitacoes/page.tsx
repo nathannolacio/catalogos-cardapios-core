@@ -1,14 +1,28 @@
 import { exigirCliente } from "@/lib/cliente";
+import { urlDoSite } from "@/lib/config";
+import { detalhe } from "@/lib/solicitacoes-painel";
+import { AbasTopo } from "./abas-topo";
+import { carregarLista, lerFiltros, Lista } from "./lista";
+import { Detalhe } from "./detalhe";
 
-export default async function Pagina() {
-  await exigirCliente();
+export default async function Pagina({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { tenant, somenteLeitura } = await exigirCliente();
+  const filtros = lerFiltros(await searchParams);
+  const dados = await carregarLista(tenant.id, filtros);
+  // No computador o detalhe fica ao lado: mostra o primeiro pedido da lista.
+  const primeiro = dados.itens[0] ? await detalhe(tenant.id, dados.itens[0].id) : undefined;
   return (
-    <>
-      <h1 className="m-0 text-2xl font-bold tracking-tight">Solicitações</h1>
-      <div className="mt-4 rounded-2xl border border-[#EBEBED] bg-white px-5 py-8 text-center">
-        <span className="inline-flex h-[26px] items-center rounded-full bg-[#F4F4F5] px-2.5 text-xs font-semibold text-[#52525B]">Em breve</span>
-        <p className="m-0 mt-3 text-[15px] leading-normal text-[#52525B]">Aqui você vai acompanhar os pedidos que chegam pelo seu site.</p>
-      </div>
-    </>
+    <div className="md:flex md:items-start md:gap-0">
+      <section className="md:w-[480px] md:shrink-0 md:pr-6">
+        <h1 className="m-0 text-2xl font-bold tracking-tight">Solicitações</h1>
+        <AbasTopo ativa="solicitacoes" />
+        <Lista dados={dados} filtros={filtros} selecionadoId={primeiro?.id} siteUrl={urlDoSite(tenant.slug)} />
+      </section>
+      {primeiro && (
+        <section className="hidden min-w-0 flex-1 border-l border-[#EBEBED] pl-8 md:block">
+          <Detalhe pedido={primeiro} somenteLeitura={somenteLeitura} />
+        </section>
+      )}
+    </div>
   );
 }
