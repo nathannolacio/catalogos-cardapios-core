@@ -1,7 +1,7 @@
 ---
 id: 001
 titulo: Página pública do catálogo (template do front)
-status: aguardando-aprovacao
+status: aprovada
 ---
 
 # Página pública do catálogo (template do front)
