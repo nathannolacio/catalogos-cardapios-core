@@ -109,7 +109,8 @@ para a profissional o valor do produto.
 - [ ] No computador, abre o WhatsApp Web ou o aplicativo; se for bloqueado, "Abrir o WhatsApp" e "Copiar mensagem" funcionam e o número aparece.
 - [ ] O pedido aparece gravado (admin ou painel) com nome, celular, serviço, observação, código, status Pendente e data e hora do envio e a origem do aceite (marcado agora ou lembrado); o IP não aparece em lugar nenhum.
 - [ ] Renomear o serviço depois não muda o nome do serviço no pedido já feito.
-- [ ] No segundo pedido do mesmo aparelho, nome e celular já vêm preenchidos e o "Concordo" não é pedido de novo (aparece "Você já concordou…"); "Não é você? Limpar" esvazia os campos e o próximo pedido volta a pedir nome, celular e "Concordo".
+- [ ] No segundo pedido do mesmo aparelho para o mesmo negócio, nome e celular já vêm preenchidos e o "Concordo" não é pedido de novo (aparece "Você já concordou…"); "Não é você? Limpar" esvazia os campos e o próximo pedido volta a pedir nome, celular e "Concordo".
+- [ ] Um pedido para outro negócio, no mesmo aparelho, pede o "Concordo" de novo.
 - [ ] Tocar várias vezes em "Enviar" cria um pedido só.
 - [ ] O 6º pedido ao mesmo negócio pela mesma rede em 10 minutos mostra "Muitas solicitações em pouco tempo…" e mantém os dados digitados.
 - [ ] Preencher o campo isca mostra sucesso e nenhum pedido é gravado.
