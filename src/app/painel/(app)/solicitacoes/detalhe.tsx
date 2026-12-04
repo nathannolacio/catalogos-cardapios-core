@@ -46,7 +46,7 @@ export async function Detalhe({ pedido, somenteLeitura }: { pedido: Pedido; some
         </section>
       )}
 
-      <AcoesDetalhe id={pedido.id} status={pedido.status} somenteLeitura={somenteLeitura} />
+      <AcoesDetalhe key={pedido.id} id={pedido.id} status={pedido.status} somenteLeitura={somenteLeitura} />
 
       <p className="m-0 mx-1 text-xs leading-normal text-[#71717A]">
         Concordou com o aviso de privacidade em {dataHora(pedido.consentimentoEm)} ({pedido.aceiteOrigem === "lembrado" ? "lembrado do aparelho" : "marcado na hora"}).
