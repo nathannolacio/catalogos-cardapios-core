@@ -32,7 +32,7 @@ export function SolicitacaoCriada({ criada, negocio, whatsapp }: { criada: Criad
         </h2>
         <p className="mt-2.5 inline-flex h-9 items-center gap-2 rounded-controle border border-borda-forte px-3.5 text-sm text-texto-2">
           Código{" "}
-          <strong className="text-[17px] font-bold tracking-[0.04em] text-texto tabular-nums">{criada.codigo}</strong>
+          <strong className="text-[17px] font-bold tracking-[0.04em] text-texto tabular-nums">#{criada.codigo}</strong>
         </p>
         {criada.url && (
           <p role="status" className="mt-3.5 flex items-center gap-2 text-[15px] text-texto-2">

@@ -233,7 +233,7 @@ export function FormularioSolicitacao({ servico, slug, negocio, onFechar, onCria
               </>
             }
             extra={
-              <span className={`text-xs tabular-nums ${observacao.length > LIMITE_OBSERVACAO ? "text-erro" : "text-texto-3"}`}>
+              <span className={`text-xs tabular-nums ${observacao.length >= LIMITE_OBSERVACAO ? "text-erro" : "text-texto-3"}`}>
                 {observacao.length}/{LIMITE_OBSERVACAO}
               </span>
             }
@@ -244,6 +244,7 @@ export function FormularioSolicitacao({ servico, slug, negocio, onFechar, onCria
               name="observacao"
               rows={2}
               placeholder="Ex.: prefiro sábado de manhã"
+              maxLength={LIMITE_OBSERVACAO}
               value={observacao}
               onChange={(e) => setObservacao(e.target.value)}
               className={`${campoBase} min-h-16 resize-none py-[11px] leading-[1.4] md:py-2.5 ${erros.observacao ? campoErro : campoOk}`}
