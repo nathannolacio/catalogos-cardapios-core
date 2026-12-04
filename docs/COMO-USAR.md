@@ -27,9 +27,10 @@ As sessões do Claude não acessam o Projects diretamente. Os agentes mudam o st
 - "**tech-lead**, revisa o PR da #14"
 - "**qa**, testa a #14"
 - você valida e faz o merge
+- "**marketing**, propõe opções de nome" ou "monta o roteiro de abordagem" → você aprova
 
 ## Economia de tokens
 - **Uma thread por task.** O estado está nos arquivos e nas issues, então nada se perde.
-- **Modelos por papel** já definidos: Opus para Produto e Tech Lead, Sonnet para UX/UI, Dev e QA. Troque no campo `model:` de cada agente se quiser.
+- **Modelos por papel** já definidos: Opus para Produto, Tech Lead e Marketing, Sonnet para UX/UI, Dev e QA. Troque no campo `model:` de cada agente se quiser.
 - **`CLAUDE.md` curto.** Detalhes vão para `docs/`.
 - **Aprovações nos portões.** Retrabalho é o que mais gasta.
