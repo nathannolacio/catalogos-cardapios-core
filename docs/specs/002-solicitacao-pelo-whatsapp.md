@@ -123,3 +123,4 @@ para a profissional o valor do produto.
 ## Histórico
 - 2026-12-03: criada
 - 2026-12-04: Nathan confirmou o texto do aviso, a observação na mensagem, sem "Solicitar" quando não há WhatsApp e os pedidos da prévia; "Concordo" passou a ser uma vez por aparelho
+- 2026-12-04: Nathan revisou e aprovou o ajuste da regra 4 (aceite lembrado por negócio); pedido continua com um serviço só no piloto, vários serviços ficam para depois da fase 2

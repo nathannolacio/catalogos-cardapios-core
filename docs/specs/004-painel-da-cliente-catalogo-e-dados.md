@@ -126,3 +126,4 @@ Ficam na casca da 003 (itens "Catálogo" e "Dados do negócio" do menu, que deix
 ## Histórico
 - 2026-12-04: criada
 - 2026-12-04: aprovada pelo Nathan, com as propostas como estão
+- 2026-12-04: Nathan revisou e aprovou as propostas; no piloto o admin mantém as regras de validação antigas (unificar na fase 3)

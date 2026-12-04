@@ -58,7 +58,7 @@ suspende pelo admin, e a cliente suspensa precisa entender no painel por que o s
     WhatsApp", com a mensagem "Olá! Quero regularizar o pagamento do {Negócio}.", e o e-mail de suporte.
 13. **Painel só para leitura enquanto suspensa:** ela vê o catálogo, os dados e os pedidos, mas não consegue criar,
     editar, apagar nem marcar status. Os botões de ação aparecem desativados, com a dica "Disponível quando o
-    pagamento for regularizado". Pode sair e trocar a própria senha. (Decidido pelo Nathan em 04/12.)
+    pagamento for regularizado". Pode sair e redefinir a senha pelo "Esqueci a senha" (003). (Decidido pelo Nathan em 04/12.)
 14. **Reativação:** o Nathan volta o status para ativo. O site volta em até 60 s e o aviso some na próxima tela que ela
     abrir.
 15. **Contato do Nathan** (WhatsApp e e-mail de suporte) é o mesmo para todas as clientes e é definido uma vez pelo
@@ -115,3 +115,4 @@ suspende pelo admin, e a cliente suspensa precisa entender no painel por que o s
 ## Histórico
 - 2026-12-04: criada
 - 2026-12-04: aprovada pelo Nathan, com as propostas como estão, exceto: cliente suspensa fica com o painel só para leitura
+- 2026-12-04: Nathan revisou e aprovou; tela Clientes do Pro segue a spec (sem busca, contagem nos filtros nem valores em R$)
