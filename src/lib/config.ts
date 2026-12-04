@@ -16,6 +16,10 @@ export const config = {
   get cronSecret() {
     return process.env.CRON_SECRET || "";
   },
+  /** Modelo da URL do front da cliente, ex.: https://{slug}.exemplo.com. Vazio = link escondido. */
+  get siteUrlModelo() {
+    return process.env.SITE_URL_MODELO || "";
+  },
   get urlPublica() {
     return baseUrl();
   },
@@ -28,3 +32,10 @@ export const config = {
     },
   },
 };
+
+/** URL do site da cliente a partir do modelo; undefined se o modelo não estiver configurado. */
+export function urlDoSite(slug: string): string | undefined {
+  const modelo = config.siteUrlModelo.trim();
+  if (!modelo) return undefined;
+  return modelo.replaceAll("{slug}", encodeURIComponent(slug));
+}
