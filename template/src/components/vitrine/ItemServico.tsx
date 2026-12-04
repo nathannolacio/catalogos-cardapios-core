@@ -5,15 +5,18 @@ import { Foto } from "./Foto";
 
 /**
  * `podeSolicitar`: só quando o negócio tem WhatsApp. `acao` é o slot do botão "Solicitar":
- * a task da solicitação passa o botão ligado; sem ele, o botão aparece e não faz nada.
+ * `onSolicitar` liga o botão padrão.
  */
 export function ItemServico({
   servico,
   podeSolicitar,
+  onSolicitar,
   acao,
 }: {
   servico: ServicoPublico;
   podeSolicitar: boolean;
+  /** Toque em "Solicitar" (a vitrine abre a folha). */
+  onSolicitar?: (servico: ServicoPublico) => void;
   acao?: ReactNode;
 }) {
   const duracao = formatarDuracao(servico.duracaoMin);
@@ -22,6 +25,7 @@ export function ItemServico({
     (podeSolicitar ? (
       <button
         type="button"
+        onClick={() => onSolicitar?.(servico)}
         className="h-10 min-w-11 cursor-pointer rounded-controle border border-borda-forte bg-superficie px-4 text-sm font-medium text-texto shadow-controle"
       >
         Solicitar
