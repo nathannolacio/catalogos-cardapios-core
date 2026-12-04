@@ -7,10 +7,10 @@ export const CORS_HEADERS = {
 };
 
 /**
- * Cache na CDN da Vercel: resposta fresca por 60 s e, se a API ou o banco falharem,
+ * Cache na CDN da Vercel: resposta fresca por 30 s (mais 30 s servindo a anterior enquanto revalida) e, se a API ou o banco falharem,
  * a CDN continua servindo a última versão boa por até 7 dias (stale-if-error).
  */
-export const CACHE_PUBLICO = "public, s-maxage=60, stale-while-revalidate=300, stale-if-error=604800";
+export const CACHE_PUBLICO = "public, s-maxage=30, stale-while-revalidate=30, stale-if-error=604800";
 
 export function json(data: unknown, init: { status?: number; cache?: string } = {}) {
   return Response.json(data, {

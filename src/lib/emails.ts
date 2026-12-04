@@ -39,10 +39,10 @@ export function convite(p: { negocio: string; link: string; validoAte: Date }): 
   };
 }
 
-export function redefinirSenha(p: { link: string }): ModeloEmail {
+export function redefinirSenha(p: { link: string; negocio?: string }): ModeloEmail {
   const titulo = "Crie uma senha nova";
   const corpo = [
-    "Recebemos um pedido para redefinir a senha do seu painel.",
+    `Recebemos um pedido para redefinir a senha do ${p.negocio ? `painel do ${p.negocio}` : "seu painel"}.`,
     "Se foi você, use o botão abaixo.",
   ];
   const rodape = [
