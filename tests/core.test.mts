@@ -32,16 +32,21 @@ test("gerarCodigo no formato A12", () => {
 });
 
 test("solicitação valida concordo e telefone", () => {
-  const ok = sol.solicitacaoInput.safeParse({ cliente: "x", nome: "Ana", telefone: "(11) 98888-7777", concordo: true });
+  const ok = sol.solicitacaoInput.safeParse({ cliente: "x", servicoId: "3f1c1c1e-6d0b-4a53-9a55-0a1d6c1b2f11", nome: "Ana", telefone: "(11) 98888-7777", concordo: true });
   assert.ok(ok.success);
   assert.equal(ok.data.telefone, "11988887777");
   assert.equal(sol.solicitacaoInput.safeParse({ cliente: "x", nome: "Ana", telefone: "11988887777" }).success, false);
   assert.equal(sol.solicitacaoInput.safeParse({ cliente: "x", nome: "Ana", telefone: "123", concordo: true }).success, false);
 });
 
+let servicoTeste = "";
+
 test("cria solicitações com códigos únicos e aplica o limite por IP", async () => {
+  const { servicos } = await import("../src/db/schema");
   const [t] = await db.insert(tenants).values({ slug: "teste", nome: "Teste", whatsapp: "5511900000000" }).returning();
-  const input = { cliente: "teste", nome: "Ana", telefone: "11988887777", concordo: true as const };
+  const [sv] = await db.insert(servicos).values({ tenantId: t.id, nome: "Corte" }).returning();
+  servicoTeste = sv.id;
+  const input = { cliente: "teste", nome: "Ana", telefone: "11988887777", concordo: true as const, servicoId: servicoTeste };
   const codigos = new Set<string>();
   for (let i = 0; i < sol.LIMITE_POR_IP_TENANT; i++) {
     assert.equal(await sol.excedeuLimite(t.id, "ip1"), false);
@@ -61,13 +66,14 @@ test("serviço de outra cliente é recusado (isolamento por tenant)", async () =
   const [s] = await db.insert(servicos).values({ tenantId: t2.id, nome: "X" }).returning();
   const r = await sol.criarSolicitacao(outra!, { cliente: "teste", nome: "Ana", telefone: "11988887777", concordo: true, servicoId: s.id }, "ip3");
   assert.ok("erro" in r);
+  assert.equal((r as { motivo: string }).motivo, "servico_indisponivel");
   const cat = await montarCatalogo(outra!);
-  assert.equal(cat.semCategoria.length, 0);
+  assert.ok(!cat.semCategoria.some((x) => x.nome === "X"));
 });
 
 test("grava a origem do aceite (padrão marcado)", async () => {
   const t = (await buscarTenant("teste"))!;
-  const base = { cliente: "teste", nome: "Ana", telefone: "11988887777", concordo: true as const };
+  const base = { cliente: "teste", nome: "Ana", telefone: "11988887777", concordo: true as const, servicoId: servicoTeste };
   const { solicitacoes } = await import("../src/db/schema");
   const { eq } = await import("drizzle-orm");
   const a = await sol.criarSolicitacao(t, { ...base, aceite: "lembrado" }, "ip5");
@@ -77,6 +83,115 @@ test("grava a origem do aceite (padrão marcado)", async () => {
   assert.equal(await origem(a), "lembrado");
   assert.equal(await origem(b), "marcado");
   assert.equal(sol.solicitacaoInput.parse({ ...base }).aceite, "marcado");
+});
+
+const dados = { cliente: "teste", nome: "Ana", telefone: "11988887777", concordo: true as const };
+
+test("servicoId é obrigatório e mensagens de validação seguem a spec", () => {
+  const r = sol.solicitacaoInput.safeParse(dados);
+  assert.ok(!r.success);
+  assert.ok(r.error.issues.some((i) => i.path[0] === "servicoId"));
+  const sid = "3f1c1c1e-6d0b-4a53-9a55-0a1d6c1b2f11";
+  const msg = (o: object) => {
+    const x = sol.solicitacaoInput.safeParse({ ...dados, servicoId: sid, ...o });
+    return x.success ? null : x.error.issues[0].message;
+  };
+  assert.equal(msg({ nome: "" }), "Informe seu nome");
+  assert.equal(msg({ telefone: "123" }), "Informe o celular com DDD.");
+  assert.equal(msg({ observacao: "x".repeat(301) }), "Use até 300 caracteres.");
+});
+
+test("serviço inativo ou de categoria inativa é recusado", async () => {
+  const { servicos, categorias } = await import("../src/db/schema");
+  const t = (await buscarTenant("teste"))!;
+  const [inativo] = await db.insert(servicos).values({ tenantId: t.id, nome: "Off", ativo: false }).returning();
+  const [cat] = await db.insert(categorias).values({ tenantId: t.id, nome: "Cat", ativo: false }).returning();
+  const [emCat] = await db.insert(servicos).values({ tenantId: t.id, nome: "Em cat", categoriaId: cat.id }).returning();
+  for (const s of [inativo, emCat]) {
+    const r = await sol.criarSolicitacao(t, { ...dados, servicoId: s.id }, "ip6");
+    assert.equal((r as { motivo?: string }).motivo, "servico_indisponivel");
+    assert.equal((r as { erro?: string }).erro, "Este serviço não está mais disponível.");
+  }
+});
+
+test("mensagem: 2 linhas sem observação, 3ª linha Obs. com observação", () => {
+  const t = { whatsapp: "5511900000000" } as Parameters<typeof sol.mensagemWhatsapp>[0];
+  assert.equal(
+    sol.mensagemWhatsapp(t, "A12", "Ana", "Corte").texto,
+    "Olá! Sou Ana e quero agendar: Corte\nCódigo da solicitação: #A12",
+  );
+  assert.equal(
+    sol.mensagemWhatsapp(t, "A12", "Ana", "Corte", "prefiro sábado").texto,
+    "Olá! Sou Ana e quero agendar: Corte\nCódigo da solicitação: #A12\nObs.: prefiro sábado",
+  );
+});
+
+test("POST: mesma chave cria um pedido só e não conta no limite; erros com motivo", async () => {
+  const { solicitacoes } = await import("../src/db/schema");
+  const { eq } = await import("drizzle-orm");
+  const { POST } = await import("../src/app/api/solicitacoes/route");
+  const [t] = await db.insert(tenants).values({ slug: "idem", nome: "Idem", whatsapp: "5511900000001" }).returning();
+  const { servicos } = await import("../src/db/schema");
+  const [sv] = await db.insert(servicos).values({ tenantId: t.id, nome: "Corte" }).returning();
+  const chamar = (o: object, ip = "9.9.9.9") =>
+    POST(
+      new Request("http://x/api/solicitacoes", {
+        method: "POST",
+        headers: { "x-forwarded-for": ip },
+        body: JSON.stringify({ ...dados, cliente: "idem", servicoId: sv.id, ...o }),
+      }),
+    );
+  const chave = "4f1c1c1e-6d0b-4a53-9a55-0a1d6c1b2f22";
+  const a = await chamar({ chave, observacao: "sábado" });
+  const b = await chamar({ chave, observacao: "sábado" });
+  assert.equal(a.status, 201);
+  assert.equal(b.status, 200);
+  const ja = await a.json();
+  assert.deepEqual(await b.json(), ja);
+  assert.match(ja.whatsapp.texto, /\nObs\.: sábado$/);
+  assert.equal((await db.select().from(solicitacoes).where(eq(solicitacoes.tenantId, t.id))).length, 1);
+
+  // Limite: 5 por negócio; a repetição da chave continua passando depois.
+  for (let i = 0; i < 4; i++) assert.equal((await chamar({})).status, 201);
+  const l = await chamar({});
+  assert.equal(l.status, 429);
+  assert.equal((await l.json()).motivo, "limite");
+  assert.equal((await chamar({ chave })).status, 200);
+
+  const v = await chamar({ nome: "" }, "8.8.8.8");
+  assert.equal(v.status, 422);
+  assert.equal((await v.json()).motivo, "validacao");
+  const n = await chamar({ cliente: "nao-existe" }, "8.8.8.8");
+  assert.equal(n.status, 404);
+  assert.equal((await n.json()).motivo, "nao_encontrado");
+  const ind = await chamar({ servicoId: "5f1c1c1e-6d0b-4a53-9a55-0a1d6c1b2f33" }, "8.8.8.8");
+  assert.equal(ind.status, 409);
+  assert.equal((await ind.json()).motivo, "servico_indisponivel");
+
+  await db.update(tenants).set({ whatsapp: null }).where(eq(tenants.id, t.id));
+  const sw = await chamar({}, "7.7.7.7");
+  assert.equal(sw.status, 409);
+  assert.equal((await sw.json()).motivo, "sem_whatsapp");
+  await db.update(tenants).set({ whatsapp: "5511900000001", status: "suspenso" }).where(eq(tenants.id, t.id));
+  const su = await chamar({}, "7.7.7.7");
+  assert.equal(su.status, 403);
+  assert.deepEqual(await su.json(), { erro: "Este catálogo está temporariamente indisponível.", motivo: "suspenso" });
+});
+
+test("limite global: o 16º pedido por rede é recusado", async () => {
+  const { servicos } = await import("../src/db/schema");
+  const vals = [];
+  for (let i = 0; i < 3; i++) {
+    const [t] = await db.insert(tenants).values({ slug: `rede${i}`, nome: `R${i}` }).returning();
+    const [s] = await db.insert(servicos).values({ tenantId: t.id, nome: "S" }).returning();
+    vals.push({ t, s });
+  }
+  for (let i = 0; i < 15; i++) {
+    const { t, s } = vals[i % 3];
+    await sol.criarSolicitacao(t, { ...dados, servicoId: s.id }, "ip-rede");
+  }
+  assert.equal(await sol.excedeuLimite(vals[0].t.id, "ip-rede"), true);
+  assert.equal(await sol.excedeuLimite(vals[0].t.id, "outra-rede"), false);
 });
 
 test("chave_envio é única por tenant", async () => {
