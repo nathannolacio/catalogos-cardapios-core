@@ -164,7 +164,7 @@ export function DadosForm({
         {erroGeral && <p role="alert" className="m-0 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-sm text-[#B91C1C]">{erroGeral}</p>}
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#EBEBED] bg-white px-4 pb-6 pt-3 md:left-[248px] md:pb-4">
+      <div className="fixed inset-x-0 bottom-[76px] z-40 border-t border-[#EBEBED] bg-white px-4 py-3 md:bottom-0 md:left-[248px] md:pb-4">
         <div className="mx-auto max-w-[640px]">
           <button type="submit" disabled={salvando || somenteLeitura} className="h-[50px] w-full rounded-xl border-0 bg-[#18181B] text-base font-semibold text-white disabled:opacity-60">
             {salvando ? "Salvando…" : "Salvar"}
@@ -173,7 +173,7 @@ export function DadosForm({
       </div>
 
       {toast && (
-        <div role="status" className="fixed inset-x-4 bottom-24 z-[60] mx-auto flex max-w-[420px] items-center justify-center gap-2.5 rounded-xl bg-[#18181B] px-3.5 py-3 text-sm text-white shadow-lg md:left-[calc(248px+1rem)]">
+        <div role="status" className="fixed inset-x-4 bottom-[158px] z-[60] mx-auto flex max-w-[420px] items-center justify-center gap-2.5 rounded-xl bg-[#18181B] px-3.5 py-3 text-sm text-white shadow-lg md:bottom-24 md:left-[calc(248px+1rem)]">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5L20 7" /></svg>
           {toast}
         </div>
