@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { carregarCatalogo } from "@/lib/api";
-import { ForaDoAr, Indisponivel } from "@/components/estados";
+import { EmMontagem, ForaDoAr, Indisponivel } from "@/components/estados";
+import { Vitrine } from "@/components/vitrine/Vitrine";
+import { montarGrupos } from "@/lib/vitrine";
 
 export const revalidate = 30;
 
@@ -30,12 +32,10 @@ export default async function Page() {
     case "fora":
       return <ForaDoAr />;
     case "catalogo":
-      // Marcador: a vitrine é a task seguinte (#15).
-      return (
-        <main className="px-5 py-12">
-          <h1 className="text-[22px] font-semibold">{r.catalogo.negocio.nome}</h1>
-          <p className="mt-2 text-texto-2">Serviços e preços</p>
-        </main>
+      return montarGrupos(r.catalogo).length === 0 ? (
+        <EmMontagem catalogo={r.catalogo} />
+      ) : (
+        <Vitrine catalogo={r.catalogo} />
       );
   }
 }
