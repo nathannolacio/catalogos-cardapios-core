@@ -85,3 +85,14 @@ test("redefinição: só o último token vale, 4º pedido não envia, sessões s
   const sessoes = await db.select().from(schema.session).where(eq(schema.session.userId, u.id));
   assert.equal(sessoes.length, 0);
 });
+
+test("convite por recuperação (sem senha): 4º pedido em 1h não envia convite e conta nos envios", async () => {
+  const [u] = await db
+    .insert(schema.user)
+    .values({ id: crypto.randomUUID(), email: "semsenha@exemplo.com", name: "Sem senha", emailVerified: true })
+    .returning();
+  for (let i = 0; i < 4; i++) await auth.api.requestPasswordReset({ body: { email: "semsenha@exemplo.com" } });
+  assert.equal(await L.contarEnvios("semsenha@exemplo.com", "redefinir", 3600_000), 3);
+  const tokens = await db.select().from(schema.verification).where(like(schema.verification.identifier, "reset-password:%"));
+  assert.equal(tokens.filter((t) => t.value === u.id).length, 3);
+});

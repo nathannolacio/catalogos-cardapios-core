@@ -53,14 +53,16 @@ export const auth = betterAuth({
     resetPasswordTokenExpiresIn: 3600,
     revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, token }) => {
+      // Borda: 3 envios na última hora para o e-mail (vale para convite e redefinição);
+      // bloqueado não envia (a resposta da API é igual).
+      if (redefinicaoBloqueada(await contarEnvios(user.email, "redefinir", REDEFINIR_JANELA_MS))) {
+        await apagarToken(token);
+        return;
+      }
       // Convite ainda não aceito: manda convite novo em vez do link de redefinição.
       if (!(await temContaCredential(user.id))) {
         await enviarConvitePorRecuperacao(user.id);
-        return;
-      }
-      // Borda: 3 envios na última hora para o e-mail, não envia (a resposta da API é igual).
-      if (redefinicaoBloqueada(await contarEnvios(user.email, "redefinir", REDEFINIR_JANELA_MS))) {
-        await apagarToken(token);
+        await registrarEnvio(user.email, "redefinir");
         return;
       }
       // Pedir de novo invalida os pedidos anteriores.
