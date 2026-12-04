@@ -9,7 +9,7 @@ const { user, verification } = await import("../src/db/schema");
 const { migrate } = await import("drizzle-orm/pglite/migrator");
 const { emailDoTokenDeRedefinicao } = await import("../src/lib/redefinicao");
 const { validarSenha } = await import("../src/lib/acesso");
-const { iniciais } = await import("../src/components/painel/iniciais");
+const { iniciais } = await import("../src/lib/iniciais");
 
 before(async () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
