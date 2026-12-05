@@ -45,3 +45,12 @@ test("código do admin não usa cor hex (só tokens)", () => {
   }
   assert.deepEqual(achados, []);
 });
+
+test("nova cliente: página própria com exigirAdmin e a lista sem formulário", () => {
+  const pagina = readFileSync("src/app/admin/(painel)/clientes/nova/page.tsx", "utf8");
+  assert.match(pagina, /exigirAdmin\(\)/);
+  assert.match(pagina, /CascaAdmin/);
+  assert.match(pagina, /Voltar para clientes/);
+  assert.doesNotMatch(readFileSync("src/app/admin/(painel)/lista-clientes.tsx", "utf8"), /NovaClienteForm/);
+  assert.doesNotMatch(readFileSync("src/app/admin/(painel)/nova-cliente-form.tsx", "utf8"), /type="email"|name="email"/);
+});

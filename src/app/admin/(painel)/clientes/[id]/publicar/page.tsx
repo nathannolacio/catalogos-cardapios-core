@@ -24,7 +24,7 @@ export default async function PublicarPage({ params }: { params: Promise<{ id: s
   if (!UUID_RE.test(id)) notFound();
   const [t] = await db.select().from(tenants).where(eq(tenants.id, id));
   if (!t) notFound();
-  const voltar = `/admin/clientes/${id}`;
+  const voltar = `/admin/clientes/${id}/publicacao`;
   const r = await resumoPublicacao(id);
   const v = vocabulario(t.tipo);
   if (t.status !== "previa" || !r || !r.email) redirect(voltar);
