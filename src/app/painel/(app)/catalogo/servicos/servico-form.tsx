@@ -6,7 +6,10 @@ import { useRouter } from "next/navigation";
 import { CampoFoto } from "@/components/painel/campo-foto";
 import { FolhaConfirmacao } from "@/components/painel/folha-confirmacao";
 import { Interruptor } from "@/components/painel/interruptor";
+import { FormasVendaCampo } from "@/components/painel/formas-venda-campo";
 import { Segmentado } from "@/components/painel/segmentado";
+import type { AtacadoModo } from "@/db/schema";
+import { formasDoFormulario, formasDoProdutoNovo, semErrosDeFormas, serializarFormas, type FormaForm, type FormaSalva } from "@/lib/formas-form";
 import { MSG_SUSPENSA } from "@/lib/cliente-regras";
 import type { Vocabulario } from "@/lib/vocabulario";
 import { apagarServico, criarServico, salvarServico } from "../../actions/servicos";
@@ -37,6 +40,8 @@ export function ServicoForm({
   somenteLeitura,
   vocab,
   duracao = true,
+  formas,
+  atacadoModo = "nao",
 }: {
   categorias: { id: string; nome: string }[];
   servico?: Servico;
@@ -44,7 +49,11 @@ export function ServicoForm({
   vocab: Vocabulario;
   /** 007 r7: false no tipo Produtos (campo some e o valor gravado fica guardado). */
   duracao?: boolean;
+  /** 008: só no tipo Produtos. Formas gravadas do produto ([] se novo); o preço único sai do formulário. */
+  formas?: FormaSalva[];
+  atacadoModo?: AtacadoModo;
 }) {
+  const produtos = formas !== undefined;
   const router = useRouter();
   const editando = !!servico;
   const inicial = useMemo(
@@ -57,8 +66,9 @@ export function ServicoForm({
       minutos: (servico?.duracaoMin ?? 0) % 60,
       categoriaId: servico?.categoriaId ?? "",
       ativo: servico?.ativo ?? true,
+      formas: (!produtos ? [] : servico ? formasDoFormulario(formas, servico.precoCentavos) : formasDoProdutoNovo()) as FormaForm[],
     }),
-    [servico],
+    [servico, formas, produtos],
   );
   const [v, setV] = useState(inicial);
   const [base, setBase] = useState(inicial);
@@ -120,8 +130,11 @@ export function ServicoForm({
     const fd = new FormData();
     fd.set("nome", v.nome);
     fd.set("descricao", v.descricao);
-    if (v.sobConsulta) fd.set("sobConsulta", "on");
-    fd.set("preco", v.sobConsulta ? "" : v.preco);
+    if (produtos) fd.set("formas", serializarFormas(v.formas, atacadoModo));
+    else {
+      if (v.sobConsulta) fd.set("sobConsulta", "on");
+      fd.set("preco", v.sobConsulta ? "" : v.preco);
+    }
     const total = v.horas * 60 + v.minutos;
     if (duracao) fd.set("duracaoMin", total ? String(total) : "");
     fd.set("categoriaId", v.categoriaId);
@@ -177,6 +190,19 @@ export function ServicoForm({
   const bloqueado = somenteLeitura;
   const campoErro = (k: string) => (erros[k] ? <p role="alert" id={`e-${k}`} className="m-0 text-[13px] text-[#B91C1C]">{erros[k]}</p> : null);
   const borda = (k: string) => (erros[k] ? "border-[#DC2626]" : "border-[#E4E4E7]");
+  const mudarFormas = (novas: FormaForm[], estrutura: boolean) => {
+    const antigas = v.formas;
+    setV((a) => ({ ...a, formas: novas }));
+    // Mexer na lista muda os índices dos erros (limpa todos); digitar limpa só o erro do campo editado.
+    setErros((e) => {
+      if (estrutura) return semErrosDeFormas(e);
+      const r = { ...e };
+      novas.forEach((f, i) => {
+        for (const c of Object.keys(f) as (keyof FormaForm)[]) if (f[c] !== antigas[i]?.[c]) delete r[`formas.${i}.${c}`];
+      });
+      return r;
+    });
+  };
   const minutosExtra = v.minutos % 5 !== 0;
 
   return (
@@ -247,6 +273,7 @@ export function ServicoForm({
         </section>
 
         <section className={`${caixa} flex flex-col gap-3.5`}>
+          {!produtos && (
           <div className="flex flex-col gap-2">
             <p className="m-0 text-sm font-medium">Preço</p>
             <Segmentado
@@ -283,6 +310,7 @@ export function ServicoForm({
             )}
             {v.sobConsulta && <p className="m-0 text-[13px] text-[#71717A]">O site mostra “Sob consulta” no lugar do valor.</p>}
           </div>
+          )}
           {duracao && <div className="flex flex-col gap-1.5">
             <p className="m-0 text-sm font-medium">Duração <span className="font-normal text-[#71717A]">(opcional)</span></p>
             <div className="grid grid-cols-2 gap-2">
@@ -319,6 +347,8 @@ export function ServicoForm({
             {campoErro("categoriaId")}
           </div>
         </section>
+
+        {produtos && <FormasVendaCampo formas={v.formas} onChange={mudarFormas} modo={atacadoModo} erros={erros} desativado={bloqueado} />}
 
         <section className={`${caixa} flex items-center justify-between gap-3 !py-3.5`}>
           <div>

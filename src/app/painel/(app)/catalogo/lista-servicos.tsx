@@ -12,6 +12,8 @@ export type ItemServico = {
   id: string;
   nome: string;
   preco: string;
+  /** 008: "N formas" quando o produto tem mais de uma. */
+  formas?: string | null;
   duracao: string | null;
   fotoUrl: string | null;
   ativo: boolean;
@@ -93,7 +95,7 @@ export function ListaServicos({
                   <span className="min-w-0 flex-1">
                     <span className={`block truncate text-[15px] font-semibold ${it.ativo ? "" : "text-[#71717A]"}`}>{it.nome}</span>
                     <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-[#52525B]">
-                      <span className="whitespace-nowrap">{[it.preco, it.duracao].filter(Boolean).join(" · ")}</span>
+                      <span className="whitespace-nowrap">{[it.preco, it.formas, it.duracao].filter(Boolean).join(" · ")}</span>
                       {!it.ativo && <span className="inline-flex h-5 shrink-0 items-center rounded-full border border-[#E4E4E7] bg-[#F4F4F5] px-[7px] text-[11px] font-semibold text-[#52525B]">Desativado</span>}
                     </span>
                   </span>
@@ -120,7 +122,7 @@ export function ListaServicos({
                 <span className={`truncate text-sm font-semibold ${it.ativo ? "" : "text-[#71717A]"}`}>{it.nome}</span>
               </Link>
               <span className="truncate text-sm text-[#52525B]">{it.categoria}</span>
-              <span className="text-sm">{it.preco}</span>
+              <span className="text-sm">{it.preco}{it.formas && <span className="text-[#71717A]"> · {it.formas}</span>}</span>
               {comDuracao && <span className="text-sm text-[#52525B]">{it.duracao ?? "—"}</span>}
               <span>
                 <span className={`inline-flex h-6 items-center whitespace-nowrap rounded-full px-[9px] text-xs font-semibold ${situacao === "No site" ? "bg-[#18181B] text-white" : "border border-[#E4E4E7] bg-[#F4F4F5] text-[#52525B]"}`}>{situacao}</span>

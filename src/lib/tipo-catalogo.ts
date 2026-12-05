@@ -1,10 +1,10 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { tenants, type TipoCatalogo } from "@/db/schema";
+import { criarUnidadeParaItensSemForma } from "@/lib/formas-venda";
 
 export const TIPOS_CATALOGO = ["servicos", "produtos"] as const satisfies readonly TipoCatalogo[];
 
-import { criarUnidadeParaItensSemForma } from "@/lib/formas-venda";
 import { MSG_ESCOLHA_TIPO, MSG_TIPO_TRAVADO } from "@/lib/tipo-catalogo-textos";
 
 export { MSG_ESCOLHA_TIPO, MSG_TIPO_TRAVADO };

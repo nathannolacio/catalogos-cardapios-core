@@ -12,5 +12,14 @@ export default async function Pagina() {
     .from(categorias)
     .where(eq(categorias.tenantId, tenant.id))
     .orderBy(asc(categorias.ordem), asc(categorias.createdAt));
-  return <ServicoForm categorias={cats} somenteLeitura={somenteLeitura} vocab={vocabulario(tenant.tipo)} duracao={usaDuracao(tenant.tipo)} />;
+  const produtos = tenant.tipo === "produtos";
+  return (
+    <ServicoForm
+      categorias={cats}
+      somenteLeitura={somenteLeitura}
+      vocab={vocabulario(tenant.tipo)}
+      duracao={usaDuracao(tenant.tipo)}
+      {...(produtos ? { formas: [], atacadoModo: tenant.atacadoModo } : {})}
+    />
+  );
 }

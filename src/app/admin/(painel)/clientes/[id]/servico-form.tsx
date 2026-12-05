@@ -3,8 +3,10 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { criarServico, salvarServico, type Resultado } from "@/app/admin/actions";
 import { Aviso } from "@/components/aviso";
+import { FormasVendaCampo } from "@/components/painel/formas-venda-campo";
+import { formasDoFormulario, formasDoProdutoNovo, serializarFormas, type FormaForm, type FormaSalva } from "@/lib/formas-form";
 import { precoParaInput } from "@/lib/formato";
-import type { Servico } from "@/db/schema";
+import type { AtacadoModo, Servico } from "@/db/schema";
 import type { Vocabulario } from "@/lib/vocabulario";
 
 /** Redimensiona para no máximo 1200 px e converte para WebP antes de enviar. */
@@ -27,6 +29,8 @@ export function ServicoForm({
   servico: s,
   vocab: v,
   duracao = true,
+  formas,
+  atacadoModo = "nao",
 }: {
   tenantId: string;
   categorias: { id: string; nome: string }[];
@@ -34,7 +38,15 @@ export function ServicoForm({
   vocab: Vocabulario;
   /** 007 r7: sem o campo no tipo Produtos; o servidor mantém o valor gravado. */
   duracao?: boolean;
+  /** 008: só no tipo Produtos. Formas gravadas do produto ([] se novo); o preço único sai do formulário. */
+  formas?: FormaSalva[];
+  atacadoModo?: AtacadoModo;
 }) {
+  const produtos = formas !== undefined;
+  const [lista, setLista] = useState<FormaForm[]>(() =>
+    !produtos ? [] : s ? formasDoFormulario(formas, s.precoCentavos) : formasDoProdutoNovo(),
+  );
+  const colunasDoGrid = ["grid-cols-1", "grid-cols-2", "grid-cols-3"][(duracao ? 1 : 0) + (produtos ? 0 : 1)];
   const acaoServidor = s ? salvarServico : criarServico;
   const ref = useRef<HTMLFormElement>(null);
   const [previa, setPrevia] = useState<string | null>(null);
@@ -42,16 +54,21 @@ export function ServicoForm({
     const foto = fd.get("foto");
     if (foto instanceof File && foto.size > 0) fd.set("foto", await comprimir(foto));
     const r = await acaoServidor(prev, fd);
-    if (r?.ok && !s) setPrevia(null);
+    if (r?.ok && !s) {
+      setPrevia(null);
+      if (produtos) setLista(formasDoProdutoNovo());
+    }
     return r;
   }, undefined);
 
   useEffect(() => {
-    if (estado?.ok && !s) ref.current?.reset();
+    if (estado?.ok && !s) {
+      ref.current?.reset();
+    }
   }, [estado, s]);
 
   return (
-    <form ref={ref} action={acao} className="grid gap-3 sm:grid-cols-2">
+    <form ref={ref} action={acao} className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
       <input type="hidden" name="tenantId" value={tenantId} />
       {s && <input type="hidden" name="id" value={s.id} />}
       <div className="sm:col-span-2">
@@ -71,11 +88,13 @@ export function ServicoForm({
           ))}
         </select>
       </div>
-      <div className={`grid gap-2 ${duracao ? "grid-cols-3" : "grid-cols-2"}`}>
-        <div>
-          <label className="rotulo">Preço (R$)</label>
-          <input name="preco" inputMode="decimal" defaultValue={precoParaInput(s?.precoCentavos)} placeholder="45,00" className="campo" />
-        </div>
+      <div className={`grid gap-2 ${colunasDoGrid} [&>*]:min-w-0`}>
+        {!produtos && (
+          <div>
+            <label className="rotulo">Preço (R$)</label>
+            <input name="preco" inputMode="decimal" defaultValue={precoParaInput(s?.precoCentavos)} placeholder="45,00" className="campo" />
+          </div>
+        )}
         {duracao && (
           <div>
             <label className="rotulo">Duração (min)</label>
@@ -87,6 +106,12 @@ export function ServicoForm({
           <input name="ordem" type="number" min={0} defaultValue={s?.ordem ?? 0} className="campo" />
         </div>
       </div>
+      {produtos && (
+        <div className="sm:col-span-2">
+          <input type="hidden" name="formas" value={serializarFormas(lista, atacadoModo)} />
+          <FormasVendaCampo formas={lista} onChange={(novas) => setLista(novas)} modo={atacadoModo} erros={{}} idBase={`fv-${s?.id ?? "novo"}`} />
+        </div>
+      )}
       <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
         {(previa ?? s?.fotoUrl) && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -116,7 +141,7 @@ export function ServicoForm({
           </label>
         )}
       </div>
-      <p className="sm:col-span-2 text-xs text-stone-500">Deixe o preço vazio para mostrar “Sob consulta”.</p>
+      {!produtos && <p className="sm:col-span-2 text-xs text-stone-500">Deixe o preço vazio para mostrar “Sob consulta”.</p>}
       <div className="sm:col-span-2 flex items-center gap-3">
         <button className="botao" disabled={pendente}>
           {pendente ? "Salvando..." : s ? `Salvar ${v.item}` : `Adicionar ${v.item}`}
