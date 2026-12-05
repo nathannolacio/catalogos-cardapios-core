@@ -1,14 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { RegrasVendaCampo, type RegrasForm } from "@/components/painel/regras-venda-campo";
 import { salvarRegrasVenda } from "../actions/dados";
+import { RegrasPendentesContext } from "./dados-form";
 
 /** 008: Regras de venda no fim de Dados do negócio (só Produtos); salva por conta própria. */
 export function RegrasVenda({ inicial, somenteLeitura }: { inicial: RegrasForm; somenteLeitura: boolean }) {
   const router = useRouter();
   const [v, setV] = useState(inicial);
+  const [base, setBase] = useState(inicial);
+  const avisarPendente = useContext(RegrasPendentesContext);
+  const pendente = JSON.stringify(v) !== JSON.stringify(base);
+  useEffect(() => {
+    avisarPendente(pendente);
+  }, [pendente, avisarPendente]);
   const [erros, setErros] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<{ ok: boolean; texto: string } | null>(null);
   const [salvando, setSalvando] = useState(false);
@@ -29,6 +36,7 @@ export function RegrasVenda({ inicial, somenteLeitura }: { inicial: RegrasForm; 
         return;
       }
       setErros({});
+      setBase(v);
       setMsg({ ok: true, texto: "Regras salvas. No site em até 1 minuto." });
       router.refresh();
     } catch {

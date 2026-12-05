@@ -62,13 +62,13 @@ test("atacado menor que o preço; quantidade de 2 a 9.999", () => {
 
 test("salvar produto: formas gravadas na ordem e preço do item = forma principal", async () => {
   const r = await cd.criarServico(P, ent([f({ nome: "Caixa", detalhe: "com 9", preco: "30" }), f({ nome: "Unidade", preco: "3,50" })]));
-  assert.deepEqual(r, { ok: true });
+  assert.ok("ok" in r && r.ok);
   const [s] = await db.select().from(servicos).where(eq(servicos.tenantId, P));
   assert.equal(s.precoCentavos, 3000);
   const fs = await fv.formasDoProduto(db, P, s.id);
   assert.deepEqual(fs.map((x) => [x.nome, x.ordem, x.tenantId]), [["Caixa", 0, P], ["Unidade", 1, P]]);
   // reordenar muda o preço do item
-  const r2 = await cd.salvarServico(P, s.id, ent([f({ id: fs[1].id, nome: "Unidade", preco: "3,50" }), f({ id: fs[0].id, nome: "Caixa", preco: "30" })]));
+  assert.ok("ok" in r2 && r2.ok);
   assert.deepEqual(r2, { ok: true });
   const [s2] = await db.select().from(servicos).where(eq(servicos.id, s.id));
   assert.equal(s2.precoCentavos, 350);
@@ -87,7 +87,7 @@ test("modo Não mantém o atacado gravado (casa por id)", async () => {
   const [s] = await db.select().from(servicos).where(eq(servicos.tenantId, P));
   const [a] = await fv.formasDoProduto(db, P, s.id);
   const r = await cd.salvarServico(P, s.id, ent([f({ id: a.id, nome: a.nome, preco: "4", atacado: "3,00", atacadoQtd: "10" })]));
-  assert.deepEqual(r, { ok: true });
+  assert.ok("ok" in r && r.ok);
   await fv.salvarRegrasVenda(P, { atacadoModo: "nao", pedidoMinimo: "" });
   // com o modo Não, o atacado enviado é ignorado e o gravado fica
   await cd.salvarServico(P, s.id, ent([f({ id: a.id, nome: a.nome, preco: "5", atacado: "9,00", atacadoQtd: "99" })]));
@@ -104,7 +104,7 @@ test("modo Não mantém o atacado gravado (casa por id)", async () => {
 test("formulário antigo (sem formas): o preço vira a forma principal", async () => {
   const [s] = await db.select().from(servicos).where(eq(servicos.tenantId, P));
   const r = await cd.salvarServico(P, s.id, { nome: "Brigadeiro", preco: "6,00", descricao: "" });
-  assert.deepEqual(r, { ok: true });
+  assert.ok("ok" in r && r.ok);
   const [b] = await fv.formasDoProduto(db, P, s.id);
   assert.equal(b.precoCentavos, 600);
   const n = await cd.criarServico(P, { nome: "Beijinho", preco: "2,00", descricao: "" });
@@ -186,4 +186,30 @@ test("voltar para Produtos alinha o preço da principal ao preço do item", asyn
   await trocarTipo(T, "servicos");
   await trocarTipo(T, "produtos");
   assert.equal((await db.select().from(formasVenda).where(and(eq(formasVenda.servicoId, item.id), eq(formasVenda.ordem, 0))))[0].precoCentavos, null);
+});
+
+test("voltar para Produtos zera o atacado que ficou >= ao novo preço da principal", async () => {
+  const [{ id: T }] = await db.insert(tenants).values({ slug: "sync-atac", nome: "SyncAtac", tipo: "servicos" }).returning({ id: tenants.id });
+  const [item] = await db.insert(servicos).values({ tenantId: T, nome: "A", precoCentavos: 1500 }).returning({ id: servicos.id });
+  await trocarTipo(T, "produtos");
+  await db.update(formasVenda).set({ atacadoCentavos: 1000 }).where(eq(formasVenda.servicoId, item.id));
+  await trocarTipo(T, "servicos");
+  await db.update(servicos).set({ precoCentavos: 800 }).where(eq(servicos.id, item.id));
+  await trocarTipo(T, "produtos");
+  const [f1] = await db.select().from(formasVenda).where(eq(formasVenda.servicoId, item.id));
+  assert.equal(f1.precoCentavos, 800);
+  assert.equal(f1.atacadoCentavos, null);
+  // atacado menor que o preço novo fica
+  await db.update(formasVenda).set({ atacadoCentavos: 500 }).where(eq(formasVenda.servicoId, item.id));
+  await trocarTipo(T, "servicos");
+  await trocarTipo(T, "produtos");
+  assert.equal((await db.select().from(formasVenda).where(eq(formasVenda.servicoId, item.id)))[0].atacadoCentavos, 500);
+});
+
+test("gravar devolve os ids na ordem (formas novas ganham id)", async () => {
+  const [s] = await db.select().from(servicos).where(eq(servicos.tenantId, P));
+  const r = await cd.salvarServico(P, s.id, ent([f({ nome: "Pote", preco: "4" }), f({ nome: "Caixa", preco: "30" })]));
+  assert.ok("ok" in r && r.formaIds?.length === 2);
+  const fs = await fv.formasDoProduto(db, P, s.id);
+  assert.deepEqual(r.formaIds, fs.map((x) => x.id));
 });

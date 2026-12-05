@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FolhaConfirmacao } from "@/components/painel/folha-confirmacao";
 import { MSG_SUSPENSA } from "@/lib/cliente-regras";
@@ -17,6 +17,9 @@ const CAMPOS: { k: keyof Dados; rotulo: string; opcional?: boolean; ph?: string;
   { k: "mapsUrl", rotulo: "Link do mapa", opcional: true, ph: "Cole o link do Google Maps", modo: "url", max: 500 },
   { k: "horario", rotulo: "Horário", opcional: true, max: 200 },
 ];
+
+/** Regras de venda (salvam à parte) avisam aqui quando têm edição pendente, para valer o aviso de sair sem salvar. */
+export const RegrasPendentesContext = createContext<(pendente: boolean) => void>(() => {});
 
 export function DadosForm({
   dados,
@@ -48,7 +51,8 @@ export function DadosForm({
   const [toast, setToast] = useState("");
   const [folha, setFolha] = useState<null | { tipo: "whatsapp" } | { tipo: "sair"; destino: string }>(null);
 
-  const sujo = JSON.stringify(v) !== JSON.stringify(base);
+  const [regrasPendentes, setRegrasPendentes] = useState(false);
+  const sujo = JSON.stringify(v) !== JSON.stringify(base) || regrasPendentes;
   const sujoRef = useRef(sujo);
   useEffect(() => {
     sujoRef.current = sujo;
@@ -170,7 +174,7 @@ export function DadosForm({
           <p className="m-0 py-3.5 text-[13px] text-[#71717A]">Para mudar, fale com o suporte{suporte ? `: ${suporte}` : "."}</p>
         </section>
 
-        {regras}
+        <RegrasPendentesContext.Provider value={setRegrasPendentes}>{regras}</RegrasPendentesContext.Provider>
 
         {erroGeral && <p role="alert" className="m-0 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-sm text-[#B91C1C]">{erroGeral}</p>}
       </div>

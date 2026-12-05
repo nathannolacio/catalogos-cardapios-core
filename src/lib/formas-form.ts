@@ -59,6 +59,15 @@ export function formasDoFormulario(salvas: FormaSalva[], precoItem: number | nul
   });
 }
 
+/**
+ * Depois de salvar: dá o id gravado às formas novas. `enviadas` é a lista como foi enviada e `ids` o que o servidor
+ * gravou, na mesma ordem. Casa pela `chave`, então edições feitas depois do envio (inclusive reordenar) não se perdem.
+ */
+export function aprenderIds(atual: FormaForm[], enviadas: FormaForm[], ids: string[]): FormaForm[] {
+  const porChave = new Map(enviadas.map((f, i) => [f.chave, ids[i]] as const));
+  return atual.map((f) => (f.id || !porChave.get(f.chave) ? f : { ...f, id: porChave.get(f.chave) }));
+}
+
 /** JSON do campo `formas` (campos lidos por validarFormas). Em "Sob consulta" não vai preço nem atacado. */
 export function serializarFormas(formas: FormaForm[], modo: AtacadoModo): string {
   return JSON.stringify(

@@ -166,7 +166,7 @@ export async function moverItem(
 
 // ---------- Categorias ----------
 
-export type ResultadoDados = { ok: true; aviso?: string } | { erro: string; campos?: Record<string, string> };
+export type ResultadoDados = { ok: true; aviso?: string; formaIds?: string[] } | { erro: string; campos?: Record<string, string> };
 
 export async function criarCategoria(tenantId: string, nomeBruto: string): Promise<ResultadoDados> {
   const p = nomeCategoriaSchema.safeParse(nomeBruto);
@@ -404,6 +404,7 @@ export async function salvarServico(tenantId: string, id: string, e: Entrada): P
     (l.dados.categoriaId ?? null) !== (atual.categoriaId ?? null)
       ? await proximaOrdem(tenantId, "servicos", l.dados.categoriaId)
       : atual.ordem;
+  let formaIds: string[] | undefined;
   await db.transaction(async (tx) => {
     await tx
       .update(servicos)
@@ -414,10 +415,10 @@ export async function salvarServico(tenantId: string, id: string, e: Entrada): P
         ordem,
       })
       .where(and(eq(servicos.tenantId, tenantId), eq(servicos.id, id)));
-    if (formas) await gravarFormas(tx, tenantId, id, formas.formas);
+    if (formas) formaIds = await gravarFormas(tx, tenantId, id, formas.formas);
   });
   if (atual.fotoUrl && atual.fotoUrl !== fotoUrl) await apagarFotos([atual.fotoUrl]);
-  return envio.aviso ? { ok: true, aviso: envio.aviso } : { ok: true };
+  return { ok: true, ...(envio.aviso ? { aviso: envio.aviso } : {}), ...(formaIds ? { formaIds } : {}) };
 }
 
 export async function ativarServico(tenantId: string, id: string, ativo: boolean): Promise<ResultadoDados> {

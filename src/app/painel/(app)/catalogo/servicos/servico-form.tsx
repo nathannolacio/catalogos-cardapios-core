@@ -9,7 +9,7 @@ import { Interruptor } from "@/components/painel/interruptor";
 import { FormasVendaCampo } from "@/components/painel/formas-venda-campo";
 import { Segmentado } from "@/components/painel/segmentado";
 import type { AtacadoModo } from "@/db/schema";
-import { formasDoFormulario, formasDoProdutoNovo, semErrosDeFormas, serializarFormas, type FormaForm, type FormaSalva } from "@/lib/formas-form";
+import { aprenderIds, formasDoFormulario, formasDoProdutoNovo, semErrosDeFormas, serializarFormas, type FormaForm, type FormaSalva } from "@/lib/formas-form";
 import { MSG_SUSPENSA } from "@/lib/cliente-regras";
 import type { Vocabulario } from "@/lib/vocabulario";
 import { apagarServico, criarServico, salvarServico } from "../../actions/servicos";
@@ -152,7 +152,10 @@ export function ServicoForm({
       setErros({});
       setToast(r.aviso ? `Salvo. ${vocab.itemSalvoSemFoto}` : "Salvo. No site em até 1 minuto.");
       if (editando) {
-        setBase(v);
+        const ids = r.formaIds;
+        const enviadas = v.formas;
+        setBase(ids ? { ...v, formas: aprenderIds(v.formas, enviadas, ids) } : v);
+        if (ids) setV((a) => ({ ...a, formas: aprenderIds(a.formas, enviadas, ids) }));
         setFoto(null);
         setFotoRemovida(false);
         router.refresh();

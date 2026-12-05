@@ -20,7 +20,7 @@ import { gravarFormas, prepararFormas, salvarRegrasVenda as gravarRegrasVenda } 
 import { lerInteiro, lerPreco, slugify, texto } from "@/lib/formato";
 import { lerTipo, MSG_ESCOLHA_TIPO, trocarTipo } from "@/lib/tipo-catalogo";
 
-export type Resultado = { ok?: boolean; erro?: string; campos?: Record<string, string> } | undefined;
+export type Resultado = { ok?: boolean; formaIds?: string[]; erro?: string; campos?: Record<string, string> } | undefined;
 
 const STATUS_TENANT = ["previa", "ativo", "suspenso"] as const;
 const PLANOS = ["start", "pro"] as const;
@@ -328,16 +328,17 @@ export async function salvarServico(_prev: Resultado, fd: FormData): Promise<Res
     if (novaFoto) fotoUrl = novaFoto;
     else if (removerFoto) fotoUrl = null;
 
+    let formaIds: string[] | undefined;
     await db.transaction(async (tx) => {
       await tx
         .update(servicos)
         .set({ ...dados, ...(formas ? { precoCentavos: formas.precoCentavos } : {}), ativo: fd.get("ativo") === "on", fotoUrl })
         .where(and(eq(servicos.id, id), eq(servicos.tenantId, tenantId)));
-      if (formas) await gravarFormas(tx, tenantId, id, formas.formas);
+      if (formas) formaIds = await gravarFormas(tx, tenantId, id, formas.formas);
     });
     if (atual.fotoUrl && atual.fotoUrl !== fotoUrl) await apagarFotos([atual.fotoUrl]);
     revalidatePath(`/admin/clientes/${tenantId}`);
-    return { ok: true };
+    return formaIds ? { ok: true, formaIds } : { ok: true };
   } catch (e) {
     return { erro: msg(e) };
   }

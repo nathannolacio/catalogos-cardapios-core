@@ -182,7 +182,12 @@ export async function prepararFormas(
 /** Troca as formas do produto pela lista nova, na ordem recebida. Chamar dentro da transação do salvamento. */
 export async function gravarFormas(ex: Executor, tenantId: string, servicoId: string, formas: FormaGravar[]) {
   await ex.delete(formasVenda).where(and(eq(formasVenda.tenantId, tenantId), eq(formasVenda.servicoId, servicoId)));
-  await ex.insert(formasVenda).values(formas.map((f, ordem) => ({ ...f, tenantId, servicoId, ordem })));
+  const gravadas = await ex
+    .insert(formasVenda)
+    .values(formas.map((f, ordem) => ({ ...f, tenantId, servicoId, ordem })))
+    .returning({ id: formasVenda.id, ordem: formasVenda.ordem });
+  // Ids na ordem enviada, para o formulário aprender os das formas novas.
+  return gravadas.sort((a, b) => a.ordem - b.ordem).map((g) => g.id);
 }
 
 /**
@@ -192,10 +197,11 @@ export async function gravarFormas(ex: Executor, tenantId: string, servicoId: st
 export async function criarUnidadeParaItensSemForma(ex: Executor, tenantId: string) {
   await ex.execute(sql`
     UPDATE formas_venda f
-    SET preco_centavos = s.preco_centavos, updated_at = now()
+    SET preco_centavos = s.preco_centavos, updated_at = now(),
+      atacado_centavos = CASE WHEN f.atacado_centavos >= s.preco_centavos THEN NULL ELSE f.atacado_centavos END
     FROM servicos s
     WHERE f.tenant_id = ${tenantId} AND s.tenant_id = f.tenant_id AND s.id = f.servico_id AND f.ordem = 0
-      AND f.preco_centavos IS DISTINCT FROM s.preco_centavos
+      AND (f.preco_centavos IS DISTINCT FROM s.preco_centavos OR f.atacado_centavos >= s.preco_centavos)
   `);
   await ex.execute(sql`
     INSERT INTO formas_venda (tenant_id, servico_id, nome, preco_centavos, ordem)

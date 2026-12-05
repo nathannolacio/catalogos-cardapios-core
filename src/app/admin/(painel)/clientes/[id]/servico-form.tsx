@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { criarServico, salvarServico, type Resultado } from "@/app/admin/actions";
 import { Aviso } from "@/components/aviso";
 import { FormasVendaCampo } from "@/components/painel/formas-venda-campo";
-import { formasDoFormulario, formasDoProdutoNovo, serializarFormas, type FormaForm, type FormaSalva } from "@/lib/formas-form";
+import { aprenderIds, formasDoFormulario, formasDoProdutoNovo, serializarFormas, type FormaForm, type FormaSalva } from "@/lib/formas-form";
 import { precoParaInput } from "@/lib/formato";
 import type { AtacadoModo, Servico } from "@/db/schema";
 import type { Vocabulario } from "@/lib/vocabulario";
@@ -46,6 +46,10 @@ export function ServicoForm({
   const [lista, setLista] = useState<FormaForm[]>(() =>
     !produtos ? [] : s ? formasDoFormulario(formas, s.precoCentavos) : formasDoProdutoNovo(),
   );
+  const listaRef = useRef(lista);
+  useEffect(() => {
+    listaRef.current = lista;
+  }, [lista]);
   const colunasDoGrid = ["grid-cols-1", "grid-cols-2", "grid-cols-3"][(duracao ? 1 : 0) + (produtos ? 0 : 1)];
   const acaoServidor = s ? salvarServico : criarServico;
   const ref = useRef<HTMLFormElement>(null);
@@ -53,7 +57,12 @@ export function ServicoForm({
   const [estado, acao, pendente] = useActionState<Resultado, FormData>(async (prev, fd) => {
     const foto = fd.get("foto");
     if (foto instanceof File && foto.size > 0) fd.set("foto", await comprimir(foto));
+    const enviadas = listaRef.current;
     const r = await acaoServidor(prev, fd);
+    if (r?.ok && s && produtos && r.formaIds) {
+      const ids = r.formaIds;
+      setLista((atual) => aprenderIds(atual, enviadas, ids));
+    }
     if (r?.ok && !s) {
       setPrevia(null);
       if (produtos) setLista(formasDoProdutoNovo());

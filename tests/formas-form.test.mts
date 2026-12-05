@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  adicionarForma, formaNova, formasDoFormulario, formasDoProdutoNovo, moverForma, pilulaAtiva, podeAdicionar,
+  adicionarForma, aprenderIds, formaNova, formasDoFormulario, formasDoProdutoNovo, moverForma, pilulaAtiva, podeAdicionar,
   podeApagar, removerForma, rotuloFormas, semErrosDeFormas, serializarFormas, type FormaSalva,
 } from "../src/lib/formas-form";
 import { validarFormas } from "../src/lib/formas-venda";
@@ -80,4 +80,18 @@ test("pílulas, rótulo da lista e limpeza de erros", () => {
   assert.equal(rotuloFormas(1), null);
   assert.equal(rotuloFormas(3), "3 formas");
   assert.deepEqual(semErrosDeFormas({ nome: "x", formas: "y", "formas.0.nome": "z", formasX: "w" }), { nome: "x", formasX: "w" });
+});
+
+test("aprenderIds dá o id às formas novas pela chave, sem perder edições nem reordenações posteriores", () => {
+  const a = { ...formaNova("Unidade"), id: "id-a" };
+  const b = formaNova("Caixa");
+  const c = formaNova("Pacote");
+  const enviadas = [a, b, c];
+  // depois do envio: reordenou e editou o nome da b
+  const atual = [c, { ...b, nome: "Caixa grande" }, a];
+  const r = aprenderIds(atual, enviadas, ["id-a", "id-b", "id-c"]);
+  assert.deepEqual(r.map((x) => x.id), ["id-c", "id-b", "id-a"]);
+  assert.equal(r[1].nome, "Caixa grande");
+  // forma criada depois do envio continua sem id
+  assert.equal(aprenderIds([...atual, formaNova("X")], enviadas, ["id-a", "id-b", "id-c"])[3].id, undefined);
 });

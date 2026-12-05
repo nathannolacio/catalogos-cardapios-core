@@ -230,7 +230,7 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
                   <span className="text-xs text-stone-400">editar</span>
                 </summary>
                 <div className="mt-4 space-y-3 rounded-lg bg-stone-50 p-4">
-                  <ServicoForm tenantId={t.id} categorias={opcoesCat} servico={s} vocab={v} duracao={comDuracao} {...propsProdutos(s.id)} />
+                  <ServicoForm key={`${s.id}-${t.tipo}`} tenantId={t.id} categorias={opcoesCat} servico={s} vocab={v} duracao={comDuracao} {...propsProdutos(s.id)} />
                   <form action={excluirServico}>
                     <input type="hidden" name="id" value={s.id} />
                     <input type="hidden" name="tenantId" value={t.id} />
@@ -245,7 +245,7 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
         <details className="rounded-lg border border-dashed border-stone-300 p-4" open={servs.length === 0}>
           <summary className="cursor-pointer text-sm font-medium">+ {v.novoItem}</summary>
           <div className="mt-4">
-            <ServicoForm tenantId={t.id} categorias={opcoesCat} vocab={v} duracao={comDuracao} {...propsProdutos()} />
+            <ServicoForm key={`novo-${t.tipo}`} tenantId={t.id} categorias={opcoesCat} vocab={v} duracao={comDuracao} {...propsProdutos()} />
           </div>
         </details>
       </section>
