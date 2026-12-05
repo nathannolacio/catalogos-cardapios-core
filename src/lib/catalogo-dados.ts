@@ -166,15 +166,15 @@ export async function moverItem(
 
 // ---------- Categorias ----------
 
-export type ResultadoDados = { ok: true; aviso?: string; formaIds?: string[] } | { erro: string; campos?: Record<string, string> };
+export type ResultadoDados = { ok: true; id?: string; aviso?: string; formaIds?: string[] } | { erro: string; campos?: Record<string, string> };
 
 export async function criarCategoria(tenantId: string, nomeBruto: string): Promise<ResultadoDados> {
   const p = nomeCategoriaSchema.safeParse(nomeBruto);
   if (!p.success) return { erro: p.error.issues[0].message, campos: { nome: p.error.issues[0].message } };
   if (await nomeCategoriaRepetido(tenantId, p.data)) return repetido();
   const ordem = await proximaOrdem(tenantId, "categorias");
-  await db.insert(categorias).values({ tenantId, nome: p.data, ordem });
-  return { ok: true };
+  const [nova] = await db.insert(categorias).values({ tenantId, nome: p.data, ordem }).returning({ id: categorias.id });
+  return { ok: true, id: nova.id };
 }
 
 export async function renomearCategoria(tenantId: string, id: string, nomeBruto: string): Promise<ResultadoDados> {

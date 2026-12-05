@@ -67,10 +67,18 @@ test("salvar dados grava no tenant informado", async () => {
 test("categoria: 1 a 60 e sem repetir com outra caixa", async () => {
   assert.ok("erro" in (await c.criarCategoria(A, "  ")));
   assert.ok("erro" in (await c.criarCategoria(A, "x".repeat(61))));
-  assert.deepEqual(await c.criarCategoria(A, "Cabelo"), { ok: true });
+  const cab = await c.criarCategoria(A, "Cabelo");
+  assert.ok("ok" in cab && typeof cab.id === "string");
+  const [linha] = await db.select().from(categorias).where(eq(categorias.id, cab.id as string));
+  assert.equal(linha.nome, "Cabelo");
+  assert.equal(linha.tenantId, A);
   assert.ok("erro" in (await c.criarCategoria(A, "CABELO")));
-  assert.deepEqual(await c.criarCategoria(B, "cabelo"), { ok: true }); // outro negócio pode
-  assert.deepEqual(await c.criarCategoria(A, "Unhas"), { ok: true });
+  assert.ok("ok" in (await c.criarCategoria(B, "cabelo"))); // outro negócio pode
+  const unh = await c.criarCategoria(A, "Unhas");
+  assert.ok("ok" in unh && typeof unh.id === "string");
+  const [fim] = await db.select().from(categorias).where(eq(categorias.id, unh.id as string));
+  assert.equal(fim.ordem, linha.ordem + 1); // no fim da ordem
+  assert.deepEqual(await c.criarCategoria(A, "unhas"), { erro: "Você já tem uma categoria com esse nome.", campos: { nome: "Você já tem uma categoria com esse nome." } });
   const [unhas] = await db.select().from(categorias).where(eq(categorias.nome, "Unhas"));
   assert.ok("erro" in (await c.renomearCategoria(A, unhas.id, "cabelo")));
   assert.deepEqual(await c.renomearCategoria(A, unhas.id, "UNHAS"), { ok: true }); // ela mesma
