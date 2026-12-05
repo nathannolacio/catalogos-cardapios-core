@@ -1,7 +1,7 @@
 ---
 id: 010
 titulo: Redesenho do painel admin · navegação por seções e cadastro rápido de produtos
-status: aguardando-aprovacao
+status: aprovada
 ---
 
 # Redesenho do painel admin · navegação por seções e cadastro rápido de produtos
@@ -167,3 +167,4 @@ visual (cores, tipografia, espaçamento) fica para a etapa de UX/UI, a partir da
   foco no cadastro de produtos) e do mapeamento do fluxo atual
 - 2026-12-05: respostas do Nathan: referências 4 e 5 recebidas (regra 30); mobile first (regra 29); "Salvar e
   cadastrar outro" mantém só a categoria (regra 20).
+- 2026-12-05: aprovada pelo Nathan.
