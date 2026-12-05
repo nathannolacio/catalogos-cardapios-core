@@ -28,5 +28,12 @@ branches por projeto; quando o limite encheu, todo deploy de Preview passou a fa
 - Os previews nunca mais falham por limite de branches, e não há workflow nem segredo extra.
 - Todos os previews dividem o mesmo banco. Como o build roda as migrações, um PR com migração muda o schema
   do dev para os outros previews; dois PRs com migrações conflitantes podem quebrar um ao outro até o merge.
+- O migrador do Drizzle só aplica migrações mais novas que a última registrada. Se a migração do PR B chegar
+  ao dev antes da do PR A (gerada antes), o build do preview de A termina com sucesso sem aplicar a migração
+  de A, e o preview roda com o schema incompleto. Se um preview com migração se comportar estranho, recriar
+  o banco de dev (abaixo) ou testar um PR com migração por vez.
 - O banco de dev nasce vazio: o build cria as tabelas pelas migrações, e o admin de teste é criado com
-  `npm run criar-admin` usando a `DATABASE_URL` do banco dev. Para limpar, recriar o banco pela Vercel.
+  `npm run criar-admin` usando a `DATABASE_URL` do banco dev.
+- Para limpar, recriar o banco pela Vercel (conectado só a Preview, prefixo `DATABASE`). Depois, dar Redeploy
+  em cada preview ativo (deploys antigos guardam a `DATABASE_URL` antiga), o que roda as migrações no banco
+  novo, e recriar o admin de teste com `npm run criar-admin`. Links de previews antigos param de funcionar.

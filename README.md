@@ -62,6 +62,7 @@ Confirmado ou Não enviou. Só contas com `role = admin` entram; cadastro públi
 2. **Neon pela integração da Vercel** (Storage → Neon, região São Paulo): conecte **só a Production**, sem
    "Create database branch", com o prefixo `DATABASE` (gera `DATABASE_URL`). Para os previews, crie pela Vercel um
    segundo banco Neon (`cardapios-dev`) conectado só a Preview, também com prefixo `DATABASE` (ADR-009).
+   Depois de mudar o banco do Preview, dê Redeploy nos previews ativos: deploys antigos guardam a URL antiga.
    Não use branch por preview: o plano Free aceita 10 branches e, cheio, todo preview falha com
    "Resource provisioning failed". Development fica fora para o `npm run dev` nunca apontar para um banco remoto.
 3. **Blob**: dois stores, um conectado só a Production e outro a Preview + Development, para teste nunca apagar foto real.
