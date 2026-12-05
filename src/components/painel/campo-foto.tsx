@@ -38,6 +38,11 @@ export async function reduzirFoto(arquivo: File): Promise<File> {
   }
 }
 
+/** Primeiro arquivo de uma lista (`DataTransfer.files` ou `input.files`); vários arquivos usam só o primeiro. */
+export function primeiroArquivo<T>(lista: ArrayLike<T> | null | undefined): T | undefined {
+  return lista && lista.length > 0 ? lista[0] : undefined;
+}
+
 type Props = {
   /** Foto já salva (URL), se houver. */
   urlAtual: string | null;
@@ -49,13 +54,16 @@ type Props = {
   onRemover: () => void;
   erro?: string;
   desativado?: boolean;
+  /** "padrao" (painel da cliente) ou "grande" (admin: área grande com arrastar e soltar). */
+  variante?: "padrao" | "grande";
 };
 
 /** Foto do serviço: um botão abre câmera ou galeria; a imagem é reduzida antes de ir para o servidor. */
-export function CampoFoto({ urlAtual, arquivo, removida, onEscolher, onRemover, erro, desativado }: Props) {
+export function CampoFoto({ urlAtual, arquivo, removida, onEscolher, onRemover, erro, desativado, variante = "padrao" }: Props) {
   const entrada = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState("");
   const [lendo, setLendo] = useState(false);
+  const [arrastando, setArrastando] = useState(false);
 
   const previa = useMemo(() => (arquivo ? URL.createObjectURL(arquivo) : null), [arquivo]);
   useEffect(() => () => { if (previa) URL.revokeObjectURL(previa); }, [previa]);
@@ -80,6 +88,100 @@ export function CampoFoto({ urlAtual, arquivo, removida, onEscolher, onRemover, 
   const imagem = previa ?? (removida ? null : urlAtual);
   const temFoto = !!imagem;
   const aviso = msg || erro;
+
+  if (variante === "grande") {
+    const bloqueado = !!desativado || lendo;
+    const comErro = !!aviso;
+    const abrir = () => { if (!bloqueado) entrada.current?.click(); };
+    const iconeFoto = (
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m21 16-5-5-9 9" /></svg>
+    );
+    const borda = comErro
+      ? "border-2 border-dashed border-erro bg-erro-fundo"
+      : arrastando
+        ? "border-2 border-dashed border-destaque bg-etiqueta"
+        : "border-[1.5px] border-dashed border-texto-3 bg-fundo";
+    return (
+      <section
+        className="flex flex-col gap-2.5 rounded-2xl border border-borda bg-superficie p-3"
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!bloqueado) setArrastando(true);
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setArrastando(false);
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setArrastando(false);
+          if (!bloqueado) void escolher(primeiroArquivo(e.dataTransfer.files));
+        }}
+      >
+        <input
+          ref={entrada}
+          type="file"
+          accept="image/*,.heic,.heif"
+          className="sr-only"
+          tabIndex={-1}
+          aria-label="Escolher foto"
+          onChange={(e) => {
+            void escolher(primeiroArquivo(e.target.files));
+            e.target.value = "";
+          }}
+        />
+        {temFoto ? (
+          <>
+            <div
+              role="img"
+              aria-label="Foto do serviço"
+              className={`h-52 rounded-xl bg-etiqueta bg-cover bg-center ${arrastando ? "outline-2 outline-dashed outline-destaque" : ""} ${comErro ? "outline-2 outline-erro" : ""}`}
+              style={{ backgroundImage: `url("${imagem}")` }}
+            />
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={bloqueado}
+                onClick={abrir}
+                className="flex h-10 flex-1 items-center justify-center rounded-controle border border-borda-forte bg-superficie text-sm font-medium text-texto disabled:opacity-50"
+              >
+                {lendo ? "Preparando…" : "Trocar foto"}
+              </button>
+              <button
+                type="button"
+                disabled={bloqueado}
+                onClick={() => {
+                  setMsg("");
+                  onRemover();
+                }}
+                className="flex h-10 flex-1 items-center justify-center rounded-controle border border-borda-forte bg-superficie text-sm font-medium text-erro disabled:opacity-50"
+              >
+                Remover foto
+              </button>
+            </div>
+            <p className="m-0 text-center text-[13px] text-texto-2">Ou arraste outra foto para cá</p>
+          </>
+        ) : (
+          <button
+            type="button"
+            disabled={bloqueado}
+            onClick={abrir}
+            aria-label={lendo ? "Preparando foto" : "Adicionar foto"}
+            className={`flex h-52 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl px-5 text-center disabled:opacity-50 ${borda}`}
+          >
+            <span aria-hidden="true" className={`flex h-12 w-12 items-center justify-center rounded-xl border bg-superficie ${comErro ? "border-erro-borda text-erro" : "border-borda-forte text-texto"}`}>{iconeFoto}</span>
+            <span className="text-[15px] font-semibold text-texto">{lendo ? "Preparando…" : comErro ? "Tentar outra foto" : "Adicionar foto"}</span>
+            <span className="text-[13px] text-texto-2">Tire uma foto agora ou escolha da galeria</span>
+          </button>
+        )}
+        {aviso && (
+          <p role="alert" className="m-0 flex items-start gap-1.5 text-[13px] leading-snug text-erro">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="mt-px shrink-0"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5v.01" /></svg>
+            {aviso}
+          </p>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className="rounded-2xl border border-[#EBEBED] bg-white p-4">
