@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ServicoPublico } from "@/lib/tipos";
 import { formatarDuracao, formatarPreco } from "@/lib/formato";
+import { linhasDeFormas } from "@/lib/formas";
 import { Foto } from "./Foto";
 
 /**
@@ -15,6 +16,7 @@ export function ItemServico({
   rotuloBotao = "Solicitar",
   nome,
   categoria,
+  modoAtacado = "nao",
 }: {
   servico: ServicoPublico;
   podeSolicitar: boolean;
@@ -24,6 +26,8 @@ export function ItemServico({
   nome?: ReactNode;
   /** Nos resultados da busca: nome da categoria acima do item. */
   categoria?: string | null;
+  /** 008: modo de atacado da loja (só Produtos). */
+  modoAtacado?: "nao" | "quantidade" | "valor";
   /** Toque em "Solicitar" (a vitrine abre a folha). */
   onSolicitar?: (servico: ServicoPublico) => void;
   acao?: ReactNode;
@@ -41,6 +45,7 @@ export function ItemServico({
       </button>
     ) : null);
   const foto = servico.fotoUrl;
+  const linhas = servico.formas ? linhasDeFormas(servico.formas, modoAtacado) : null;
 
   return (
     <article className="grid grid-cols-[1fr_auto] gap-y-3 border-b border-divisor py-4 pb-[18px] last:border-b-0 md:grid-cols-[1fr_auto_auto] md:py-[18px]">
@@ -58,22 +63,59 @@ export function ItemServico({
           <Foto url={foto} />
         </div>
       )}
-      <p className="col-start-1 row-start-2 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 md:-mt-0.5">
-        <span className="text-[17px] font-semibold tracking-[-0.01em] tabular-nums md:text-lg">
-          {formatarPreco(servico.precoCentavos)}
-        </span>
-        {duracao && (
-          <span className="inline-flex h-6 items-center gap-1 rounded-full bg-etiqueta px-2 text-xs font-medium text-texto-2">
-            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="md:hidden">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 7v5l3 2" />
-            </svg>
-            {duracao}
-          </span>
-        )}
-      </p>
+      {linhas ? (
+        <div className="col-start-1 row-start-2 min-w-0 md:-mt-0.5">
+          <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span className="text-[17px] font-semibold tracking-[-0.01em] tabular-nums md:text-lg">{linhas.principal.preco}</span>
+            {linhas.principal.nome && (
+              <span className="text-sm font-medium wrap-break-word text-texto-2">
+                <span aria-hidden="true">· </span>
+                {linhas.principal.nome}
+              </span>
+            )}
+          </p>
+          {linhas.principal.atacado && <p className="mt-0.5 text-[13px] leading-snug text-texto-2 tabular-nums">{linhas.principal.atacado}</p>}
+        </div>
+      ) : (
+        <p className="col-start-1 row-start-2 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 md:-mt-0.5">
+          <span className="text-[17px] font-semibold tracking-[-0.01em] tabular-nums md:text-lg">{formatarPreco(servico.precoCentavos)}</span>
+          {duracao && (
+            <span className="inline-flex h-6 items-center gap-1 rounded-full bg-etiqueta px-2 text-xs font-medium text-texto-2">
+              <svg
+                aria-hidden="true"
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                className="md:hidden"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              {duracao}
+            </span>
+          )}
+        </p>
+      )}
+      {linhas && linhas.outras.length > 0 && (
+        <ul className="col-span-2 row-start-3 flex flex-col gap-1.5 md:col-span-1 md:col-start-1">
+          {linhas.outras.map((l, i) => (
+            <li key={i} className="min-w-0 text-sm leading-snug text-texto-2">
+              <span className="wrap-break-word">{l.nome}</span>
+              <span aria-hidden="true"> · </span>
+              <span className="font-semibold whitespace-nowrap text-texto tabular-nums">{l.preco}</span>
+              {l.atacado && <span className="block text-[13px] text-texto-3 tabular-nums">{l.atacado}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
       {botao && (
-        <div className="col-start-2 row-start-2 shrink-0 justify-self-end md:col-start-3 md:row-span-2 md:row-start-1 md:ml-6 md:self-center">
+        <div
+          className={`col-start-2 row-start-2 shrink-0 justify-self-end ${linhas ? "self-start" : ""} md:col-start-3 ${linhas ? "md:row-span-3" : "md:row-span-2"} md:row-start-1 md:ml-6 md:self-center`}
+        >
           {botao}
         </div>
       )}
