@@ -55,18 +55,16 @@ Confirmado ou Não enviou. Só contas com `role = admin` entram; cadastro públi
 | Ambiente Vercel | Quando | Banco (Neon) | Blob |
 |---|---|---|---|
 | Production | push na `main` | branch `main` do Neon | store de produção |
-| Preview (testes) | push em qualquer outra branch / PR | branch do Neon criada automaticamente por deploy | store de dev |
+| Preview (testes) | push em qualquer outra branch / PR | banco Neon de dev `vitrinete-dev` (compartilhado) | store de dev |
 | Development | `npm run dev` local | PGlite local (sem `DATABASE_URL`) | store de dev |
 
 1. Importe o repositório na Vercel (framework Next.js).
-2. **Neon pela integração da Vercel** (Storage → Neon, região São Paulo): conecte só a Production e Preview,
-   marque "Create database branch" apenas para Preview e use o prefixo `DATABASE` (gera `DATABASE_URL`).
-   Development fica fora para o `npm run dev` nunca apontar para o banco de produção.
-   O plano Free do Neon aceita **10 branches** por projeto. Cada branch de Git com preview cria uma
-   `preview/<branch>` no Neon, e quando o limite enche todo preview falha antes do build com
-   "Resource provisioning failed". O workflow `.github/workflows/neon-limpa-preview.yml` apaga a branch do
-   Neon quando o PR fecha; ele precisa, em GitHub → Settings → Secrets and variables → Actions, da variável
-   `NEON_PROJECT_ID` (Neon → Project settings) e do secret `NEON_API_KEY` (Neon → Account settings → API keys).
+2. **Neon pela integração da Vercel** (Storage → Neon, região São Paulo): conecte **só a Production**, sem
+   "Create database branch", com o prefixo `DATABASE` (gera `DATABASE_URL`). Para os previews, crie pela Vercel um
+   segundo banco Neon (`vitrinete-dev`) conectado só a Preview, também com prefixo `DATABASE` (ADR-009).
+   Depois de mudar o banco do Preview, dê Redeploy nos previews ativos: deploys antigos guardam a URL antiga.
+   Não use branch por preview: o plano Free aceita 10 branches e, cheio, todo preview falha com
+   "Resource provisioning failed". Development fica fora para o `npm run dev` nunca apontar para um banco remoto.
 3. **Blob**: dois stores, um conectado só a Production e outro a Preview + Development, para teste nunca apagar foto real.
 4. Variáveis:
    - `BETTER_AUTH_SECRET`: um valor diferente para Production e outro para Preview/Development.
