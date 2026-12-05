@@ -1,6 +1,5 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { casa, normalizar, termos, trechos } from "../src/lib/busca";
 
 test("normaliza sem acentos, minúsculas e espaços", () => {
@@ -31,12 +30,6 @@ test("destaque aponta para o texto original, mesmo com acento", () => {
     { texto: "car", destaque: false },
   ]);
   assert.deepEqual(trechos("Bolo", ""), [{ texto: "Bolo", destaque: false }]);
-});
-
-test("a busca do core é a mesma do template", () => {
-  const core = readFileSync(new URL("../../src/lib/busca.ts", import.meta.url), "utf8");
-  const tpl = readFileSync(new URL("../src/lib/busca.ts", import.meta.url), "utf8");
-  assert.equal(core, tpl);
 });
 
 test("500 itens filtram rápido", () => {

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { tenants, type TipoCatalogo } from "@/db/schema";
 
@@ -21,6 +21,12 @@ export async function trocarTipo(tenantId: string, valor: unknown): Promise<{ ok
   const [t] = await db.select({ status: tenants.status, tipo: tenants.tipo }).from(tenants).where(eq(tenants.id, tenantId));
   if (!t) return { erro: "Cliente não encontrada." };
   if (t.status !== "previa") return { erro: MSG_TIPO_TRAVADO };
-  if (t.tipo !== tipo) await db.update(tenants).set({ tipo }).where(eq(tenants.id, tenantId));
-  return { ok: true };
+  if (t.tipo === tipo) return { ok: true };
+  // A condição de prévia vai no próprio UPDATE: se o status mudou no meio, nada é gravado.
+  const r = await db
+    .update(tenants)
+    .set({ tipo })
+    .where(and(eq(tenants.id, tenantId), eq(tenants.status, "previa")))
+    .returning({ id: tenants.id });
+  return r.length ? { ok: true } : { erro: MSG_TIPO_TRAVADO };
 }

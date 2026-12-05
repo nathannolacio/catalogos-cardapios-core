@@ -21,7 +21,7 @@ export function FiltroNome({ rotulo, item, children }: { rotulo: string; /** "se
       if (ok) visiveis++;
     });
     setNenhum(itens.length > 0 && visiveis === 0);
-  }, [q]);
+  }, [q, children]);
 
   return (
     <div className="space-y-3">

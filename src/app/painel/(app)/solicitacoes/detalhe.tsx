@@ -47,7 +47,7 @@ export async function Detalhe({ pedido, somenteLeitura, vocab: v }: { pedido: Pe
         </section>
       )}
 
-      <AcoesDetalhe key={pedido.id} id={pedido.id} status={pedido.status} somenteLeitura={somenteLeitura} textos={{ apagar: v.apagarPedido, confirmar: v.apagarEstePedido }} />
+      <AcoesDetalhe key={pedido.id} id={pedido.id} status={pedido.status} somenteLeitura={somenteLeitura} textos={{ apagar: v.apagarPedido, confirmar: v.apagarEstePedido, corpo: v.apagarPedidoCorpo }} />
 
       <p className="m-0 mx-1 text-xs leading-normal text-[#71717A]">
         Concordou com o aviso de privacidade em {dataHora(pedido.consentimentoEm)} ({pedido.aceiteOrigem === "lembrado" ? "lembrado do aparelho" : "marcado na hora"}).

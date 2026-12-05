@@ -15,14 +15,13 @@ export function TipoForm({ id, tipo, status }: { id: string; tipo: Tenant["tipo"
   return (
     <form action={acao} className="space-y-2">
       <input type="hidden" name="id" value={id} />
-      <div role="radiogroup" aria-label="Tipo do catálogo" className="grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1">
+      <div role="group" aria-label="Tipo do catálogo" className="grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1">
         {(["servicos", "produtos"] as const).map((v) => (
           <button
             key={v}
             name="tipo"
             value={v}
-            role="radio"
-            aria-checked={tipo === v}
+            aria-pressed={tipo === v}
             disabled={travado || pendente}
             className={`flex h-10 items-center justify-center gap-1.5 rounded-[9px] border text-sm disabled:cursor-not-allowed ${
               tipo === v ? "border-stone-200 bg-white font-semibold shadow-sm" : "border-transparent font-medium text-stone-600"

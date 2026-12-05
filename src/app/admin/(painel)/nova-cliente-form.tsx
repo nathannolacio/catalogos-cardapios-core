@@ -39,7 +39,7 @@ export function NovaClienteForm() {
         {pendente ? "Criando..." : "Criar"}
       </button>
       {/* 007 r1: obrigatório e sem valor pré-marcado. */}
-      <fieldset className="sm:col-span-4">
+      <fieldset role="radiogroup" aria-required="true" aria-label="Tipo do catálogo" className="sm:col-span-4">
         <legend className="rotulo">Tipo do catálogo</legend>
         <OpcoesTipo />
       </fieldset>

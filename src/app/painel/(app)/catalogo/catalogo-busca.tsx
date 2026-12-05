@@ -33,7 +33,7 @@ export function CatalogoBusca({
 
   return (
     <>
-      <div role="search" className={`mt-3 flex h-11 items-center gap-2 rounded-[10px] border bg-white pl-3 ${busca ? "border-[#18181B]" : "border-[#E4E4E7]"}`}>
+      <div role="search" className={`mt-3 flex h-11 items-center gap-2 rounded-[10px] border bg-white pl-3 ${busca ? "border-[#18181B]" : "border-[#E4E4E7]"} focus-within:border-[#18181B]`}>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#71717A" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
         <input
           type="search"
