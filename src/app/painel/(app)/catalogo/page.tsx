@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { asc, eq } from "drizzle-orm";
+import { asc, count, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { categorias, servicos } from "@/db/schema";
+import { categorias, formasVenda, servicos } from "@/db/schema";
 import { exigirCliente } from "@/lib/cliente";
+import { rotuloFormas } from "@/lib/formas-form";
 import { formatarDuracao, formatarPreco } from "@/lib/formato";
 import { BotaoAcao } from "@/components/painel/botao-acao";
 import { contarItens, usaDuracao, vocabulario, type Vocabulario } from "@/lib/vocabulario";
@@ -21,10 +22,15 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const comDuracao = usaDuracao(tenant.tipo);
 
   // Mesma ordem usada por moverItem (ordem, criação, id).
-  const [cats, servs] = await Promise.all([
+  const [cats, servs, contagem] = await Promise.all([
     db.select().from(categorias).where(eq(categorias.tenantId, tenant.id)).orderBy(asc(categorias.ordem), asc(categorias.createdAt), asc(categorias.id)),
     db.select().from(servicos).where(eq(servicos.tenantId, tenant.id)).orderBy(asc(servicos.ordem), asc(servicos.createdAt), asc(servicos.id)),
+    // 008: "N formas" na lista (só Produtos).
+    tenant.tipo === "produtos"
+      ? db.select({ id: formasVenda.servicoId, n: count() }).from(formasVenda).where(eq(formasVenda.tenantId, tenant.id)).groupBy(formasVenda.servicoId)
+      : Promise.resolve([] as { id: string; n: number }[]),
   ]);
+  const nFormas = new Map(contagem.map((c) => [c.id, Number(c.n)]));
 
   const titulo = <h1 className="m-0 text-2xl font-bold tracking-tight md:text-[26px]">Catálogo</h1>;
 
@@ -65,6 +71,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       id: s.id,
       nome: s.nome,
       preco: formatarPreco(s.precoCentavos),
+      formas: rotuloFormas(nFormas.get(s.id) ?? 0),
       duracao: comDuracao ? formatarDuracao(s.duracaoMin) : null,
       fotoUrl: s.fotoUrl,
       ativo: s.ativo,
