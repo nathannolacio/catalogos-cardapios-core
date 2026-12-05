@@ -14,6 +14,7 @@ import {
 
 export const planoEnum = pgEnum("plano", ["start", "pro"]);
 export const tenantStatusEnum = pgEnum("tenant_status", ["previa", "ativo", "suspenso"]);
+export const tipoCatalogoEnum = pgEnum("tipo_catalogo", ["servicos", "produtos"]);
 export const aceiteOrigemEnum = pgEnum("aceite_origem", ["marcado", "lembrado"]);
 export const solicitacaoStatusEnum = pgEnum("solicitacao_status", [
   "pendente",
@@ -36,6 +37,8 @@ export const tenants = pgTable("tenants", {
   nome: text("nome").notNull(),
   plano: planoEnum("plano").notNull().default("start"),
   status: tenantStatusEnum("status").notNull().default("previa"),
+  /** 007: Serviços ou Produtos. O default só existe para as clientes anteriores; criar exige escolher. */
+  tipo: tipoCatalogoEnum("tipo").notNull().default("servicos"),
   whatsapp: text("whatsapp"), // só dígitos, com DDI: 5511999999999
   instagram: text("instagram"), // @usuario, sem URL
   email: text("email"),
@@ -214,6 +217,7 @@ export const enviosEmail = pgTable(
 );
 
 export type Tenant = typeof tenants.$inferSelect;
+export type TipoCatalogo = Tenant["tipo"];
 export type Categoria = typeof categorias.$inferSelect;
 export type Servico = typeof servicos.$inferSelect;
 export type Solicitacao = typeof solicitacoes.$inferSelect;

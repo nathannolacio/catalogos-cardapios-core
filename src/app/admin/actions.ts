@@ -17,6 +17,8 @@ import {
   normalizarEmail,
 } from "@/lib/acesso";
 import { lerInteiro, lerPreco, slugify, texto } from "@/lib/formato";
+import { lerTipo, MSG_ESCOLHA_TIPO, trocarTipo } from "@/lib/tipo-catalogo";
+import { usaDuracao } from "@/lib/vocabulario";
 
 export type Resultado = { ok?: boolean; erro?: string } | undefined;
 
@@ -57,6 +59,8 @@ export async function criarCliente(_prev: Resultado, fd: FormData): Promise<Resu
     if (!nome) return { erro: "Informe o nome." };
     const slug = slugify(texto(fd.get("slug")) ?? nome);
     if (!slug) return { erro: "Endereço (slug) inválido." };
+    const tipo = lerTipo(fd.get("tipo"));
+    if (!tipo) return { erro: MSG_ESCOLHA_TIPO };
     const [t] = await db
       .insert(tenants)
       .values({
@@ -64,6 +68,7 @@ export async function criarCliente(_prev: Resultado, fd: FormData): Promise<Resu
         slug,
         plano: umDe(PLANOS, fd.get("plano") ?? "start", "Plano"),
         status: "previa",
+        tipo,
       })
       .returning({ id: tenants.id });
     id = t.id;
@@ -133,6 +138,17 @@ export async function mudarPlanoCliente(fd: FormData) {
   await db.update(tenants).set({ plano, planoAlteradoEm: new Date() }).where(eq(tenants.id, id));
   revalidatePath("/admin");
   revalidatePath(`/admin/clientes/${id}`);
+}
+
+/** 007 r3: troca o tipo do catálogo; o servidor recusa fora de prévia. */
+export async function mudarTipoCliente(_prev: Resultado, fd: FormData): Promise<Resultado> {
+  await exigirAdmin();
+  const id = String(fd.get("id"));
+  const r = await trocarTipo(id, fd.get("tipo"));
+  if ("erro" in r) return { erro: r.erro };
+  revalidatePath("/admin");
+  revalidatePath(`/admin/clientes/${id}`);
+  return { ok: true };
 }
 
 /** Suspender / Voltar para prévia / Reativar. `previa → ativo` é só pela publicação. */

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { criarCliente } from "@/app/admin/actions";
 import { Aviso } from "@/components/aviso";
+import { OpcoesTipo } from "./opcoes-tipo";
 
 export function NovaClienteForm() {
   const [estado, acao, pendente] = useActionState(criarCliente, undefined);
@@ -26,6 +27,11 @@ export function NovaClienteForm() {
       <button className="botao" disabled={pendente}>
         {pendente ? "Criando..." : "Criar"}
       </button>
+      {/* 007 r1: obrigatório e sem valor pré-marcado. */}
+      <fieldset className="sm:col-span-4">
+        <legend className="rotulo">Tipo do catálogo</legend>
+        <OpcoesTipo />
+      </fieldset>
       <div className="sm:col-span-4">
         <Aviso estado={estado} />
       </div>

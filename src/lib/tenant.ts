@@ -30,6 +30,7 @@ export function statusPublico(t: Tenant) {
     id: t.id,
     slug: t.slug,
     status: t.status,
+    tipo: t.tipo,
     plano: t.plano,
     disponivel: t.status !== "suspenso",
     noindex: t.status === "previa",

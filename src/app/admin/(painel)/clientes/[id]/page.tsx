@@ -18,6 +18,7 @@ import { PublicacaoCard } from "./publicacao-card";
 import { DadosClienteForm } from "./dados-form";
 import { NovaCategoriaForm } from "./nova-categoria-form";
 import { ServicoForm } from "./servico-form";
+import { TipoForm } from "./tipo-form";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -71,6 +72,10 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
         />
         <section className="cartao space-y-4">
           <h2 className="text-lg font-semibold">Plano e status</h2>
+          <div>
+            <p className="mb-2 text-sm font-medium">Tipo do catálogo</p>
+            <TipoForm id={t.id} tipo={t.tipo} status={t.status} />
+          </div>
           <div>
             <p className="mb-2 text-sm font-medium">Plano</p>
             <form action={mudarPlanoCliente} className="grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1">
