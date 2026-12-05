@@ -1,6 +1,6 @@
 ---
 spec: 009
-status: aguardando-aprovacao
+status: aprovado
 artifact: https://claude.ai/artifact/AphT6q5LpmBRMH8ZwKJD2U
 ---
 
