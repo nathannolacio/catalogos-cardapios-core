@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const { filtrarClientes, enderecoDaCliente } = await import("../src/lib/admin-catalogo");
@@ -94,8 +94,24 @@ test("filtrarGrupos: busca por nome inclui ocultos, ignora acentos e some com gr
 test("catálogo do admin: página com exigirAdmin e tenant_id; ações validam direcao e ativo", () => {
   const pagina = readFileSync("src/app/admin/(painel)/clientes/[id]/catalogo/page.tsx", "utf8");
   assert.match(pagina, /exigirAdmin\(\)/);
-  assert.equal((pagina.match(/tenantId, t\.id/g) ?? []).length, 2);
+  assert.equal((pagina.match(/tenantId, t\.id/g) ?? []).length, 3);
   const acoes = readFileSync("src/app/admin/catalogo-actions.ts", "utf8");
   assert.match(acoes, /direcao !== "cima" && direcao !== "baixo"/);
   assert.equal((acoes.match(/typeof ativo !== "boolean"/g) ?? []).length, 2);
+});
+
+test("painel do produto: abre só produto da cliente da rota; sem cor hex; sem restos do formulário antigo", () => {
+  const pagina = readFileSync("src/app/admin/(painel)/clientes/[id]/catalogo/page.tsx", "utf8");
+  assert.match(pagina, /UUID\.test\(pedido\)/);
+  assert.match(pagina, /eq\(servicos\.tenantId, t\.id\), eq\(servicos\.id, atual\.id\)/);
+  assert.match(pagina, /formasDoProduto\(db, t\.id/);
+  const painel = readFileSync("src/app/admin/(painel)/clientes/[id]/catalogo/produto-painel.tsx", "utf8");
+  assert.doesNotMatch(painel, /#[0-9a-fA-F]{3,8}\b/);
+  assert.match(painel, /variante="grande"/);
+  assert.match(painel, /criarProdutoAdmin/);
+  assert.match(painel, /salvarProdutoAdmin/);
+  assert.match(painel, /apagarProdutoAdmin/);
+  assert.equal(existsSync("src/app/admin/(painel)/clientes/[id]/servico-form.tsx"), false);
+  const antigas = readFileSync("src/app/admin/actions.ts", "utf8");
+  assert.doesNotMatch(antigas, /export async function (criarServico|salvarServico|excluirServico)/);
 });
