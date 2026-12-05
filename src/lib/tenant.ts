@@ -1,6 +1,7 @@
 import { eq, or, and, asc } from "drizzle-orm";
 import { db } from "@/db";
 import { tenants, categorias, servicos, type Tenant } from "@/db/schema";
+import { usaDuracao } from "@/lib/vocabulario";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -52,12 +53,13 @@ export async function montarCatalogo(t: Tenant) {
       .orderBy(asc(servicos.ordem), asc(servicos.nome)),
   ]);
 
+  const comDuracao = usaDuracao(t.tipo);
   const servicoPublico = (s: (typeof servs)[number]) => ({
     id: s.id,
     nome: s.nome,
     descricao: s.descricao,
     precoCentavos: s.precoCentavos,
-    duracaoMin: s.duracaoMin,
+    duracaoMin: comDuracao ? s.duracaoMin : null, // 007 r7: Produtos não mostra duração
     fotoUrl: s.fotoUrl,
   });
 

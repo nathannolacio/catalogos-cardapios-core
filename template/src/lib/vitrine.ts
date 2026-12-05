@@ -1,4 +1,5 @@
 import type { Catalogo, ServicoPublico } from "./tipos";
+import { casa } from "./busca";
 
 export const TITULO_OUTROS = "Outros serviços";
 
@@ -16,7 +17,7 @@ export type Atalho = { id: string; rotulo: string };
 type Entrada = Pick<Catalogo, "categorias" | "semCategoria">;
 
 /** Categorias na ordem da API (vazias ignoradas) + "Outros serviços" no fim; lista única se só houver sem categoria. */
-export function montarGrupos({ categorias, semCategoria }: Entrada): Grupo[] {
+export function montarGrupos({ categorias, semCategoria }: Entrada, tituloOutros: string = TITULO_OUTROS): Grupo[] {
   const comServicos = categorias.filter((c) => c.servicos.length > 0);
   const grupos: Grupo[] = comServicos.map((c, i) => ({
     id: `grupo-${i}`,
@@ -28,7 +29,7 @@ export function montarGrupos({ categorias, semCategoria }: Entrada): Grupo[] {
     const unica = comServicos.length === 0;
     grupos.push({
       id: `grupo-${grupos.length}`,
-      titulo: unica ? null : TITULO_OUTROS,
+      titulo: unica ? null : tituloOutros,
       outros: !unica,
       servicos: semCategoria,
     });
@@ -45,4 +46,16 @@ export function montarAtalhos(grupos: Grupo[]): Atalho[] {
 
 export function totalServicos(grupos: Grupo[]): number {
   return grupos.reduce((n, g) => n + g.servicos.length, 0);
+}
+
+/** 007 r9: o campo de busca aparece com 15 ou mais itens visíveis. */
+export const MINIMO_BUSCA = 15;
+
+export type Resultado = { servico: ServicoPublico; categoria: string | null };
+
+/** 007 r10: resultados na ordem do catálogo, com o nome da categoria de cada item. */
+export function buscarNosGrupos(grupos: Grupo[], consulta: string): Resultado[] {
+  return grupos.flatMap((g) =>
+    g.servicos.filter((s) => casa(consulta, s.nome, s.descricao)).map((s) => ({ servico: s, categoria: g.titulo })),
+  );
 }

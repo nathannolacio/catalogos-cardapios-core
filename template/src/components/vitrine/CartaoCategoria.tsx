@@ -5,16 +5,22 @@ export function CartaoCategoria({
   titulo,
   total,
   children,
+  rotulo = "Serviços",
+  contagem,
 }: {
   id: string;
   titulo: string | null;
   total: number;
   children: ReactNode;
+  /** aria-label quando não há título (007: "Serviços" ou "Produtos"). */
+  rotulo?: string;
+  /** Texto da contagem (padrão: "N serviço(s)"). */
+  contagem?: string;
 }) {
   return (
     <section
       id={id}
-      aria-label={titulo ?? "Serviços"}
+      aria-label={titulo ?? rotulo}
       className="scroll-mt-16 rounded-cartao border border-borda bg-superficie px-4 md:px-6"
     >
       {titulo && (
@@ -23,7 +29,7 @@ export function CartaoCategoria({
             {titulo}
           </h2>
           <span className="shrink-0 text-[13px] text-texto-3">
-            {total} {total === 1 ? "serviço" : "serviços"}
+            {contagem ?? `${total} ${total === 1 ? "serviço" : "serviços"}`}
           </span>
         </div>
       )}

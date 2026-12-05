@@ -72,9 +72,11 @@ export function mensagemWhatsapp(
   servicoNome?: string | null,
   observacao?: string | null,
 ) {
+  // 007 r6: em Produtos a pessoa "pede" e o código é "do pedido".
+  const produtos = t.tipo === "produtos";
   const linhas = [
-    `Olá! Sou ${nome} e quero agendar${servicoNome ? `: ${servicoNome}` : "."}`,
-    `Código da solicitação: #${codigo}`,
+    `Olá! Sou ${nome} e quero ${produtos ? "pedir" : "agendar"}${servicoNome ? `: ${servicoNome}` : "."}`,
+    `Código ${produtos ? "do pedido" : "da solicitação"}: #${codigo}`,
   ];
   if (observacao?.trim()) linhas.push(`Obs.: ${observacao.trim()}`);
   const texto = linhas.join("\n");

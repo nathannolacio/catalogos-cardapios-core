@@ -254,3 +254,13 @@ test("007: tipo do catálogo (atuais = serviços, troca só em prévia, API devo
   assert.deepEqual(await trocarTipo(t.id, "servicos"), { erro: MSG_TIPO_TRAVADO });
   assert.equal((await buscarTenant("doces-tipo"))!.tipo, "produtos");
 });
+
+test("007: mensagem do WhatsApp e duração na API conforme o tipo", async () => {
+  const { servicos } = await import("../src/db/schema");
+  const p = { whatsapp: "5511900000000", tipo: "produtos" } as Parameters<typeof sol.mensagemWhatsapp>[0];
+  assert.equal(sol.mensagemWhatsapp(p, "B34", "Bia", "Caixa de brigadeiros").texto, "Olá! Sou Bia e quero pedir: Caixa de brigadeiros\nCódigo do pedido: #B34");
+  const [t] = await db.insert(tenants).values({ slug: "doces-api", nome: "Doces", tipo: "produtos" }).returning();
+  await db.insert(servicos).values({ tenantId: t.id, nome: "Bolo", duracaoMin: 60 });
+  const cat = await montarCatalogo(t);
+  assert.equal(cat.semCategoria[0].duracaoMin, null);
+});

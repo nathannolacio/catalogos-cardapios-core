@@ -22,10 +22,14 @@ export type NegocioPublico = {
   horario: string | null;
 };
 
+export type TipoCatalogo = "servicos" | "produtos";
+
 export type Catalogo = {
   id: string;
   slug: string;
   status: string;
+  /** 007. Ausente em versões antigas do core: tratar como "servicos". */
+  tipo?: TipoCatalogo;
   disponivel: true;
   noindex: boolean;
   negocio: NegocioPublico;

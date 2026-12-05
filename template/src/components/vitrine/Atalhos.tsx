@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import type { Atalho } from "@/lib/vitrine";
 
-export function Atalhos({ atalhos }: { atalhos: Atalho[] }) {
+/** `topo`: a busca (007), presa junto com os atalhos. Com `topo`, a faixa aparece mesmo sem atalhos. */
+export function Atalhos({ atalhos, topo }: { atalhos: Atalho[]; topo?: React.ReactNode }) {
   const [ativo, setAtivo] = useState(atalhos[0]?.id);
 
   useEffect(() => {
@@ -25,9 +26,12 @@ export function Atalhos({ atalhos }: { atalhos: Atalho[] }) {
     return () => obs.disconnect();
   }, [atalhos]);
 
-  if (atalhos.length === 0) return null;
+  if (atalhos.length === 0 && !topo) return null;
   return (
-    <nav aria-label="Categorias" className="sticky top-0 z-10 bg-fundo">
+    <div className="sticky top-0 z-10 bg-fundo">
+      {topo && <div className="mx-auto max-w-[1128px] px-3 pt-2 pb-1 md:px-6 xl:px-0">{topo}</div>}
+      {atalhos.length > 0 && (
+    <nav aria-label="Categorias">
       <div className="mx-auto flex max-w-[1128px] gap-1 overflow-x-auto px-5 pt-2 pb-3 whitespace-nowrap md:px-6 md:pt-1 md:pb-2 xl:px-0">
         {atalhos.map((a) => {
           const ligado = a.id === ativo;
@@ -49,5 +53,8 @@ export function Atalhos({ atalhos }: { atalhos: Atalho[] }) {
         })}
       </div>
     </nav>
+      )}
+      {topo && atalhos.length === 0 && <div className="pb-2" />}
+    </div>
   );
 }
