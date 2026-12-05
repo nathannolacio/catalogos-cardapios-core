@@ -4,8 +4,9 @@ import { tenants, type TipoCatalogo } from "@/db/schema";
 
 export const TIPOS_CATALOGO = ["servicos", "produtos"] as const satisfies readonly TipoCatalogo[];
 
-export const MSG_ESCOLHA_TIPO = "Escolha o tipo do catálogo.";
-export const MSG_TIPO_TRAVADO = "O tipo só muda em prévia. Volte para prévia para trocar.";
+import { MSG_ESCOLHA_TIPO, MSG_TIPO_TRAVADO } from "@/lib/tipo-catalogo-textos";
+
+export { MSG_ESCOLHA_TIPO, MSG_TIPO_TRAVADO };
 
 /** Valor do formulário -> tipo; qualquer outra coisa (inclusive vazio) = undefined. */
 export function lerTipo(v: unknown): TipoCatalogo | undefined {

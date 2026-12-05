@@ -26,3 +26,15 @@ test("007 r6/r7: Produtos troca serviço → produto e solicitação → pedido,
     assert.doesNotMatch(texto, /servi[çc]o|solicita/i, `chave ${k} ainda fala em serviço/solicitação`);
   }
 });
+
+test("007 r12: busca do painel por nome acha desativados e ignora acentos", async () => {
+  const { filtrarGrupos } = await import("../src/lib/busca-painel");
+  const it = (nome: string, ativo = true) => ({ id: nome, nome, preco: "R$ 1,00", duracao: null, fotoUrl: null, ativo, categoria: "C", categoriaAtiva: true, primeiro: true, ultimo: true });
+  const grupos = [
+    { chave: "a", titulo: "Bombons", ativa: true, itens: [it("Chocolate Branco"), it("Pé de moleque", false)] },
+    { chave: "b", titulo: "Bolos", ativa: true, itens: [it("Bolo de Açúcar")] },
+  ];
+  assert.deepEqual(filtrarGrupos(grupos, "pe mol").map((g) => g.itens.map((i) => i.nome)), [["Pé de moleque"]]);
+  assert.deepEqual(filtrarGrupos(grupos, "ACUCAR").map((g) => g.titulo), ["Bolos"]);
+  assert.deepEqual(filtrarGrupos(grupos, "morango"), []);
+});

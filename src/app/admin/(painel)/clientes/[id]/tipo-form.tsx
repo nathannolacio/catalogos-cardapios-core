@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { mudarTipoCliente } from "@/app/admin/actions";
 import { Aviso } from "@/components/aviso";
 import type { Tenant } from "@/db/schema";
-import { MSG_TIPO_TRAVADO } from "@/lib/tipo-catalogo";
+import { MSG_TIPO_TRAVADO } from "@/lib/tipo-catalogo-textos";
 
 const ROTULO = { servicos: "Serviços", produtos: "Produtos" } as const;
 

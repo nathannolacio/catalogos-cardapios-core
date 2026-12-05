@@ -6,7 +6,8 @@ import { exigirCliente } from "@/lib/cliente";
 import { formatarDuracao, formatarPreco } from "@/lib/formato";
 import { BotaoAcao } from "@/components/painel/botao-acao";
 import { contarItens, usaDuracao, vocabulario, type Vocabulario } from "@/lib/vocabulario";
-import { ListaServicos, type GrupoServicos } from "./lista-servicos";
+import type { GrupoServicos } from "./lista-servicos";
+import { CatalogoBusca } from "./catalogo-busca";
 
 export const dynamic = "force-dynamic";
 
@@ -102,27 +103,15 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         </div>
       </div>
 
-      {ncat > 0 && (
-        <nav aria-label="Filtrar por categoria" className="-mx-4 flex gap-1 overflow-x-auto whitespace-nowrap px-4 py-3 md:mx-0 md:px-0">
-          {chips.map((c) => {
-            const on = (ativo ?? "") === c.chave;
-            return (
-              <Link
-                key={c.chave || "todas"}
-                href={c.chave ? `/painel/catalogo?categoria=${c.chave}` : "/painel/catalogo"}
-                aria-current={on ? "true" : undefined}
-                className={`inline-flex h-9 shrink-0 items-center rounded-[10px] px-3 text-[13px] no-underline ${on ? "border border-[#E4E4E7] bg-white font-semibold text-[#18181B] shadow-[0_1px_2px_rgba(24,24,27,0.06)]" : "font-medium text-[#52525B]"}`}
-              >
-                {c.titulo}
-              </Link>
-            );
-          })}
-        </nav>
-      )}
-
-      <div className={ncat > 0 ? "" : "mt-4"}>
-        <ListaServicos grupos={visiveis} somenteLeitura={somenteLeitura} vocab={v} comDuracao={comDuracao} />
-      </div>
+      <CatalogoBusca
+        grupos={grupos}
+        visiveis={visiveis}
+        chips={ncat > 0 ? chips : []}
+        ativo={ativo}
+        somenteLeitura={somenteLeitura}
+        vocab={v}
+        comDuracao={comDuracao}
+      />
 
       <div className="fixed bottom-[92px] right-4 z-10 md:hidden">
         <NovoServico v={v} somenteLeitura={somenteLeitura} className="h-[50px] rounded-full px-5 text-[15px] shadow-[0_8px_24px_rgba(9,9,11,0.2)]" />

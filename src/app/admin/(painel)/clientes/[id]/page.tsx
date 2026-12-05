@@ -19,6 +19,7 @@ import { DadosClienteForm } from "./dados-form";
 import { NovaCategoriaForm } from "./nova-categoria-form";
 import { ServicoForm } from "./servico-form";
 import { TipoForm } from "./tipo-form";
+import { FiltroNome } from "./filtro-nome";
 import { usaDuracao, vocabulario } from "@/lib/vocabulario";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -188,9 +189,10 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
 
       <section className="cartao space-y-4">
         <h2 className="font-semibold">{v.Itens} ({servs.length})</h2>
+        <FiltroNome rotulo={`Buscar ${v.itens}`} item={v.item}>
         <ul className="divide-y divide-stone-100">
           {servs.map((s) => (
-            <li key={s.id} className="py-3">
+            <li key={s.id} data-nome={s.nome} className="py-3">
               <details>
                 <summary className="flex cursor-pointer list-none items-center gap-3">
                   {s.fotoUrl ? (
@@ -220,6 +222,7 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
             </li>
           ))}
         </ul>
+        </FiltroNome>
         <details className="rounded-lg border border-dashed border-stone-300 p-4" open={servs.length === 0}>
           <summary className="cursor-pointer text-sm font-medium">+ {v.novoItem}</summary>
           <div className="mt-4">
