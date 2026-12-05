@@ -46,3 +46,14 @@ test("termos: o arquivo do repositório tem versão e seções, sem as notas", (
   assert.ok(t.blocos.filter((b) => b.tipo === "secao").length >= 10);
   assert.ok(!JSON.stringify(t).includes("Notas para o Nathan"));
 });
+
+test("termos: lacunas trocadas pelo ambiente, sem valor continuam entre colchetes", async () => {
+  const { preencherLacunas, formatarWhatsapp } = await import("../src/lib/termos");
+  assert.equal(
+    preencherLacunas("CPF [CPF DO PRESTADOR], em [ENDEREÇO].", { "[CPF DO PRESTADOR]": "000.000.000-00", "[ENDEREÇO]": "" }),
+    "CPF 000.000.000-00, em [ENDEREÇO].",
+  );
+  assert.equal(formatarWhatsapp("5511999998888"), "(11) 99999-8888");
+  assert.equal(formatarWhatsapp("551133334444"), "(11) 3333-4444");
+  assert.equal(formatarWhatsapp(""), "");
+});

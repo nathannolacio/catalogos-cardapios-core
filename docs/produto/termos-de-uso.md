@@ -8,34 +8,35 @@ dono: produto
 <!-- notas -->
 ## Notas para o Nathan (não aparece na página)
 
-### Lacunas no texto (preencher antes de publicar)
-- [NOME DA MARCA]: nome do produto, ainda não definido.
-- [NOME OU RAZÃO SOCIAL], [CNPJ OU CPF], [ENDEREÇO]: identificação de quem presta o serviço. O CDC e o Decreto 7.962/2013 (comércio eletrônico) pedem esses dados visíveis.
-- [E-MAIL DE SUPORTE], [WHATSAPP DE SUPORTE], [HORÁRIO DE ATENDIMENTO]: canais e horário de suporte.
-- [LINK DA POLÍTICA DE PRIVACIDADE]: a política **ainda não existe** e é necessária. Ela precisa cobrir os dados da cliente e também os clientes finais que enviam solicitações pelo site público (o site deve mostrar um aviso ou link para ela no envio).
-- [CIDADE/UF DO FORO]: foro escolhido.
-- [DATA DE PUBLICAÇÃO]: data em que a versão 1 entra em vigor (aparece no frontmatter e no topo do texto).
+### Respostas do Nathan (05/12)
+- Marca: **Vitrinete** (provisória). Sem razão social: o serviço é prestado como pessoa física, identificada por CPF.
+- Foro: **Caieiras/SP**. Atendimento: segunda a sexta, das 8h às 18h.
+- **Sem advogado por enquanto.** Os termos e a política de privacidade serão revisados mais para frente. Por isso a seção 11 resume a privacidade no próprio texto em vez de apontar para uma política separada.
+- Reembolso: fora dos 7 dias de arrependimento, nada é devolvido (nem mensalidade, nem implantação).
+- Depois do cancelamento: 30 dias para pedir cópia do catálogo e do histórico de solicitações.
 
-### Para o advogado revisar
-1. **Direito de arrependimento (art. 49 do CDC).** O texto dá 7 dias após a contratação para desistir com devolução, só enquanto o site não foi publicado. Avaliar se o CDC se aplica (cliente é profissional contratando para o negócio, mas costuma ser MEI/autônoma, o que pode caracterizar vulnerabilidade) e se a regra pode ser mantida assim.
-2. **Limitação de responsabilidade** ao valor pago nos últimos 12 meses (seção 13). Em relação de consumo, cláusula que limita ou exonera responsabilidade pode ser nula (art. 51, I do CDC).
-3. **Eleição de foro** (seção 20). Em contrato de adesão de consumo, o foro do domicílio do consumidor costuma prevalecer. Confirmar se cabe.
-4. **Transferência internacional de dados** (LGPD, arts. 33 a 36). O app roda em São Paulo, mas banco, arquivos, e-mail e outros fornecedores podem guardar dados fora do Brasil. Confirmar a base adequada (cláusulas contratuais dos fornecedores) e a redação.
-5. **Papéis na LGPD**: cliente controladora e nós operadores dos dados dos clientes finais (seção 10). Confirmar se basta esta cláusula ou se é preciso um acordo de tratamento de dados à parte.
-6. **Guarda de registros de acesso** (Marco Civil, art. 15): provedor de aplicação deve guardar registros de acesso por 6 meses. O texto menciona isso (seções 11 e 15); confirmar se o sistema já guarda esses registros e se a redação está certa, inclusive depois do cancelamento.
-7. **Reajuste pelo IPCA e mudança de preço com 30 dias de aviso** (seção 5): confirmar que a combinação das duas regras está válida.
-8. **Aceite eletrônico por caixa de seleção** com registro de data, hora e versão (seção 19): confirmar se é suficiente como prova.
+### Dados pessoais fora do repositório
+O repositório é público. Nome, CPF, endereço, e-mail e WhatsApp **não ficam neste arquivo**: as lacunas abaixo são trocadas no build pelas variáveis de ambiente da Vercel. Sem a variável, a página mostra a lacuna entre colchetes.
+- [NOME DO PRESTADOR] → `PRESTADOR_NOME`
+- [CPF DO PRESTADOR] → `PRESTADOR_DOCUMENTO`
+- [ENDEREÇO] → `PRESTADOR_ENDERECO`
+- [E-MAIL DE SUPORTE] → `EMAIL_RESPOSTA` (já usado no painel)
+- [WHATSAPP DE SUPORTE] → `SUPORTE_WHATSAPP` (já usado no painel; só dígitos com 55)
+- [DATA DE PUBLICAÇÃO]: preencher `vigente_desde` no frontmatter quando a versão 1 for aprovada.
 
-### Decisões que tomei (confirme ou mude)
-- **Preços fora do texto.** Os termos dizem que plano, valores e forma de pagamento são os combinados no fechamento e informados à cliente. Motivo: o preço de lançamento vai mudar e há divergência sobre a taxa de implantação (R$ 97, só no mensal, no doc de produto de 03/12 vs. R$ 147 grátis no anual numa mensagem mais antiga). **Resolva a divergência** antes de mandar a primeira proposta.
-- **Sem menção a plano anual.** Como só há certeza da cobrança mensal, não citei plano anual. Se existir, precisa de regra própria de cancelamento e reembolso.
-- **Reembolso (decisão sua):** mensalidade paga vale até o fim do período, sem devolução proporcional; implantação não é devolvida depois da publicação. Dentro de 7 dias da contratação e antes da publicação: devolução integral (arrependimento). Fora disso, a implantação não é devolvida depois que o trabalho começou. Alternativa mais amigável, se preferir: devolver a implantação descontado o trabalho já feito enquanto a página não foi publicada.
-- **Prazo após o cancelamento (proposta):** 30 dias para pedir uma cópia do catálogo (serviços, categorias, preços, textos e fotos) e dos pedidos; depois disso, dados apagados, exceto o que a lei manda guardar.
-- **Uso do site como portfólio (opcional):** só com autorização prévia e expressa da cliente, que pode ser retirada. Se não quiser essa cláusula, apague o último parágrafo da seção 8.
-- **Mudanças nos termos:** aviso com antecedência e novo aceite no próximo acesso ao painel; sem aceite, a cliente não segue usando o painel, mas pode cancelar sem multa. Mudança de preço: 30 dias de aviso.
-- **Atraso:** aviso no 3º dia e suspensão a partir do 7º dia. Escrevi "a partir do 7º dia" (e não "no 7º dia") porque a suspensão é manual.
-- **Fornecedores citados por categoria e por nome** (Vercel, Neon, Resend, Asaas), com a ressalva de que a lista pode mudar. Facilita a transparência pedida pela LGPD; se trocar de fornecedor, atualize a lista e a versão.
-- **Prazo de implantação** escrito como estimativa (até 5 dias úteis após o briefing completo), dependente do envio do material pela cliente.
+### Para revisar quando houver advogado
+1. Direito de arrependimento (art. 49 do CDC): vale também para serviço contratado a distância quando a cliente é consumidora. O texto devolve o valor só se a desistência for em até 7 dias e antes da publicação.
+2. Limitação de responsabilidade (seção 13) e eleição de foro (seção 20): podem ser nulas em relação de consumo.
+3. Transferência internacional de dados e papéis na LGPD (seções 10 a 12).
+4. Guarda de registros de acesso por 6 meses (Marco Civil, art. 15).
+5. Aceite por caixa de seleção com data, hora e versão como prova.
+6. Política de privacidade completa, inclusive um aviso para os clientes finais no envio da solicitação.
+
+### Decisões de produto
+- **Preços fora do texto**: valem os combinados no fechamento. Ainda há divergência sobre a implantação (R$ 97 só no mensal no doc de produto vs. R$ 147 grátis no anual numa mensagem antiga).
+- Portfólio só com autorização prévia por escrito (último parágrafo da seção 8).
+- Suspensão "a partir do 7º dia" de atraso, porque é manual.
+- Mudança nos termos: novo aceite no próximo acesso; mudança de preço com 30 dias de aviso.
 <!-- /notas -->
 
 # Termos de uso
@@ -44,7 +45,7 @@ Versão 1 · vigente desde [DATA DE PUBLICAÇÃO]
 
 ## 1. Quem somos e o que são estes termos
 
-O [NOME DA MARCA] é um serviço prestado por [NOME OU RAZÃO SOCIAL], [CNPJ OU CPF], com endereço em [ENDEREÇO]. Contato: [E-MAIL DE SUPORTE] e WhatsApp [WHATSAPP DE SUPORTE].
+O Vitrinete é um serviço prestado por [NOME DO PRESTADOR], CPF [CPF DO PRESTADOR], com endereço em [ENDEREÇO]. Contato: [E-MAIL DE SUPORTE] e WhatsApp [WHATSAPP DE SUPORTE].
 
 Nestes termos, **"nós"** somos o prestador do serviço. **"Você"** é a profissional ou empresa dona do negócio que contrata o serviço. **"Cliente final"** é a pessoa que visita a sua página e envia uma solicitação.
 
@@ -152,7 +153,15 @@ Por quanto tempo ficam guardados:
 
 Para prestar o serviço, tratamos seus dados: nome, e-mail, celular, dados do negócio, data e hora em que você aceitou estes termos e do seu último acesso. Também guardamos registros de acesso ao painel, como exige o Marco Civil da Internet.
 
-Sobre esses dados, nós somos os responsáveis (controladores). Os detalhes de como os usamos, por quanto tempo e quais são os seus direitos estão na Política de Privacidade: [LINK DA POLÍTICA DE PRIVACIDADE].
+Sobre esses dados, nós somos os responsáveis (controladores). Usamos seus dados só para:
+
+- prestar o serviço e dar suporte;
+- cobrar e enviar avisos sobre a sua conta;
+- cumprir obrigações legais.
+
+Não vendemos seus dados nem usamos para propaganda de terceiros. Guardamos enquanto o contrato estiver ativo e, depois do cancelamento, pelo prazo da seção 15, exceto o que a lei nos obriga a guardar por mais tempo.
+
+Você pode pedir a qualquer momento para ver, corrigir ou apagar seus dados, pelo e-mail [E-MAIL DE SUPORTE].
 
 ## 12. Empresas que nos ajudam a prestar o serviço
 
@@ -163,7 +172,7 @@ Usamos fornecedores para partes do serviço. Eles só acessam os dados necessár
 - **Envio de e-mails** (como recuperação de senha): Resend.
 - **Cobrança:** Asaas.
 
-Alguns desses fornecedores podem guardar dados em servidores **fora do Brasil**. Escolhemos empresas que adotam medidas de segurança e proteção de dados. Essa lista pode mudar; quando mudar, atualizamos estes termos ou a Política de Privacidade.
+Alguns desses fornecedores podem guardar dados em servidores **fora do Brasil**. Escolhemos empresas que adotam medidas de segurança e proteção de dados. Essa lista pode mudar; quando mudar, atualizamos estes termos.
 
 ## 13. Disponibilidade e responsabilidades
 
@@ -199,15 +208,15 @@ Você pode cancelar **a qualquer momento, sem multa**, pedindo pelo WhatsApp [WH
 
 **Depois disso:**
 
-- A mensalidade já paga vale até o fim do período pago. Não há devolução proporcional.
-- A taxa de implantação não é devolvida depois que o trabalho começou ou a página foi publicada.
+- Não há devolução da taxa de implantação nem das mensalidades pagas.
+- A mensalidade já paga vale até o fim do período pago.
 
 **Quando o cancelamento vale:**
 
 - a página sai do ar;
 - o acesso ao painel é encerrado.
 
-**Seus dados depois do cancelamento:** você tem **30 dias** para pedir uma cópia do seu catálogo (serviços, categorias, preços, textos e fotos) e das solicitações. Depois desse prazo, os dados são apagados, exceto o que a lei nos obriga a guardar por mais tempo.
+**Seus dados depois do cancelamento:** você tem **30 dias** para pedir uma cópia do seu catálogo (serviços, categorias, preços, textos e fotos) e do histórico de solicitações. Depois desse prazo, os dados são apagados, exceto o que a lei nos obriga a guardar por mais tempo.
 
 Também podemos encerrar o contrato se estes termos forem descumpridos, como explicado nas seções 7 e 9.
 
@@ -220,7 +229,7 @@ O visual da sua página, o painel, o código e o sistema são nossos. Você rece
 
 ## 17. Suporte
 
-Atendemos pelo WhatsApp [WHATSAPP DE SUPORTE] e pelo e-mail [E-MAIL DE SUPORTE], em horário comercial: [HORÁRIO DE ATENDIMENTO].
+Atendemos pelo WhatsApp [WHATSAPP DE SUPORTE] e pelo e-mail [E-MAIL DE SUPORTE], de segunda a sexta, das 8h às 18h.
 
 ## 18. Mudanças nestes termos
 
@@ -242,4 +251,4 @@ Ao marcar **"Li e aceito os termos de uso"** no painel, você concorda com estes
 
 Estes termos seguem as leis do Brasil, incluindo o Código de Defesa do Consumidor, o Marco Civil da Internet e a Lei Geral de Proteção de Dados.
 
-Antes de qualquer disputa, fale com a gente: a maioria dos problemas se resolve pelo suporte. Se não for possível, fica escolhido o foro de [CIDADE/UF DO FORO], salvo quando a lei garantir a você o direito de usar o foro do seu domicílio.
+Antes de qualquer disputa, fale com a gente: a maioria dos problemas se resolve pelo suporte. Se não for possível, fica escolhido o foro de Caieiras/SP, salvo quando a lei garantir a você o direito de usar o foro do seu domicílio.

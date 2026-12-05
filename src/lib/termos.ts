@@ -1,10 +1,12 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { config } from "./config";
 
 /**
  * Termos de uso do painel da cliente.
  * O texto vive em docs/produto/termos-de-uso.md (dono: produto) e a página /termos é gerada a partir dele no build.
  * O frontmatter traz a versão e a data de vigência, para o novo aceite quando os termos mudarem (issue #76).
+ * Os dados pessoais do prestador não ficam no repositório (público): as lacunas são trocadas pelas variáveis de ambiente.
  */
 
 export type Trecho = { texto: string; negrito: boolean };
@@ -24,7 +26,33 @@ export type Termos = {
 const ARQUIVO = path.join(process.cwd(), "docs/produto/termos-de-uso.md");
 
 export function lerTermos(): Termos {
-  return interpretarTermos(readFileSync(ARQUIVO, "utf8"));
+  return interpretarTermos(preencherLacunas(readFileSync(ARQUIVO, "utf8"), lacunasDoAmbiente()));
+}
+
+/** Lacuna do texto → valor da variável de ambiente. Sem valor, a lacuna continua entre colchetes. */
+export function lacunasDoAmbiente(): Record<string, string> {
+  return {
+    "[NOME DO PRESTADOR]": process.env.PRESTADOR_NOME?.trim() || "",
+    "[CPF DO PRESTADOR]": process.env.PRESTADOR_DOCUMENTO?.trim() || "",
+    "[ENDEREÇO]": process.env.PRESTADOR_ENDERECO?.trim() || "",
+    "[E-MAIL DE SUPORTE]": config.suporte.email.trim(),
+    "[WHATSAPP DE SUPORTE]": formatarWhatsapp(config.suporte.whatsapp),
+  };
+}
+
+/** Troca só o corpo: as notas internas, que citam as lacunas, são descartadas depois. */
+export function preencherLacunas(md: string, valores: Record<string, string>): string {
+  let texto = md;
+  for (const [lacuna, valor] of Object.entries(valores)) if (valor) texto = texto.replaceAll(lacuna, valor);
+  return texto;
+}
+
+/** "5511999998888" → "(11) 99999-8888". Outro formato volta como veio. */
+export function formatarWhatsapp(numero: string): string {
+  const d = numero.replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
+  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return numero.trim();
 }
 
 export function interpretarTermos(md: string): Termos {
