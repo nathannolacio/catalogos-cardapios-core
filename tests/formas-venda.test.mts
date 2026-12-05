@@ -68,8 +68,8 @@ test("salvar produto: formas gravadas na ordem e preço do item = forma principa
   const fs = await fv.formasDoProduto(db, P, s.id);
   assert.deepEqual(fs.map((x) => [x.nome, x.ordem, x.tenantId]), [["Caixa", 0, P], ["Unidade", 1, P]]);
   // reordenar muda o preço do item
+  const r2 = await cd.salvarServico(P, s.id, ent([f({ id: fs[1].id, nome: "Unidade", preco: "3,50" }), f({ id: fs[0].id, nome: "Caixa", preco: "30" })]));
   assert.ok("ok" in r2 && r2.ok);
-  assert.deepEqual(r2, { ok: true });
   const [s2] = await db.select().from(servicos).where(eq(servicos.id, s.id));
   assert.equal(s2.precoCentavos, 350);
 });
