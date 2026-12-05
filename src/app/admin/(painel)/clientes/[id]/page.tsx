@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { tenants, categorias, servicos, solicitacoes } from "@/db/schema";
+import { tenants, categorias, formasVenda, servicos, solicitacoes } from "@/db/schema";
 import { BadgePlano, BadgeSolicitacao, BadgeTenant } from "@/components/badges";
 import { situacaoDoAcesso } from "@/lib/acesso";
 import { formatarPreco } from "@/lib/formato";
@@ -18,8 +18,11 @@ import { PublicacaoCard } from "./publicacao-card";
 import { DadosClienteForm } from "./dados-form";
 import { NovaCategoriaForm } from "./nova-categoria-form";
 import { ServicoForm } from "./servico-form";
+import { RegrasVendaForm } from "./regras-venda-form";
+import { precoParaInput } from "@/lib/formato";
 import { TipoForm } from "./tipo-form";
 import { FiltroNome } from "./filtro-nome";
+import { rotuloFormas } from "@/lib/formas-form";
 import { usaDuracao, vocabulario } from "@/lib/vocabulario";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -31,7 +34,8 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
   if (!t) notFound();
 
   const acesso = await situacaoDoAcesso(t);
-  const [cats, servs, sols] = await Promise.all([
+  const produtos = t.tipo === "produtos";
+  const [cats, servs, sols, todasFormas] = await Promise.all([
     db.select().from(categorias).where(eq(categorias.tenantId, id)).orderBy(asc(categorias.ordem), asc(categorias.nome)),
     db.select().from(servicos).where(eq(servicos.tenantId, id)).orderBy(asc(servicos.ordem), asc(servicos.nome)),
     db
@@ -40,7 +44,15 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
       .where(and(eq(solicitacoes.tenantId, id)))
       .orderBy(desc(solicitacoes.createdAt))
       .limit(50),
+    // 008: uma query por cliente, agrupada em memória.
+    produtos
+      ? db.select().from(formasVenda).where(eq(formasVenda.tenantId, id)).orderBy(asc(formasVenda.ordem), asc(formasVenda.createdAt))
+      : Promise.resolve([]),
   ]);
+  const formasPorItem = new Map<string, typeof todasFormas>();
+  for (const f of todasFormas) formasPorItem.set(f.servicoId, [...(formasPorItem.get(f.servicoId) ?? []), f]);
+  const propsProdutos = (servicoId?: string) =>
+    produtos ? { formas: servicoId ? (formasPorItem.get(servicoId) ?? []) : [], atacadoModo: t.atacadoModo } : {};
 
   const v = vocabulario(t.tipo);
   const comDuracao = usaDuracao(t.tipo);
@@ -155,6 +167,12 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
       <section className="cartao space-y-4">
         <h2 className="font-semibold">Dados do negócio</h2>
         <DadosClienteForm cliente={t} />
+        {produtos && (
+          <RegrasVendaForm
+            id={t.id}
+            inicial={{ modo: t.atacadoModo, valor: precoParaInput(t.atacadoValorCentavos), minimo: precoParaInput(t.pedidoMinimoCentavos) }}
+          />
+        )}
       </section>
 
       <section className="cartao space-y-4">
@@ -205,13 +223,14 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
                     <p className={`truncate font-medium ${s.ativo ? "" : "text-stone-400 line-through"}`}>{s.nome}</p>
                     <p className="truncate text-xs text-stone-500">
                       {s.categoriaId ? nomeCat.get(s.categoriaId) : "Sem categoria"} · {formatarPreco(s.precoCentavos)}
+                      {produtos && rotuloFormas(formasPorItem.get(s.id)?.length ?? 0) ? ` · ${rotuloFormas(formasPorItem.get(s.id)?.length ?? 0)}` : ""}
                       {comDuracao && s.duracaoMin ? ` · ${s.duracaoMin} min` : ""}
                     </p>
                   </div>
                   <span className="text-xs text-stone-400">editar</span>
                 </summary>
                 <div className="mt-4 space-y-3 rounded-lg bg-stone-50 p-4">
-                  <ServicoForm tenantId={t.id} categorias={opcoesCat} servico={s} vocab={v} duracao={comDuracao} />
+                  <ServicoForm tenantId={t.id} categorias={opcoesCat} servico={s} vocab={v} duracao={comDuracao} {...propsProdutos(s.id)} />
                   <form action={excluirServico}>
                     <input type="hidden" name="id" value={s.id} />
                     <input type="hidden" name="tenantId" value={t.id} />
@@ -226,7 +245,7 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
         <details className="rounded-lg border border-dashed border-stone-300 p-4" open={servs.length === 0}>
           <summary className="cursor-pointer text-sm font-medium">+ {v.novoItem}</summary>
           <div className="mt-4">
-            <ServicoForm tenantId={t.id} categorias={opcoesCat} vocab={v} duracao={comDuracao} />
+            <ServicoForm tenantId={t.id} categorias={opcoesCat} vocab={v} duracao={comDuracao} {...propsProdutos()} />
           </div>
         </details>
       </section>

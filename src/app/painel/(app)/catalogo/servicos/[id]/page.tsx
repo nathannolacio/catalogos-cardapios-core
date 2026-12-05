@@ -3,6 +3,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { categorias, servicos } from "@/db/schema";
 import { exigirCliente } from "@/lib/cliente";
+import { formasDoProduto } from "@/lib/formas-venda";
 import { usaDuracao, vocabulario } from "@/lib/vocabulario";
 import { ServicoForm } from "../servico-form";
 
@@ -24,12 +25,15 @@ export default async function Pagina({ params }: { params: Promise<{ id: string 
     .from(categorias)
     .where(eq(categorias.tenantId, tenant.id))
     .orderBy(asc(categorias.ordem), asc(categorias.createdAt));
+  const produtos = tenant.tipo === "produtos";
+  const formas = produtos ? await formasDoProduto(db, tenant.id, s.id) : null;
   return (
     <ServicoForm
       categorias={cats}
       somenteLeitura={somenteLeitura}
       vocab={vocabulario(tenant.tipo)}
       duracao={usaDuracao(tenant.tipo)}
+      {...(formas ? { formas, atacadoModo: tenant.atacadoModo } : {})}
       servico={{
         id: s.id,
         nome: s.nome,

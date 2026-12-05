@@ -23,6 +23,7 @@ export function DadosForm({
   fixos,
   suporte,
   somenteLeitura,
+  regras,
   textos = {
     ajudaWhatsapp: "É para este número que chegam os pedidos pelo botão Solicitar.",
     avisoSemWhatsapp: "Sem WhatsApp, o botão Solicitar some do seu site.",
@@ -32,6 +33,8 @@ export function DadosForm({
   fixos: [string, string][];
   suporte: string;
   somenteLeitura: boolean;
+  /** 008: seção Regras de venda (só Produtos), com salvar próprio. */
+  regras?: React.ReactNode;
   /** 007: textos conforme o tipo do catálogo. */
   textos?: { ajudaWhatsapp: string; avisoSemWhatsapp: string };
 }) {
@@ -166,6 +169,8 @@ export function DadosForm({
           </dl>
           <p className="m-0 py-3.5 text-[13px] text-[#71717A]">Para mudar, fale com o suporte{suporte ? `: ${suporte}` : "."}</p>
         </section>
+
+        {regras}
 
         {erroGeral && <p role="alert" className="m-0 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-sm text-[#B91C1C]">{erroGeral}</p>}
       </div>

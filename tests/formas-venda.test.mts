@@ -170,3 +170,20 @@ test("trocar o tipo para Produtos cria a Unidade dos itens sem forma", async () 
   await trocarTipo(T, "produtos");
   assert.equal((await db.select().from(formasVenda).where(eq(formasVenda.tenantId, T))).length, 2);
 });
+
+test("voltar para Produtos alinha o preço da principal ao preço do item", async () => {
+  const [{ id: T }] = await db.insert(tenants).values({ slug: "sync", nome: "Sync", tipo: "servicos" }).returning({ id: tenants.id });
+  const [item] = await db.insert(servicos).values({ tenantId: T, nome: "A", precoCentavos: 1500 }).returning({ id: servicos.id });
+  await trocarTipo(T, "produtos");
+  await db.insert(formasVenda).values({ tenantId: T, servicoId: item.id, nome: "Caixa", precoCentavos: 9000, ordem: 1 });
+  await trocarTipo(T, "servicos");
+  await db.update(servicos).set({ precoCentavos: 2000 }).where(eq(servicos.id, item.id));
+  await trocarTipo(T, "produtos");
+  const fs = await db.select().from(formasVenda).where(eq(formasVenda.servicoId, item.id));
+  assert.equal(fs.find((x) => x.ordem === 0)!.precoCentavos, 2000);
+  assert.equal(fs.find((x) => x.ordem === 1)!.precoCentavos, 9000); // só a principal muda
+  await db.update(servicos).set({ precoCentavos: null }).where(eq(servicos.id, item.id));
+  await trocarTipo(T, "servicos");
+  await trocarTipo(T, "produtos");
+  assert.equal((await db.select().from(formasVenda).where(and(eq(formasVenda.servicoId, item.id), eq(formasVenda.ordem, 0))))[0].precoCentavos, null);
+});

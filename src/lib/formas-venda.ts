@@ -185,8 +185,18 @@ export async function gravarFormas(ex: Executor, tenantId: string, servicoId: st
   await ex.insert(formasVenda).values(formas.map((f, ordem) => ({ ...f, tenantId, servicoId, ordem })));
 }
 
-/** Cria a forma "Unidade" (com o preço atual) dos itens da cliente que ainda não têm forma. */
+/**
+ * Ao virar Produtos: cria a forma "Unidade" (com o preço atual) dos itens que ainda não têm forma e alinha o preço
+ * da forma principal ao `servicos.preco_centavos` (o preço pode ter mudado enquanto a cliente era de Serviços).
+ */
 export async function criarUnidadeParaItensSemForma(ex: Executor, tenantId: string) {
+  await ex.execute(sql`
+    UPDATE formas_venda f
+    SET preco_centavos = s.preco_centavos, updated_at = now()
+    FROM servicos s
+    WHERE f.tenant_id = ${tenantId} AND s.tenant_id = f.tenant_id AND s.id = f.servico_id AND f.ordem = 0
+      AND f.preco_centavos IS DISTINCT FROM s.preco_centavos
+  `);
   await ex.execute(sql`
     INSERT INTO formas_venda (tenant_id, servico_id, nome, preco_centavos, ordem)
     SELECT s.tenant_id, s.id, 'Unidade', s.preco_centavos, 0

@@ -16,6 +16,7 @@ import { Destaque } from "./Destaque";
 import { Cabecalho } from "./Cabecalho";
 import { CartaoCategoria } from "./CartaoCategoria";
 import { Contato } from "./Contato";
+import { FaixaTopo } from "./FaixaTopo";
 import { ItemServico } from "./ItemServico";
 
 /** Vitrine + solicitação: guarda o serviço escolhido, os serviços removidos e o estado "suspensa". */
@@ -34,13 +35,17 @@ export function Vitrine({ catalogo }: { catalogo: Catalogo }) {
   const visivel = useMemo<Catalogo>(
     () => ({
       ...catalogo,
-      categorias: catalogo.categorias.map((c) => ({ ...c, servicos: c.servicos.filter((s) => !removidos.includes(s.id)) })),
+      categorias: catalogo.categorias.map((c) => ({
+        ...c,
+        servicos: c.servicos.filter((s) => !removidos.includes(s.id)),
+      })),
       semCategoria: catalogo.semCategoria.filter((s) => !removidos.includes(s.id)),
     }),
     [catalogo, removidos],
   );
   const grupos = montarGrupos(visivel, v.outros);
   const atalhos = montarAtalhos(grupos);
+  const modoAtacado = catalogo.regrasVenda?.atacado ?? "nao";
   const podeSolicitar = !!negocio.whatsapp;
   // 007 r9: busca só com 15 ou mais itens visíveis; r11: atalhos somem enquanto há texto.
   const comBusca = totalServicos(grupos) >= MINIMO_BUSCA;
@@ -65,6 +70,7 @@ export function Vitrine({ catalogo }: { catalogo: Catalogo }) {
       <div className="mx-auto max-w-[1128px]">
         <Cabecalho nome={negocio.nome} subtitulo={v.subtitulo} />
       </div>
+      <FaixaTopo regras={catalogo.regrasVenda} />
       <Atalhos
         atalhos={comBusca && busca.trim() ? [] : atalhos}
         topo={comBusca ? <Busca valor={busca} onMudar={setBusca} rotulo={v.buscar} /> : undefined}
@@ -84,6 +90,7 @@ export function Vitrine({ catalogo }: { catalogo: Catalogo }) {
                     nome={<Destaque texto={s.nome} consulta={consulta} />}
                     categoria={categoria}
                     rotuloBotao={v.botao}
+                    modoAtacado={modoAtacado}
                     podeSolicitar={podeSolicitar}
                     onSolicitar={escolher}
                   />
@@ -103,9 +110,23 @@ export function Vitrine({ catalogo }: { catalogo: Catalogo }) {
             )
           ) : (
             grupos.map((g) => (
-              <CartaoCategoria key={g.id} id={g.id} titulo={g.titulo} total={g.servicos.length} rotulo={v.rotuloLista} contagem={contar(v, g.servicos.length)}>
+              <CartaoCategoria
+                key={g.id}
+                id={g.id}
+                titulo={g.titulo}
+                total={g.servicos.length}
+                rotulo={v.rotuloLista}
+                contagem={contar(v, g.servicos.length)}
+              >
                 {g.servicos.map((s) => (
-                  <ItemServico key={s.id} servico={s} rotuloBotao={v.botao} podeSolicitar={podeSolicitar} onSolicitar={escolher} />
+                  <ItemServico
+                    key={s.id}
+                    servico={s}
+                    modoAtacado={modoAtacado}
+                    rotuloBotao={v.botao}
+                    podeSolicitar={podeSolicitar}
+                    onSolicitar={escolher}
+                  />
                 ))}
               </CartaoCategoria>
             ))
