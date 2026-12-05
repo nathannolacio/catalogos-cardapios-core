@@ -55,13 +55,13 @@ Confirmado ou Não enviou. Só contas com `role = admin` entram; cadastro públi
 | Ambiente Vercel | Quando | Banco (Neon) | Blob |
 |---|---|---|---|
 | Production | push na `main` | branch `main` do Neon | store de produção |
-| Preview (testes) | push em qualquer outra branch / PR | banco Neon de dev `cardapios-dev` (compartilhado) | store de dev |
+| Preview (testes) | push em qualquer outra branch / PR | banco Neon de dev `vitrinete-dev` (compartilhado) | store de dev |
 | Development | `npm run dev` local | PGlite local (sem `DATABASE_URL`) | store de dev |
 
 1. Importe o repositório na Vercel (framework Next.js).
 2. **Neon pela integração da Vercel** (Storage → Neon, região São Paulo): conecte **só a Production**, sem
    "Create database branch", com o prefixo `DATABASE` (gera `DATABASE_URL`). Para os previews, crie pela Vercel um
-   segundo banco Neon (`cardapios-dev`) conectado só a Preview, também com prefixo `DATABASE` (ADR-009).
+   segundo banco Neon (`vitrinete-dev`) conectado só a Preview, também com prefixo `DATABASE` (ADR-009).
    Depois de mudar o banco do Preview, dê Redeploy nos previews ativos: deploys antigos guardam a URL antiga.
    Não use branch por preview: o plano Free aceita 10 branches e, cheio, todo preview falha com
    "Resource provisioning failed". Development fica fora para o `npm run dev` nunca apontar para um banco remoto.

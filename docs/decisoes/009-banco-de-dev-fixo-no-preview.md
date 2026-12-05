@@ -11,7 +11,7 @@ branches por projeto; quando o limite encheu, todo deploy de Preview passou a fa
 
 ## Decisão
 - Production continua ligada ao Neon pela integração da Vercel (variáveis `DATABASE_*`, branch `main`).
-- Preview usa um banco de dev fixo: um segundo banco Neon (`cardapios-dev`) criado pela própria Vercel
+- Preview usa um banco de dev fixo: um segundo banco Neon (`vitrinete-dev`) criado pela própria Vercel
   (Storage → Create Database → Neon), conectado só a Preview, com prefixo `DATABASE` e sem
   "Create database branch". No banco de produção, a conexão fica só em Production.
   Tudo é feito pela Vercel; não precisa de acesso ao Neon Console nem de chave de API.
