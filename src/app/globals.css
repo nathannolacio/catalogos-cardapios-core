@@ -2,6 +2,27 @@
 
 @theme inline {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Tokens da linguagem visual (docs/design/_linguagem-visual.md, ADR-002) */
+  --color-fundo: #f6f6f7;
+  --color-superficie: #ffffff;
+  --color-borda: #ebebed;
+  --color-borda-forte: #e4e4e7;
+  --color-divisor: #f0f0f1;
+  --color-texto: #18181b;
+  --color-texto-2: #52525b;
+  --color-texto-3: #71717a;
+  --color-etiqueta: #f4f4f5;
+  --color-destaque: #18181b;
+  --color-erro: #b91c1c;
+  --color-erro-fundo: #fef2f2;
+  --color-erro-borda: #fecaca;
+  --color-aviso: #92400e;
+  --color-aviso-fundo: #fef3c7;
+  --color-aviso-borda: #fde68a;
+  --radius-cartao: 16px;
+  --radius-controle: 10px;
+  --radius-principal: 12px;
 }
 
 body {
