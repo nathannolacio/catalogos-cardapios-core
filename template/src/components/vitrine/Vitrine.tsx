@@ -71,6 +71,9 @@ export function Vitrine({ catalogo }: { catalogo: Catalogo }) {
       />
       <div className="mx-auto flex max-w-[1128px] flex-col gap-3 px-3 pt-1 md:flex-row md:items-start md:gap-6 md:px-6 md:pt-4 xl:px-0">
         <main className="flex min-w-0 flex-1 flex-col gap-3 md:gap-4">
+          <p role="status" aria-live="polite" className="sr-only">
+            {buscando && resultados.length > 0 ? contar(v, resultados.length) : ""}
+          </p>
           {buscando ? (
             resultados.length > 0 ? (
               <CartaoCategoria id="resultados" titulo="Resultados" total={resultados.length} contagem={contar(v, resultados.length)}>
@@ -88,7 +91,7 @@ export function Vitrine({ catalogo }: { catalogo: Catalogo }) {
               </CartaoCategoria>
             ) : (
               <section role="status" className="flex flex-col items-center rounded-cartao border border-borda bg-superficie px-6 py-9 text-center">
-                <p className="max-w-[300px] text-[15px] leading-normal wrap-break-word text-texto-2">{v.nenhumEncontrado(busca.trim())}</p>
+                <p className="max-w-[300px] text-[15px] leading-normal wrap-break-word text-texto-2">{v.nenhumEncontrado(consulta.trim())}</p>
                 <button
                   type="button"
                   onClick={() => setBusca("")}

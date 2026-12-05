@@ -381,7 +381,8 @@ export async function salvarServico(tenantId: string, id: string, e: Entrada): P
     .limit(1);
   if (!atual) return { erro: "Não encontrado." };
   // 007 r4/r7: no tipo Produtos o formulário não manda a duração; o valor gravado fica guardado.
-  if (e.duracaoMin === undefined) l.dados.duracaoMin = atual.duracaoMin;
+  const [dono] = await db.select({ tipo: tenants.tipo }).from(tenants).where(eq(tenants.id, tenantId));
+  if (e.duracaoMin === undefined || dono?.tipo === "produtos") l.dados.duracaoMin = atual.duracaoMin;
   if (!(await categoriaDoTenant(tenantId, l.dados.categoriaId))) {
     return { erro: ERRO_CATEGORIA, campos: { categoriaId: ERRO_CATEGORIA } };
   }

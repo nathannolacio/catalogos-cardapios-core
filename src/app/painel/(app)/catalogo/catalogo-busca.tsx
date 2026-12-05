@@ -33,7 +33,7 @@ export function CatalogoBusca({
 
   return (
     <>
-      <div role="search" className={`mt-3 flex h-11 items-center gap-2 rounded-[10px] border bg-white pl-3 ${busca ? "border-[#18181B]" : "border-[#E4E4E7]"} focus-within:border-[#18181B]`}>
+      <div role="search" className={`mt-3 flex h-11 items-center gap-2 rounded-[10px] border bg-white pl-3 ${busca ? "border-[#18181B]" : "border-[#E4E4E7]"} focus-within:border-[#18181B] focus-within:shadow-[0_0_0_3px_rgba(24,24,27,0.08)]`}>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#71717A" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
         <input
           type="search"
@@ -69,6 +69,9 @@ export function CatalogoBusca({
         </nav>
       )}
 
+      <p role="status" aria-live="polite" className="sr-only">
+        {buscando ? (resultado.length === 0 ? `Nenhum ${vocab.item} encontrado.` : `${resultado.reduce((n, g) => n + g.itens.length, 0)} encontrados.`) : ""}
+      </p>
       <div className={!busca && chips.length > 1 ? "" : "mt-3"}>
         {buscando && resultado.length === 0 ? (
           <div className="flex flex-col items-center rounded-2xl border border-[#EBEBED] bg-white px-5 py-8 text-center">

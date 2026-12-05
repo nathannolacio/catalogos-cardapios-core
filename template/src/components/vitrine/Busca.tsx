@@ -8,7 +8,7 @@ export function Busca({ valor, onMudar, rotulo }: { valor: string; onMudar: (v: 
       role="search"
       className={`flex h-[46px] items-center rounded-controle border bg-superficie pl-3.5 shadow-controle ${
         comTexto ? "border-destaque" : "border-borda-forte"
-      } focus-within:border-destaque`}
+      } focus-within:border-destaque focus-within:ring-3 focus-within:ring-destaque/10`}
     >
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="shrink-0 text-texto-3">
         <circle cx="11" cy="11" r="7" />

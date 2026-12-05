@@ -290,7 +290,8 @@ export async function salvarServico(_prev: Resultado, fd: FormData): Promise<Res
       .where(and(eq(servicos.id, id), eq(servicos.tenantId, tenantId)));
     if (!atual) return { erro: "Item não encontrado." };
     // 007 r4/r7: em Produtos o formulário não manda a duração; o valor gravado fica guardado.
-    if (!fd.has("duracaoMin")) dados.duracaoMin = atual.duracaoMin;
+    const [dono] = await db.select({ tipo: tenants.tipo }).from(tenants).where(eq(tenants.id, tenantId));
+    if (!fd.has("duracaoMin") || dono?.tipo === "produtos") dados.duracaoMin = atual.duracaoMin;
 
     const novaFoto = await enviarFoto(tenantId, fd.get("foto"));
     const removerFoto = fd.get("removerFoto") === "on";

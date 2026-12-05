@@ -245,7 +245,16 @@ test("007 r4/r7: salvar sem o campo duração (tipo Produtos) mantém a duraçã
   assert.equal(depois.nome, "Brigadeiro gourmet");
   assert.equal(depois.duracaoMin, 30);
   // Com o campo (tipo Serviços), vazio continua apagando a duração, como antes.
+  await db.update(tenants).set({ tipo: "servicos" }).where(eq(tenants.id, t.id));
   assert.ok("ok" in (await c.salvarServico(t.id, item.id, { ...semDuracao, duracaoMin: "" })));
   const [limpo] = await db.select().from(servicos).where(eq(servicos.id, item.id));
   assert.equal(limpo.duracaoMin, null);
+});
+
+test("007: em Produtos a duração fica guardada mesmo se o formulário mandar vazio", async () => {
+  const [t] = await db.insert(tenants).values({ slug: "doces-duracao-2", nome: "Doces", tipo: "produtos" }).returning();
+  const [item] = await db.insert(servicos).values({ tenantId: t.id, nome: "Bolo", duracaoMin: 45 }).returning();
+  assert.ok("ok" in (await c.salvarServico(t.id, item.id, { nome: "Bolo", preco: "10", duracaoMin: "" })));
+  const [depois] = await db.select().from(servicos).where(eq(servicos.id, item.id));
+  assert.equal(depois.duracaoMin, 45);
 });
