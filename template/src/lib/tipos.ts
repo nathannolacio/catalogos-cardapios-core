@@ -1,3 +1,18 @@
+export type FormaVendaPublica = {
+  id: string;
+  nome: string;
+  detalhe: string | null;
+  precoCentavos: number | null;
+  atacadoCentavos: number | null;
+  atacadoQtd: number | null;
+};
+
+export type RegrasVenda = {
+  atacado: "nao" | "quantidade" | "valor";
+  atacadoAPartirDeCentavos: number | null;
+  pedidoMinimoCentavos: number | null;
+};
+
 export type ServicoPublico = {
   id: string;
   nome: string;
@@ -5,6 +20,8 @@ export type ServicoPublico = {
   precoCentavos: number | null;
   duracaoMin: number | null;
   fotoUrl: string | null;
+  /** 008, só Produtos. Ausente em Serviços e em versões antigas do core. */
+  formas?: FormaVendaPublica[];
 };
 
 export type CategoriaPublica = {
@@ -32,6 +49,8 @@ export type Catalogo = {
   tipo?: TipoCatalogo;
   disponivel: true;
   noindex: boolean;
+  /** 008, só Produtos. */
+  regrasVenda?: RegrasVenda;
   negocio: NegocioPublico;
   categorias: CategoriaPublica[];
   semCategoria: ServicoPublico[];

@@ -36,6 +36,13 @@
       "when": 1796487746986,
       "tag": "0004_last_stryfe",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796490928046,
+      "tag": "0005_worried_raider",
+      "breakpoints": true
     }
   ]
 }

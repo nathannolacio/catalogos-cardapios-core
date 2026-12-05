@@ -15,6 +15,7 @@ import {
 export const planoEnum = pgEnum("plano", ["start", "pro"]);
 export const tenantStatusEnum = pgEnum("tenant_status", ["previa", "ativo", "suspenso"]);
 export const tipoCatalogoEnum = pgEnum("tipo_catalogo", ["servicos", "produtos"]);
+export const atacadoModoEnum = pgEnum("atacado_modo", ["nao", "quantidade", "valor"]);
 export const aceiteOrigemEnum = pgEnum("aceite_origem", ["marcado", "lembrado"]);
 export const solicitacaoStatusEnum = pgEnum("solicitacao_status", [
   "pendente",
@@ -39,6 +40,10 @@ export const tenants = pgTable("tenants", {
   status: tenantStatusEnum("status").notNull().default("previa"),
   /** 007: Serviços ou Produtos. O default só existe para as clientes anteriores; criar exige escolher. */
   tipo: tipoCatalogoEnum("tipo").notNull().default("servicos"),
+  /** 008 (só Produtos): atacado pela quantidade do item, pelo valor do pedido ou sem atacado. Trocar o modo não apaga nada. */
+  atacadoModo: atacadoModoEnum("atacado_modo").notNull().default("nao"),
+  atacadoValorCentavos: integer("atacado_valor_centavos"),
+  pedidoMinimoCentavos: integer("pedido_minimo_centavos"), // null = sem mínimo
   whatsapp: text("whatsapp"), // só dígitos, com DDI: 5511999999999
   instagram: text("instagram"), // @usuario, sem URL
   email: text("email"),
@@ -83,6 +88,28 @@ export const servicos = pgTable(
     ...timestamps,
   },
   (t) => [index("servicos_tenant_idx").on(t.tenantId)],
+);
+
+/** 008: formas de venda de um produto (1 a 5; ordem 0 = principal). */
+export const formasVenda = pgTable(
+  "formas_venda",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    servicoId: uuid("servico_id")
+      .notNull()
+      .references(() => servicos.id, { onDelete: "cascade" }),
+    nome: text("nome").notNull(),
+    detalhe: text("detalhe"),
+    precoCentavos: integer("preco_centavos"), // null = "sob consulta"
+    atacadoCentavos: integer("atacado_centavos"),
+    atacadoQtd: integer("atacado_qtd"),
+    ordem: integer("ordem").notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [index("formas_venda_tenant_servico_ordem_idx").on(t.tenantId, t.servicoId, t.ordem)],
 );
 
 export const solicitacoes = pgTable(
@@ -220,5 +247,7 @@ export type Tenant = typeof tenants.$inferSelect;
 export type TipoCatalogo = Tenant["tipo"];
 export type Categoria = typeof categorias.$inferSelect;
 export type Servico = typeof servicos.$inferSelect;
+export type FormaVenda = typeof formasVenda.$inferSelect;
+export type AtacadoModo = Tenant["atacadoModo"];
 export type Solicitacao = typeof solicitacoes.$inferSelect;
 export type Convite = typeof convites.$inferSelect;
