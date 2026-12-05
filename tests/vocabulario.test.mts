@@ -38,3 +38,20 @@ test("007 r12: busca do painel por nome acha desativados e ignora acentos", asyn
   assert.deepEqual(filtrarGrupos(grupos, "ACUCAR").map((g) => g.titulo), ["Bolos"]);
   assert.deepEqual(filtrarGrupos(grupos, "morango"), []);
 });
+
+test("010: textos novos do Catálogo nos dois conjuntos", () => {
+  const p = vocabulario("produtos");
+  const s = vocabulario("servicos");
+  assert.equal(p.itemOculto, "Produto oculto do site");
+  assert.equal(p.itemAqui, "+ Produto aqui");
+  assert.equal(p.nenhumItemAinda, "Nenhum produto ainda");
+  assert.equal(p.cadastrarPrimeiro, "Cadastrar o primeiro produto");
+  assert.equal(p.excluirItem, "Excluir produto");
+  assert.equal(p.itemVisivel, "Produto visível no site");
+  assert.equal(s.itemOculto, "Serviço oculto do site");
+  assert.equal(s.itemAqui, "+ Serviço aqui");
+  assert.equal(s.nenhumItemAinda, "Nenhum serviço ainda");
+  assert.equal(s.cadastrarPrimeiro, "Cadastrar o primeiro serviço");
+  assert.equal(s.excluirItem, "Excluir serviço");
+  assert.equal(s.itemVisivel, "Serviço visível no site");
+});

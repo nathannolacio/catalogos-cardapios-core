@@ -48,15 +48,16 @@ export function AbasCliente({
   rotuloPedidos: string;
   pendentes: number;
 }) {
-  const caminho = usePathname();
+  const caminho = usePathname().toLowerCase();
   const base = `/admin/clientes/${clienteId}`;
+  const baseMin = base.toLowerCase();
   const itens = [
     { slug: "catalogo", curto: "Catálogo", completo: "Catálogo" },
     { slug: "pedidos", curto: rotuloPedidos, completo: rotuloPedidos },
     { slug: "dados", curto: "Dados", completo: "Dados e regras" },
     { slug: "publicacao", curto: "Publicação", completo: "Publicação e plano" },
   ] as const;
-  const ativo = (slug: string) => caminho === `${base}/${slug}` || caminho.startsWith(`${base}/${slug}/`);
+  const ativo = (slug: string) => caminho === `${baseMin}/${slug}` || caminho.startsWith(`${baseMin}/${slug}/`);
   const aria = (slug: string, rotulo: string) =>
     slug === "pedidos" && pendentes > 0 ? `${rotulo}, ${pendentes} pendentes` : undefined;
 

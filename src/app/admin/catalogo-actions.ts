@@ -30,7 +30,11 @@ async function comAdmin(tenantId: string, fn: (id: string) => Promise<ResultadoD
 
 const entrada = (fd: FormData) => Object.fromEntries(fd);
 
+const ERRO_ENTRADA = "Pedido inválido. Atualize a página e tente de novo.";
+
+/** Os argumentos chegam do navegador: confere antes de chegar ao banco. */
 async function mover(tenantId: string, tabela: "categorias" | "servicos", id: string, direcao: Direcao) {
+  if (direcao !== "cima" && direcao !== "baixo") return { erro: ERRO_ENTRADA } satisfies ResultadoDados;
   return comAdmin(tenantId, async (t) => ((await moverItem(t, tabela, id, direcao)) ? { ok: true } : { erro: "Não encontrado." }));
 }
 
@@ -44,6 +48,7 @@ export async function moverCategoriaAdmin(tenantId: string, id: string, direcao:
   return mover(tenantId, "categorias", id, direcao);
 }
 export async function alternarCategoriaAdmin(tenantId: string, id: string, ativo: boolean) {
+  if (typeof ativo !== "boolean") return { erro: ERRO_ENTRADA } satisfies ResultadoDados;
   return comAdmin(tenantId, (t) => ativarCategoria(t, id, ativo));
 }
 export async function apagarCategoriaAdmin(tenantId: string, id: string) {
@@ -59,6 +64,7 @@ export async function moverProdutoAdmin(tenantId: string, id: string, direcao: D
   return mover(tenantId, "servicos", id, direcao);
 }
 export async function alternarProdutoAdmin(tenantId: string, id: string, ativo: boolean) {
+  if (typeof ativo !== "boolean") return { erro: ERRO_ENTRADA } satisfies ResultadoDados;
   return comAdmin(tenantId, (t) => ativarServico(t, id, ativo));
 }
 export async function apagarProdutoAdmin(tenantId: string, id: string) {
