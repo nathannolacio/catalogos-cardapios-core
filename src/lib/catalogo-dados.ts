@@ -2,6 +2,7 @@ import { z } from "zod";
 import { and, asc, eq, isNull, max, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { categorias, servicos, tenants } from "@/db/schema";
+import { gravarFormas, lerReais, prepararFormas, PRECO_MAX_CENTAVOS } from "@/lib/formas-venda";
 import { apagarFotos, enviarFoto, erroDaFoto, temFoto } from "@/lib/fotos";
 
 // ---------- Normalização (004 r5) ----------
@@ -251,17 +252,7 @@ export async function salvarDadosNegocio(
 
 // ---------- Serviços (004 r13) ----------
 
-export const PRECO_MAX_CENTAVOS = 9_999_999;
-
-/** "45,90" | "45.90" | "1.234,50" | "0" -> centavos; vazio/ inválido -> undefined. */
-function lerReais(v: string): number | undefined {
-  const s = v.replace(/[R$\s]/g, "");
-  if (!s || !/^\d+([.,]\d{1,2})?$|^\d{1,3}(\.\d{3})*(,\d{1,2})?$/.test(s)) return undefined;
-  // Sem vírgula, "1.234" é milhar (1234); "45.90" é decimal. Com vírgula, os pontos são milhar.
-  const milhar = s.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(s);
-  const n = Number(milhar ? s.replace(/\./g, "").replace(",", ".") : s);
-  return Number.isFinite(n) ? Math.round(n * 100) : undefined;
-}
+export { PRECO_MAX_CENTAVOS };
 
 export const servicoSchema = z
   .object({
@@ -304,12 +295,13 @@ export const servicoSchema = z
 
 type Entrada = Record<string, FormDataEntryValue | null | undefined>;
 
-function lerServico(e: Entrada) {
+/** `precoPelasFormas`: Produtos com o campo `formas`; o preço vem da forma principal e o do formulário é ignorado. */
+function lerServico(e: Entrada, precoPelasFormas = false) {
   const txt = (k: string) => String(e[k] ?? "");
   const p = servicoSchema.safeParse({
     nome: txt("nome"),
     descricao: txt("descricao"),
-    sobConsulta: txt("sobConsulta") === "on" || txt("sobConsulta") === "true",
+    sobConsulta: precoPelasFormas || txt("sobConsulta") === "on" || txt("sobConsulta") === "true",
     preco: txt("preco"),
     duracaoMin: txt("duracaoMin"),
     categoriaId: txt("categoriaId"),
@@ -354,22 +346,39 @@ function validarArquivo(foto: FormDataEntryValue | null | undefined): ResultadoD
   return erro ? { erro, campos: { foto: erro } } : null;
 }
 
+async function tipoDoTenant(tenantId: string) {
+  const [t] = await db.select({ tipo: tenants.tipo }).from(tenants).where(eq(tenants.id, tenantId));
+  return t?.tipo;
+}
+
 export async function criarServico(tenantId: string, e: Entrada): Promise<ResultadoDados> {
-  const l = lerServico(e);
+  const produtos = (await tipoDoTenant(tenantId)) === "produtos";
+  const l = lerServico(e, produtos && e.formas !== undefined);
   if (!l.dados) return { erro: l.erro, campos: l.campos };
   const recusada = validarArquivo(e.foto);
   if (recusada) return recusada;
   if (!(await categoriaDoTenant(tenantId, l.dados.categoriaId))) {
     return { erro: ERRO_CATEGORIA, campos: { categoriaId: ERRO_CATEGORIA } };
   }
+  // 008: em Produtos o preço do item é o da forma principal, gravado junto com as formas.
+  const formas = produtos ? await prepararFormas(tenantId, null, e, l.dados.precoCentavos) : null;
+  if (formas && "erro" in formas) return formas;
   const envio = await tentarEnviar(tenantId, e.foto ?? null);
   const ordem = await proximaOrdem(tenantId, "servicos", l.dados.categoriaId);
-  await db.insert(servicos).values({ tenantId, ...l.dados, fotoUrl: envio.url, ordem });
+  await db.transaction(async (tx) => {
+    const [novo] = await tx
+      .insert(servicos)
+      .values({ tenantId, ...l.dados, ...(formas ? { precoCentavos: formas.precoCentavos } : {}), fotoUrl: envio.url, ordem })
+      .returning({ id: servicos.id });
+    if (formas) await gravarFormas(tx, tenantId, novo.id, formas.formas);
+  });
   return envio.aviso ? { ok: true, aviso: envio.aviso } : { ok: true };
 }
 
 export async function salvarServico(tenantId: string, id: string, e: Entrada): Promise<ResultadoDados> {
-  const l = lerServico(e);
+  const [dono] = await db.select({ tipo: tenants.tipo }).from(tenants).where(eq(tenants.id, tenantId));
+  const produtos = dono?.tipo === "produtos";
+  const l = lerServico(e, produtos && e.formas !== undefined);
   if (!l.dados) return { erro: l.erro, campos: l.campos };
   const recusada = validarArquivo(e.foto);
   if (recusada) return recusada;
@@ -381,11 +390,12 @@ export async function salvarServico(tenantId: string, id: string, e: Entrada): P
     .limit(1);
   if (!atual) return { erro: "Não encontrado." };
   // 007 r4/r7: no tipo Produtos o formulário não manda a duração; o valor gravado fica guardado.
-  const [dono] = await db.select({ tipo: tenants.tipo }).from(tenants).where(eq(tenants.id, tenantId));
   if (e.duracaoMin === undefined || dono?.tipo === "produtos") l.dados.duracaoMin = atual.duracaoMin;
   if (!(await categoriaDoTenant(tenantId, l.dados.categoriaId))) {
     return { erro: ERRO_CATEGORIA, campos: { categoriaId: ERRO_CATEGORIA } };
   }
+  const formas = produtos ? await prepararFormas(tenantId, id, e, l.dados.precoCentavos) : null;
+  if (formas && "erro" in formas) return formas;
   const envio = await tentarEnviar(tenantId, e.foto ?? null);
   let fotoUrl = atual.fotoUrl;
   if (envio.url) fotoUrl = envio.url;
@@ -394,10 +404,18 @@ export async function salvarServico(tenantId: string, id: string, e: Entrada): P
     (l.dados.categoriaId ?? null) !== (atual.categoriaId ?? null)
       ? await proximaOrdem(tenantId, "servicos", l.dados.categoriaId)
       : atual.ordem;
-  await db
-    .update(servicos)
-    .set({ ...l.dados, ...(fotoUrl !== atual.fotoUrl ? { fotoUrl } : {}), ordem })
-    .where(and(eq(servicos.tenantId, tenantId), eq(servicos.id, id)));
+  await db.transaction(async (tx) => {
+    await tx
+      .update(servicos)
+      .set({
+        ...l.dados,
+        ...(formas ? { precoCentavos: formas.precoCentavos } : {}),
+        ...(fotoUrl !== atual.fotoUrl ? { fotoUrl } : {}),
+        ordem,
+      })
+      .where(and(eq(servicos.tenantId, tenantId), eq(servicos.id, id)));
+    if (formas) await gravarFormas(tx, tenantId, id, formas.formas);
+  });
   if (atual.fotoUrl && atual.fotoUrl !== fotoUrl) await apagarFotos([atual.fotoUrl]);
   return envio.aviso ? { ok: true, aviso: envio.aviso } : { ok: true };
 }

@@ -16,6 +16,7 @@ import {
   trocarEmail,
   normalizarEmail,
 } from "@/lib/acesso";
+import { gravarFormas, prepararFormas, salvarRegrasVenda as gravarRegrasVenda } from "@/lib/formas-venda";
 import { lerInteiro, lerPreco, slugify, texto } from "@/lib/formato";
 import { lerTipo, MSG_ESCOLHA_TIPO, trocarTipo } from "@/lib/tipo-catalogo";
 
@@ -150,6 +151,16 @@ export async function mudarTipoCliente(_prev: Resultado, fd: FormData): Promise<
   return { ok: true };
 }
 
+/** 008: regras de venda (atacado e pedido mínimo) da cliente de Produtos. */
+export async function salvarRegrasVendaCliente(_prev: Resultado, fd: FormData): Promise<Resultado> {
+  await exigirAdmin();
+  const id = String(fd.get("id"));
+  const r = await gravarRegrasVenda(id, Object.fromEntries(fd));
+  if ("erro" in r) return { erro: r.erro };
+  revalidatePath(`/admin/clientes/${id}`);
+  return { ok: true };
+}
+
 /** Suspender / Voltar para prévia / Reativar. `previa → ativo` é só pela publicação. */
 export async function mudarStatusCliente(fd: FormData) {
   await exigirAdmin();
@@ -262,14 +273,31 @@ async function validarCategoria(tenantId: string, categoriaId: string | null) {
   if (!c) throw new Error("Categoria inválida.");
 }
 
+/** Formas do produto (só Produtos); erro de validação vira exceção, como no resto deste arquivo. */
+async function formasDoFormulario(tenantId: string, servicoId: string | null, fd: FormData, precoLegado: number | null) {
+  const [dono] = await db.select({ tipo: tenants.tipo }).from(tenants).where(eq(tenants.id, tenantId));
+  if (dono?.tipo !== "produtos") return null;
+  const r = await prepararFormas(tenantId, servicoId, Object.fromEntries(fd), precoLegado);
+  if ("erro" in r) throw new Error(r.erro);
+  return r;
+}
+
 export async function criarServico(_prev: Resultado, fd: FormData): Promise<Resultado> {
   await exigirAdmin();
   try {
     const tenantId = String(fd.get("tenantId"));
     const dados = dadosServico(fd);
     await validarCategoria(tenantId, dados.categoriaId);
+    // 008: em Produtos o preço do item é o da forma principal (sem o campo `formas`, o preço do formulário vira a "Unidade").
+    const formas = await formasDoFormulario(tenantId, null, fd, dados.precoCentavos);
     const fotoUrl = await enviarFoto(tenantId, fd.get("foto"));
-    await db.insert(servicos).values({ tenantId, ...dados, fotoUrl: fotoUrl ?? null });
+    await db.transaction(async (tx) => {
+      const [novo] = await tx
+        .insert(servicos)
+        .values({ tenantId, ...dados, ...(formas ? { precoCentavos: formas.precoCentavos } : {}), fotoUrl: fotoUrl ?? null })
+        .returning({ id: servicos.id });
+      if (formas) await gravarFormas(tx, tenantId, novo.id, formas.formas);
+    });
     revalidatePath(`/admin/clientes/${tenantId}`);
     return { ok: true };
   } catch (e) {
@@ -293,16 +321,20 @@ export async function salvarServico(_prev: Resultado, fd: FormData): Promise<Res
     const [dono] = await db.select({ tipo: tenants.tipo }).from(tenants).where(eq(tenants.id, tenantId));
     if (!fd.has("duracaoMin") || dono?.tipo === "produtos") dados.duracaoMin = atual.duracaoMin;
 
+    const formas = await formasDoFormulario(tenantId, id, fd, dados.precoCentavos);
     const novaFoto = await enviarFoto(tenantId, fd.get("foto"));
     const removerFoto = fd.get("removerFoto") === "on";
     let fotoUrl = atual.fotoUrl;
     if (novaFoto) fotoUrl = novaFoto;
     else if (removerFoto) fotoUrl = null;
 
-    await db
-      .update(servicos)
-      .set({ ...dados, ativo: fd.get("ativo") === "on", fotoUrl })
-      .where(and(eq(servicos.id, id), eq(servicos.tenantId, tenantId)));
+    await db.transaction(async (tx) => {
+      await tx
+        .update(servicos)
+        .set({ ...dados, ...(formas ? { precoCentavos: formas.precoCentavos } : {}), ativo: fd.get("ativo") === "on", fotoUrl })
+        .where(and(eq(servicos.id, id), eq(servicos.tenantId, tenantId)));
+      if (formas) await gravarFormas(tx, tenantId, id, formas.formas);
+    });
     if (atual.fotoUrl && atual.fotoUrl !== fotoUrl) await apagarFotos([atual.fotoUrl]);
     revalidatePath(`/admin/clientes/${tenantId}`);
     return { ok: true };

@@ -4,6 +4,7 @@ import { tenants, type TipoCatalogo } from "@/db/schema";
 
 export const TIPOS_CATALOGO = ["servicos", "produtos"] as const satisfies readonly TipoCatalogo[];
 
+import { criarUnidadeParaItensSemForma } from "@/lib/formas-venda";
 import { MSG_ESCOLHA_TIPO, MSG_TIPO_TRAVADO } from "@/lib/tipo-catalogo-textos";
 
 export { MSG_ESCOLHA_TIPO, MSG_TIPO_TRAVADO };
@@ -23,10 +24,15 @@ export async function trocarTipo(tenantId: string, valor: unknown): Promise<{ ok
   if (t.status !== "previa") return { erro: MSG_TIPO_TRAVADO };
   if (t.tipo === tipo) return { ok: true };
   // A condição de prévia vai no próprio UPDATE: se o status mudou no meio, nada é gravado.
-  const r = await db
-    .update(tenants)
-    .set({ tipo })
-    .where(and(eq(tenants.id, tenantId), eq(tenants.status, "previa")))
-    .returning({ id: tenants.id });
+  // 008: virar Produtos cria a forma "Unidade" dos itens que ainda não têm forma, na mesma transação.
+  const r = await db.transaction(async (tx) => {
+    const feito = await tx
+      .update(tenants)
+      .set({ tipo })
+      .where(and(eq(tenants.id, tenantId), eq(tenants.status, "previa")))
+      .returning({ id: tenants.id });
+    if (feito.length && tipo === "produtos") await criarUnidadeParaItensSemForma(tx, tenantId);
+    return feito;
+  });
   return r.length ? { ok: true } : { erro: MSG_TIPO_TRAVADO };
 }

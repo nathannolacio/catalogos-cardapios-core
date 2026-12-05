@@ -1,6 +1,6 @@
 import { eq, or, and, asc } from "drizzle-orm";
 import { db } from "@/db";
-import { tenants, categorias, servicos, type Tenant } from "@/db/schema";
+import { tenants, categorias, servicos, formasVenda, type Tenant } from "@/db/schema";
 import { usaDuracao } from "@/lib/vocabulario";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -53,6 +53,19 @@ export async function montarCatalogo(t: Tenant) {
       .orderBy(asc(servicos.ordem), asc(servicos.nome)),
   ]);
 
+  const produtos = t.tipo === "produtos";
+  // 008: uma query por tenant, agrupada em memória (só Produtos).
+  const formasPorItem = new Map<string, (typeof formasVenda.$inferSelect)[]>();
+  if (produtos) {
+    const todas = await db
+      .select()
+      .from(formasVenda)
+      .where(eq(formasVenda.tenantId, t.id))
+      .orderBy(asc(formasVenda.ordem), asc(formasVenda.createdAt));
+    for (const f of todas) formasPorItem.set(f.servicoId, [...(formasPorItem.get(f.servicoId) ?? []), f]);
+  }
+  const modo = t.atacadoModo;
+
   const comDuracao = usaDuracao(t.tipo);
   const servicoPublico = (s: (typeof servs)[number]) => ({
     id: s.id,
@@ -61,10 +74,31 @@ export async function montarCatalogo(t: Tenant) {
     precoCentavos: s.precoCentavos,
     duracaoMin: comDuracao ? s.duracaoMin : null, // 007 r7: Produtos não mostra duração
     fotoUrl: s.fotoUrl,
+    ...(produtos
+      ? {
+          formas: (formasPorItem.get(s.id) ?? []).map((f) => ({
+            id: f.id,
+            nome: f.nome,
+            detalhe: f.detalhe,
+            precoCentavos: f.precoCentavos,
+            atacadoCentavos: modo === "nao" ? null : f.atacadoCentavos,
+            atacadoQtd: modo === "quantidade" ? f.atacadoQtd : null,
+          })),
+        }
+      : {}),
   });
 
   return {
     ...statusPublico(t),
+    ...(produtos
+      ? {
+          regrasVenda: {
+            atacado: modo,
+            atacadoAPartirDeCentavos: modo === "valor" ? t.atacadoValorCentavos : null,
+            pedidoMinimoCentavos: t.pedidoMinimoCentavos,
+          },
+        }
+      : {}),
     negocio: {
       nome: t.nome,
       whatsapp: t.whatsapp,
