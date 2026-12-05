@@ -217,43 +217,6 @@ export async function excluirCliente(fd: FormData) {
   redirect("/admin");
 }
 
-// ---------- Categorias ----------
-
-export async function criarCategoria(_prev: Resultado, fd: FormData): Promise<Resultado> {
-  await exigirAdmin();
-  try {
-    const tenantId = String(fd.get("tenantId"));
-    const nome = texto(fd.get("nome"));
-    if (!nome) return { erro: "Informe o nome da categoria." };
-    await db.insert(categorias).values({ tenantId, nome, ordem: lerInteiro(fd.get("ordem")) ?? 0 });
-    revalidatePath(`/admin/clientes/${tenantId}`, "layout");
-    return { ok: true };
-  } catch (e) {
-    return { erro: msg(e) };
-  }
-}
-
-export async function salvarCategoria(fd: FormData) {
-  await exigirAdmin();
-  const id = String(fd.get("id"));
-  const tenantId = String(fd.get("tenantId"));
-  const nome = texto(fd.get("nome"));
-  if (!nome) return;
-  await db
-    .update(categorias)
-    .set({ nome, ordem: lerInteiro(fd.get("ordem")) ?? 0, ativo: fd.get("ativo") === "on" })
-    .where(and(eq(categorias.id, id), eq(categorias.tenantId, tenantId)));
-  revalidatePath(`/admin/clientes/${tenantId}`, "layout");
-}
-
-export async function excluirCategoria(fd: FormData) {
-  await exigirAdmin();
-  const id = String(fd.get("id"));
-  const tenantId = String(fd.get("tenantId"));
-  await db.delete(categorias).where(and(eq(categorias.id, id), eq(categorias.tenantId, tenantId)));
-  revalidatePath(`/admin/clientes/${tenantId}`, "layout");
-}
-
 // ---------- Serviços ----------
 
 function dadosServico(fd: FormData) {
