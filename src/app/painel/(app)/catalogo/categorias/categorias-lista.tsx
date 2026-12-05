@@ -6,18 +6,20 @@ import { useRouter } from "next/navigation";
 import { FolhaConfirmacao } from "@/components/painel/folha-confirmacao";
 import { Interruptor } from "@/components/painel/interruptor";
 import { MSG_SUSPENSA } from "@/lib/cliente-regras";
+import { contarItens, type Vocabulario } from "@/lib/vocabulario";
 import { alternarCategoria, apagarCategoria, criarCategoria, moverCategoria, renomearCategoria } from "../../actions/categorias";
 
 type Cat = { id: string; nome: string; ativo: boolean; servicos: number };
 
 const ERRO_GERAL = "Não foi possível concluir. Tente de novo.";
 
-function meta(c: Cat) {
-  const n = c.servicos === 0 ? "Nenhum serviço nesta categoria" : c.servicos === 1 ? "1 serviço" : `${c.servicos} serviços`;
+function meta(c: Cat, v: Vocabulario) {
+  const n = c.servicos === 0 ? v.nenhumNaCategoria : contarItens(v, c.servicos);
   return c.ativo || c.servicos === 0 ? n : `${n} · desativada`;
 }
 
-export function CategoriasLista({ categorias, somenteLeitura }: { categorias: Cat[]; somenteLeitura: boolean }) {
+export function CategoriasLista({ categorias, somenteLeitura, vocab: v }: { categorias: Cat[]; somenteLeitura: boolean; vocab: Vocabulario }) {
+  const outros = `“Outros ${v.itens}”`;
   const router = useRouter();
   const [ocupado, setOcupado] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
@@ -200,7 +202,7 @@ export function CategoriasLista({ categorias, somenteLeitura }: { categorias: Ca
                   <>
                     <div className="min-w-0 flex-1">
                       <p className={`m-0 truncate text-[15px] font-semibold ${c.ativo ? "" : "text-[#71717A]"}`}>{c.nome}</p>
-                      <p className="m-0 mt-0.5 text-[13px] text-[#52525B]">{meta(c)}</p>
+                      <p className="m-0 mt-0.5 text-[13px] text-[#52525B]">{meta(c, v)}</p>
                     </div>
                     <Interruptor rotulo={`Mostrar ${c.nome} no site`} marcado={c.ativo} desativado={bloq || ocupado} onChange={(v) => rodar(() => alternarCategoria(c.id, v))} />
                     <div data-menu className="relative">
@@ -277,7 +279,7 @@ export function CategoriasLista({ categorias, somenteLeitura }: { categorias: Ca
         </form>
 
         {erroGeral && <p role="alert" className="m-0 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-sm text-[#B91C1C]">{erroGeral}</p>}
-        <p className="m-0 px-1 text-[13px] leading-normal text-[#71717A]">Serviços sem categoria aparecem no fim do site, em “Outros serviços”.</p>
+        <p className="m-0 px-1 text-[13px] leading-normal text-[#71717A]">{v.Itens} sem categoria aparecem no fim do site, em {outros}.</p>
       </div>
 
       {toast && (
@@ -291,12 +293,12 @@ export function CategoriasLista({ categorias, somenteLeitura }: { categorias: Ca
           titulo={`Apagar a categoria ${apagar.nome}?`}
           texto={
             apagar.servicos === 0
-              ? "Esta categoria não tem serviços."
+              ? `Esta categoria não tem ${v.itens}.`
               : apagar.servicos === 1
-                ? "O 1 serviço desta categoria ficará sem categoria e aparecerá em “Outros serviços”."
-                : `Os ${apagar.servicos} serviços desta categoria ficarão sem categoria e aparecerão em “Outros serviços”.`
+                ? `O 1 ${v.item} desta categoria ficará sem categoria e aparecerá em ${outros}.`
+                : `Os ${apagar.servicos} ${v.itens} desta categoria ficarão sem categoria e aparecerão em ${outros}.`
           }
-          aviso="Nenhum serviço é apagado."
+          aviso={`Nenhum ${v.item} é apagado.`}
           confirmar="Apagar categoria"
           ocupado={apagando}
           onConfirmar={confirmarApagar}

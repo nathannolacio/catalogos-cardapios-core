@@ -5,6 +5,7 @@ import { listarClientes } from "@/lib/solicitacoes-painel";
 import { dataCurta, telefoneBonito } from "@/lib/data-painel";
 import { AbasTopo } from "../abas-topo";
 import { BloqueioPro } from "./bloqueio-pro";
+import { vocabulario } from "@/lib/vocabulario";
 
 type SP = Record<string, string | string[] | undefined>;
 const um = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -27,7 +28,7 @@ function resumo(c: { total: number; confirmados: number; naoEnviou: number }) {
 export default async function Pagina({ searchParams }: { searchParams: Promise<SP> }) {
   const { tenant } = await exigirCliente();
   // O plano é checado aqui, no servidor, antes de qualquer consulta de dados.
-  if (!recursosDoPlano(tenant.plano).historicoClientes) return <BloqueioPro negocio={tenant.nome} />;
+  if (!recursosDoPlano(tenant.plano).historicoClientes) return <BloqueioPro negocio={tenant.nome} pedidos={vocabulario(tenant.tipo).Pedidos} />;
 
   const sp = await searchParams;
   const naoEnviou = um(sp.filtro) === "nao-enviou";
@@ -40,8 +41,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<S
   const chips: [string, boolean][] = [["Todos", false], ["Quem não enviou", true]];
   return (
     <div className="md:max-w-[640px]">
-      <h1 className="m-0 text-2xl font-bold tracking-tight">Solicitações</h1>
-      <AbasTopo ativa="clientes" />
+      <h1 className="m-0 text-2xl font-bold tracking-tight">{vocabulario(tenant.tipo).Pedidos}</h1>
+      <AbasTopo pedidos={vocabulario(tenant.tipo).Pedidos} ativa="clientes" />
       {vazioTotal ? (
         <div className="mt-4 rounded-2xl border border-[#EBEBED] bg-white px-5 py-8 text-center">
           <p className="m-0 text-[17px] font-semibold">Nenhum cliente ainda.</p>

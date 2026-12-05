@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { categorias } from "@/db/schema";
 import { exigirCliente } from "@/lib/cliente";
+import { usaDuracao, vocabulario } from "@/lib/vocabulario";
 import { ServicoForm } from "../servico-form";
 
 export default async function Pagina() {
@@ -11,5 +12,5 @@ export default async function Pagina() {
     .from(categorias)
     .where(eq(categorias.tenantId, tenant.id))
     .orderBy(asc(categorias.ordem), asc(categorias.createdAt));
-  return <ServicoForm categorias={cats} somenteLeitura={somenteLeitura} />;
+  return <ServicoForm categorias={cats} somenteLeitura={somenteLeitura} vocab={vocabulario(tenant.tipo)} duracao={usaDuracao(tenant.tipo)} />;
 }

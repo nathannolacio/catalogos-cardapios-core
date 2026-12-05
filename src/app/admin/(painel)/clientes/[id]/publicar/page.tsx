@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { tenants } from "@/db/schema";
+import { vocabulario } from "@/lib/vocabulario";
 import { exigirAdmin } from "@/lib/admin";
 import { resumoPublicacao } from "@/lib/acesso";
 import { ConfirmarPublicacaoForm } from "../confirmar-form";
@@ -25,6 +26,7 @@ export default async function PublicarPage({ params }: { params: Promise<{ id: s
   if (!t) notFound();
   const voltar = `/admin/clientes/${id}`;
   const r = await resumoPublicacao(id);
+  const v = vocabulario(t.tipo);
   if (t.status !== "previa" || !r || !r.email) redirect(voltar);
 
   return (
@@ -34,13 +36,13 @@ export default async function PublicarPage({ params }: { params: Promise<{ id: s
         Confira o que ainda está cadastrado antes de liberar para a cliente.
       </p>
       <div className="mt-5 grid grid-cols-3 gap-2.5">
-        <Item rotulo="Serviços" n={r.servicos} />
+        <Item rotulo={v.Itens} n={r.servicos} />
         <Item rotulo="Categorias" n={r.categorias} />
         <Item rotulo="Pedidos da prévia" n={r.pedidos} />
       </div>
       <div className="mt-3.5 flex gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5">
         <p className="text-sm leading-snug text-amber-900">
-          Confira se os exemplos foram apagados. Serviços e categorias continuam como estão.
+          Confira se os exemplos foram apagados. {v.Itens} e categorias continuam como estão.
         </p>
       </div>
       <p className="mb-2 mt-5 text-sm font-semibold">Ao publicar:</p>

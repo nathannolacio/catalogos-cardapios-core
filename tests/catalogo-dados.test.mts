@@ -234,3 +234,27 @@ test("foto: não imagem e acima de 2 MB são recusadas no servidor; falha de upl
   assert.deepEqual(r, { ok: true, aviso: "O serviço foi salvo sem a foto." });
   assert.equal((await db.select().from(servicos).where(eq(servicos.nome, "SemBlob")))[0].fotoUrl, null);
 });
+
+test("007 r4/r7: salvar sem o campo duração (tipo Produtos) mantém a duração gravada", async () => {
+  const [t] = await db.insert(tenants).values({ slug: "doces-duracao", nome: "Doces", tipo: "produtos" }).returning();
+  assert.ok("ok" in (await c.criarServico(t.id, sv({ nome: "Brigadeiro", duracaoMin: "30" }))));
+  const [item] = await db.select().from(servicos).where(eq(servicos.tenantId, t.id));
+  const semDuracao: Record<string, string> = { nome: "Brigadeiro gourmet", preco: "3,50" };
+  assert.ok("ok" in (await c.salvarServico(t.id, item.id, semDuracao)));
+  const [depois] = await db.select().from(servicos).where(eq(servicos.id, item.id));
+  assert.equal(depois.nome, "Brigadeiro gourmet");
+  assert.equal(depois.duracaoMin, 30);
+  // Com o campo (tipo Serviços), vazio continua apagando a duração, como antes.
+  await db.update(tenants).set({ tipo: "servicos" }).where(eq(tenants.id, t.id));
+  assert.ok("ok" in (await c.salvarServico(t.id, item.id, { ...semDuracao, duracaoMin: "" })));
+  const [limpo] = await db.select().from(servicos).where(eq(servicos.id, item.id));
+  assert.equal(limpo.duracaoMin, null);
+});
+
+test("007: em Produtos a duração fica guardada mesmo se o formulário mandar vazio", async () => {
+  const [t] = await db.insert(tenants).values({ slug: "doces-duracao-2", nome: "Doces", tipo: "produtos" }).returning();
+  const [item] = await db.insert(servicos).values({ tenantId: t.id, nome: "Bolo", duracaoMin: 45 }).returning();
+  assert.ok("ok" in (await c.salvarServico(t.id, item.id, { nome: "Bolo", preco: "10", duracaoMin: "" })));
+  const [depois] = await db.select().from(servicos).where(eq(servicos.id, item.id));
+  assert.equal(depois.duracaoMin, 45);
+});

@@ -10,7 +10,7 @@ type Status = keyof typeof ROTULO_STATUS_SOLICITACAO;
 const ORDEM: Status[] = ["pendente", "confirmado", "nao_enviou"];
 
 /** Situação (atualização otimista, volta e avisa se falhar) e "Apagar solicitação" com folha. */
-export function AcoesDetalhe({ id, status, somenteLeitura }: { id: string; status: Status; somenteLeitura: boolean }) {
+export function AcoesDetalhe({ id, status, somenteLeitura, textos = { apagar: "Apagar solicitação", confirmar: "Apagar esta solicitação?", corpo: "Ela some da lista e das contagens. Não dá para desfazer." } }: { id: string; status: Status; somenteLeitura: boolean; textos?: { apagar: string; confirmar: string; corpo: string } }) {
   const router = useRouter();
   const [atual, setAtual] = useState<Status>(status);
   const [ultimoProp, setUltimoProp] = useState<Status>(status);
@@ -80,14 +80,14 @@ export function AcoesDetalhe({ id, status, somenteLeitura }: { id: string; statu
       </section>
 
       <button type="button" disabled={somenteLeitura} onClick={() => setFolha(true)} className="h-11 self-start border-0 bg-transparent px-1 text-sm font-medium text-[#B91C1C] disabled:opacity-50 max-md:self-stretch">
-        Apagar solicitação
+        {textos.apagar}
       </button>
 
       {folha && (
         <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 md:items-center" onClick={() => !apagando && setFolha(false)}>
           <div role="dialog" aria-modal="true" aria-labelledby="titulo-apagar" onClick={(e) => e.stopPropagation()} className="w-full max-w-[420px] rounded-t-2xl bg-white p-5 md:rounded-2xl">
-            <p id="titulo-apagar" className="m-0 text-[17px] font-semibold">Apagar esta solicitação?</p>
-            <p className="m-0 mt-1.5 text-sm leading-normal text-[#52525B]">Ela some da lista e das contagens. Não dá para desfazer.</p>
+            <p id="titulo-apagar" className="m-0 text-[17px] font-semibold">{textos.confirmar}</p>
+            <p className="m-0 mt-1.5 text-sm leading-normal text-[#52525B]">{textos.corpo}</p>
             <div className="mt-5 flex flex-col gap-2">
               <button type="button" onClick={apagar} disabled={apagando} className="h-12 rounded-xl bg-[#B91C1C] text-[15px] font-semibold text-white disabled:opacity-60">{apagando ? "Apagando…" : "Apagar"}</button>
               <button type="button" onClick={() => setFolha(false)} disabled={apagando} className="h-12 rounded-xl border border-[#E4E4E7] text-[15px] font-medium">Cancelar</button>

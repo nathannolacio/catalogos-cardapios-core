@@ -4,6 +4,7 @@ import { carregarCatalogo } from "@/lib/api";
 import { EmMontagem, ForaDoAr, Indisponivel } from "@/components/estados";
 import { Vitrine } from "@/components/vitrine/Vitrine";
 import { montarGrupos } from "@/lib/vitrine";
+import { vocabulario } from "@/lib/vocabulario";
 
 export const revalidate = 30;
 
@@ -13,9 +14,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const r = await carregarCatalogo();
   if (r.estado === "catalogo") {
     const nome = r.catalogo.negocio.nome;
+    const v = vocabulario(r.catalogo.tipo);
     return {
-      title: `${nome} · serviços e preços`,
-      description: `Serviços e preços de ${nome}.`,
+      title: v.metaTitulo(nome),
+      description: v.metaDescricao(nome),
       robots: r.catalogo.noindex ? SEM_INDEXAR : undefined,
     };
   }

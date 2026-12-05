@@ -5,7 +5,9 @@ import { categorias, servicos } from "@/db/schema";
 import { exigirCliente } from "@/lib/cliente";
 import { formatarDuracao, formatarPreco } from "@/lib/formato";
 import { BotaoAcao } from "@/components/painel/botao-acao";
-import { ListaServicos, type GrupoServicos } from "./lista-servicos";
+import { contarItens, usaDuracao, vocabulario, type Vocabulario } from "@/lib/vocabulario";
+import type { GrupoServicos } from "./lista-servicos";
+import { CatalogoBusca } from "./catalogo-busca";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +17,8 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const { tenant, somenteLeitura } = await exigirCliente();
   const sp = await searchParams;
   const filtro = typeof sp.categoria === "string" ? sp.categoria : undefined;
+  const v = vocabulario(tenant.tipo);
+  const comDuracao = usaDuracao(tenant.tipo);
 
   // Mesma ordem usada por moverItem (ordem, criação, id).
   const [cats, servs] = await Promise.all([
@@ -32,10 +36,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <div aria-hidden="true" className="flex h-[52px] w-[52px] items-center justify-center rounded-[14px] border border-[#EBEBED]">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#52525B" strokeWidth="1.7" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M17.5 14v7M14 17.5h7" strokeLinecap="round" /></svg>
           </div>
-          <p className="m-0 mt-4 text-[17px] font-semibold">Você ainda não cadastrou serviços.</p>
+          <p className="m-0 mt-4 text-[17px] font-semibold">{v.semItens}</p>
           <p className="m-0 mt-1.5 max-w-[290px] text-sm leading-normal text-[#52525B]">Enquanto isso, seu site mostra Catálogo em montagem.</p>
           <div className="mt-[22px] flex flex-col self-stretch">
-            <NovoServico somenteLeitura={somenteLeitura} className="h-12 w-full rounded-xl text-[15px]" />
+            <NovoServico v={v} somenteLeitura={somenteLeitura} className="h-12 w-full rounded-xl text-[15px]" />
           </div>
           <Link href="/painel/catalogo/categorias" className="mt-2 flex h-11 items-center justify-center self-stretch rounded-xl text-sm font-medium text-[#18181B] no-underline">
             Organizar em categorias (opcional)
@@ -61,7 +65,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       id: s.id,
       nome: s.nome,
       preco: formatarPreco(s.precoCentavos),
-      duracao: formatarDuracao(s.duracaoMin),
+      duracao: comDuracao ? formatarDuracao(s.duracaoMin) : null,
       fotoUrl: s.fotoUrl,
       ativo: s.ativo,
       categoria: g.titulo,
@@ -85,7 +89,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
         <div className="min-w-0">
           {titulo}
           <p className="m-0 mt-1 hidden text-sm text-[#52525B] md:block">
-            {servs.length} {servs.length === 1 ? "serviço" : "serviços"} em {ncat} {ncat === 1 ? "categoria" : "categorias"}
+            {contarItens(v, servs.length)} em {ncat} {ncat === 1 ? "categoria" : "categorias"}
           </p>
         </div>
         <div className="flex shrink-0 gap-2">
@@ -94,35 +98,23 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
             Categorias
           </Link>
           <div className="hidden md:block">
-            <NovoServico somenteLeitura={somenteLeitura} className="h-10 rounded-[10px] px-4 text-sm" tamanho={16} />
+            <NovoServico v={v} somenteLeitura={somenteLeitura} className="h-10 rounded-[10px] px-4 text-sm" tamanho={16} />
           </div>
         </div>
       </div>
 
-      {ncat > 0 && (
-        <nav aria-label="Filtrar por categoria" className="-mx-4 flex gap-1 overflow-x-auto whitespace-nowrap px-4 py-3 md:mx-0 md:px-0">
-          {chips.map((c) => {
-            const on = (ativo ?? "") === c.chave;
-            return (
-              <Link
-                key={c.chave || "todas"}
-                href={c.chave ? `/painel/catalogo?categoria=${c.chave}` : "/painel/catalogo"}
-                aria-current={on ? "true" : undefined}
-                className={`inline-flex h-9 shrink-0 items-center rounded-[10px] px-3 text-[13px] no-underline ${on ? "border border-[#E4E4E7] bg-white font-semibold text-[#18181B] shadow-[0_1px_2px_rgba(24,24,27,0.06)]" : "font-medium text-[#52525B]"}`}
-              >
-                {c.titulo}
-              </Link>
-            );
-          })}
-        </nav>
-      )}
-
-      <div className={ncat > 0 ? "" : "mt-4"}>
-        <ListaServicos grupos={visiveis} somenteLeitura={somenteLeitura} />
-      </div>
+      <CatalogoBusca
+        grupos={grupos}
+        visiveis={visiveis}
+        chips={ncat > 0 ? chips : []}
+        ativo={ativo}
+        somenteLeitura={somenteLeitura}
+        vocab={v}
+        comDuracao={comDuracao}
+      />
 
       <div className="fixed bottom-[92px] right-4 z-10 md:hidden">
-        <NovoServico somenteLeitura={somenteLeitura} className="h-[50px] rounded-full px-5 text-[15px] shadow-[0_8px_24px_rgba(9,9,11,0.2)]" />
+        <NovoServico v={v} somenteLeitura={somenteLeitura} className="h-[50px] rounded-full px-5 text-[15px] shadow-[0_8px_24px_rgba(9,9,11,0.2)]" />
       </div>
     </>
   );
@@ -134,18 +126,18 @@ function IconeMais({ tamanho = 18 }: { tamanho?: number }) {
   );
 }
 
-/** "Novo serviço": link normal; na suspensão vira botão desativado com a dica (botao-acao). */
-function NovoServico({ somenteLeitura, className, tamanho = 18 }: { somenteLeitura: boolean; className: string; tamanho?: number }) {
+/** "Novo serviço" / "Novo produto": link normal; na suspensão vira botão desativado com a dica (botao-acao). */
+function NovoServico({ v, somenteLeitura, className, tamanho = 18 }: { v: Vocabulario; somenteLeitura: boolean; className: string; tamanho?: number }) {
   if (somenteLeitura) {
     return (
       <BotaoAcao somenteLeitura variante="nenhuma" className={`inline-flex items-center justify-center gap-2 bg-[#18181B] font-semibold text-white disabled:opacity-50 ${className}`}>
-        <IconeMais tamanho={tamanho} /> Novo serviço
+        <IconeMais tamanho={tamanho} /> {v.novoItem}
       </BotaoAcao>
     );
   }
   return (
     <Link href="/painel/catalogo/servicos/novo" className={`inline-flex items-center justify-center gap-2 bg-[#18181B] font-semibold text-white no-underline ${className}`}>
-      <IconeMais tamanho={tamanho} /> Novo serviço
+      <IconeMais tamanho={tamanho} /> {v.novoItem}
     </Link>
   );
 }

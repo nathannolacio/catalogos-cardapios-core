@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Vocabulario } from "@/lib/vocabulario";
 import { contagens, listar, STATUS, type StatusSolicitacao } from "@/lib/solicitacoes-painel";
 import { dataCurta } from "@/lib/data-painel";
 import { PilulaSituacao } from "@/components/painel/pilula-situacao";
@@ -33,7 +34,7 @@ export async function carregarLista(tenantId: string, f: Filtros) {
 
 type Carregada = Awaited<ReturnType<typeof carregarLista>>;
 
-export function Lista({ dados, filtros, selecionadoId, siteUrl }: { dados: Carregada; filtros: Filtros; selecionadoId?: string; siteUrl?: string }) {
+export function Lista({ dados, filtros, selecionadoId, siteUrl, vocab: v }: { dados: Carregada; filtros: Filtros; selecionadoId?: string; siteUrl?: string; vocab: Vocabulario }) {
   const { itens, temMais, cont, vazioTotal } = dados;
   const manter = { status: filtros.status, q: filtros.q };
 
@@ -43,8 +44,8 @@ export function Lista({ dados, filtros, selecionadoId, siteUrl }: { dados: Carre
         <div aria-hidden="true" className="flex h-[52px] w-[52px] items-center justify-center rounded-[14px] border border-[#EBEBED]">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#52525B" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 13h4l2 3h4l2-3h4" /><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Z" /></svg>
         </div>
-        <p className="m-0 mt-4 text-[17px] font-semibold">Nenhuma solicitação ainda.</p>
-        <p className="m-0 mt-1.5 max-w-[290px] text-sm leading-normal text-[#52525B]">Quando alguém pedir um serviço no seu site, aparece aqui.</p>
+        <p className="m-0 mt-4 text-[17px] font-semibold">{v.nenhumPedidoAinda}</p>
+        <p className="m-0 mt-1.5 max-w-[290px] text-sm leading-normal text-[#52525B]">{v.quandoPedir}</p>
         {siteUrl && (
           <a href={siteUrl} target="_blank" rel="noopener noreferrer" className="mt-[22px] flex h-12 items-center justify-center self-stretch rounded-xl border border-[#E4E4E7] text-[15px] font-medium">Ver meu site</a>
         )}
@@ -103,7 +104,7 @@ export function Lista({ dados, filtros, selecionadoId, siteUrl }: { dados: Carre
                     <span className="truncate text-[15px] font-semibold">{s.nome}</span>
                     <span className="shrink-0 text-[13px] text-[#71717A]">#{s.codigo}</span>
                   </span>
-                  <span className="mt-[3px] block truncate text-[13px] text-[#52525B]">{s.servicoNome ?? "Serviço removido"}</span>
+                  <span className="mt-[3px] block truncate text-[13px] text-[#52525B]">{s.servicoNome ?? v.itemRemovido}</span>
                   <span className="mt-0.5 block text-xs text-[#71717A]">{dataCurta(s.createdAt)}</span>
                 </span>
                 <PilulaSituacao status={s.status} />

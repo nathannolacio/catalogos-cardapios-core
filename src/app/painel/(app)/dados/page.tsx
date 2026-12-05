@@ -1,5 +1,6 @@
 import { exigirCliente } from "@/lib/cliente";
 import { config, urlDoSite } from "@/lib/config";
+import { vocabulario } from "@/lib/vocabulario";
 import { DadosForm } from "./dados-form";
 
 const PLANOS = { start: "Start", pro: "Pro" } as const;
@@ -15,6 +16,8 @@ function formatarWhatsapp(v: string | null) {
 export default async function Pagina() {
   const { tenant, sessao, somenteLeitura } = await exigirCliente();
   const site = urlDoSite(tenant.slug);
+  // 007 r3: a cliente vê o tipo só como informação; só o Nathan troca, no admin.
+  const v = vocabulario(tenant.tipo);
   return (
     <DadosForm
       somenteLeitura={somenteLeitura}
@@ -28,11 +31,13 @@ export default async function Pagina() {
       }}
       fixos={[
         ["Endereço do site", site ? site.replace(/^https?:\/\//, "") : tenant.slug],
+        ["Tipo do catálogo", v.tipo],
         ["Plano", PLANOS[tenant.plano]],
         ["Status", STATUS[tenant.status]],
         ["E-mail de acesso", sessao.user.email],
       ]}
       suporte={config.suporte.email}
+      textos={{ ajudaWhatsapp: v.ajudaWhatsapp, avisoSemWhatsapp: v.avisoSemWhatsapp }}
     />
   );
 }

@@ -6,7 +6,7 @@ import { IconeWhatsapp } from "@/components/vitrine/Contato";
 
 export type Criada = { codigo: string; texto: string; url: string | null };
 
-export function SolicitacaoCriada({ criada, negocio, whatsapp }: { criada: Criada; negocio: string; whatsapp: string | null }) {
+export function SolicitacaoCriada({ criada, negocio, whatsapp, titulo = "Solicitação criada" }: { criada: Criada; negocio: string; whatsapp: string | null; titulo?: string }) {
   const [copiado, setCopiado] = useState(false);
 
   async function copiar() {
@@ -28,7 +28,7 @@ export function SolicitacaoCriada({ criada, negocio, whatsapp }: { criada: Criad
           </svg>
         </div>
         <h2 id="folha-titulo" className="mt-4 text-xl font-[650] tracking-[-0.01em]">
-          Solicitação criada
+          {titulo}
         </h2>
         <p className="mt-2.5 inline-flex h-9 items-center gap-2 rounded-controle border border-borda-forte px-3.5 text-sm text-texto-2">
           Código{" "}

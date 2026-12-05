@@ -237,3 +237,30 @@ test("CACHE_PUBLICO segue o ADR-003", async () => {
   const { CACHE_PUBLICO } = await import("../src/lib/http");
   assert.equal(CACHE_PUBLICO, "public, s-maxage=30, stale-while-revalidate=30, stale-if-error=604800");
 });
+
+test("007: tipo do catálogo (atuais = serviços, troca só em prévia, API devolve o tipo)", async () => {
+  const { trocarTipo, lerTipo, MSG_TIPO_TRAVADO, MSG_ESCOLHA_TIPO } = await import("../src/lib/tipo-catalogo");
+  const { eq } = await import("drizzle-orm");
+  assert.equal(lerTipo(""), undefined);
+  assert.equal(lerTipo("produtos"), "produtos");
+  const [t] = await db.insert(tenants).values({ slug: "doces-tipo", nome: "Doces" }).returning();
+  assert.equal(t.tipo, "servicos");
+  assert.deepEqual(await trocarTipo(t.id, ""), { erro: MSG_ESCOLHA_TIPO });
+  assert.deepEqual(await trocarTipo(t.id, "produtos"), { ok: true });
+  const atual = (await buscarTenant("doces-tipo"))!;
+  assert.equal(atual.tipo, "produtos");
+  assert.equal((await montarCatalogo(atual)).tipo, "produtos");
+  await db.update(tenants).set({ status: "ativo" }).where(eq(tenants.id, t.id));
+  assert.deepEqual(await trocarTipo(t.id, "servicos"), { erro: MSG_TIPO_TRAVADO });
+  assert.equal((await buscarTenant("doces-tipo"))!.tipo, "produtos");
+});
+
+test("007: mensagem do WhatsApp e duração na API conforme o tipo", async () => {
+  const { servicos } = await import("../src/db/schema");
+  const p = { whatsapp: "5511900000000", tipo: "produtos" } as Parameters<typeof sol.mensagemWhatsapp>[0];
+  assert.equal(sol.mensagemWhatsapp(p, "B34", "Bia", "Caixa de brigadeiros").texto, "Olá! Sou Bia e quero pedir: Caixa de brigadeiros\nCódigo do pedido: #B34");
+  const [t] = await db.insert(tenants).values({ slug: "doces-api", nome: "Doces", tipo: "produtos" }).returning();
+  await db.insert(servicos).values({ tenantId: t.id, nome: "Bolo", duracaoMin: 60 });
+  const cat = await montarCatalogo(t);
+  assert.equal(cat.semCategoria[0].duracaoMin, null);
+});

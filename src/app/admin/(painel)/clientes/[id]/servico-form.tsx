@@ -5,6 +5,7 @@ import { criarServico, salvarServico, type Resultado } from "@/app/admin/actions
 import { Aviso } from "@/components/aviso";
 import { precoParaInput } from "@/lib/formato";
 import type { Servico } from "@/db/schema";
+import type { Vocabulario } from "@/lib/vocabulario";
 
 /** Redimensiona para no máximo 1200 px e converte para WebP antes de enviar. */
 async function comprimir(arquivo: File): Promise<File> {
@@ -24,10 +25,15 @@ export function ServicoForm({
   tenantId,
   categorias,
   servico: s,
+  vocab: v,
+  duracao = true,
 }: {
   tenantId: string;
   categorias: { id: string; nome: string }[];
   servico?: Servico;
+  vocab: Vocabulario;
+  /** 007 r7: sem o campo no tipo Produtos; o servidor mantém o valor gravado. */
+  duracao?: boolean;
 }) {
   const acaoServidor = s ? salvarServico : criarServico;
   const ref = useRef<HTMLFormElement>(null);
@@ -65,15 +71,17 @@ export function ServicoForm({
           ))}
         </select>
       </div>
-      <div className="grid grid-cols-3 gap-2">
+      <div className={`grid gap-2 ${duracao ? "grid-cols-3" : "grid-cols-2"}`}>
         <div>
           <label className="rotulo">Preço (R$)</label>
           <input name="preco" inputMode="decimal" defaultValue={precoParaInput(s?.precoCentavos)} placeholder="45,00" className="campo" />
         </div>
-        <div>
-          <label className="rotulo">Duração (min)</label>
-          <input name="duracaoMin" type="number" min={0} defaultValue={s?.duracaoMin ?? ""} className="campo" />
-        </div>
+        {duracao && (
+          <div>
+            <label className="rotulo">Duração (min)</label>
+            <input name="duracaoMin" type="number" min={0} defaultValue={s?.duracaoMin ?? ""} className="campo" />
+          </div>
+        )}
         <div>
           <label className="rotulo">Ordem</label>
           <input name="ordem" type="number" min={0} defaultValue={s?.ordem ?? 0} className="campo" />
@@ -111,9 +119,9 @@ export function ServicoForm({
       <p className="sm:col-span-2 text-xs text-stone-500">Deixe o preço vazio para mostrar “Sob consulta”.</p>
       <div className="sm:col-span-2 flex items-center gap-3">
         <button className="botao" disabled={pendente}>
-          {pendente ? "Salvando..." : s ? "Salvar serviço" : "Adicionar serviço"}
+          {pendente ? "Salvando..." : s ? `Salvar ${v.item}` : `Adicionar ${v.item}`}
         </button>
-        <Aviso estado={estado} okTexto={s ? "Salvo." : "Serviço criado."} />
+        <Aviso estado={estado} okTexto={s ? "Salvo." : `${v.Item} criado.`} />
       </div>
     </form>
   );

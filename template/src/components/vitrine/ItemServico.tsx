@@ -12,9 +12,18 @@ export function ItemServico({
   podeSolicitar,
   onSolicitar,
   acao,
+  rotuloBotao = "Solicitar",
+  nome,
+  categoria,
 }: {
   servico: ServicoPublico;
   podeSolicitar: boolean;
+  /** 007: "Solicitar" (Serviços) ou "Adicionar" (Produtos). */
+  rotuloBotao?: string;
+  /** Nome já com o destaque da busca (padrão: o nome puro). */
+  nome?: ReactNode;
+  /** Nos resultados da busca: nome da categoria acima do item. */
+  categoria?: string | null;
   /** Toque em "Solicitar" (a vitrine abre a folha). */
   onSolicitar?: (servico: ServicoPublico) => void;
   acao?: ReactNode;
@@ -28,7 +37,7 @@ export function ItemServico({
         onClick={() => onSolicitar?.(servico)}
         className="h-10 min-w-11 cursor-pointer rounded-controle border border-borda-forte bg-superficie px-4 text-sm font-medium text-texto shadow-controle"
       >
-        Solicitar
+        {rotuloBotao}
       </button>
     ) : null);
   const foto = servico.fotoUrl;
@@ -36,7 +45,8 @@ export function ItemServico({
   return (
     <article className="grid grid-cols-[1fr_auto] gap-y-3 border-b border-divisor py-4 pb-[18px] last:border-b-0 md:grid-cols-[1fr_auto_auto] md:py-[18px]">
       <div className={`min-w-0 md:col-span-1 md:row-start-1 ${foto ? "" : "col-span-2"}`}>
-        <h3 className="text-[15px] leading-[1.4] font-semibold wrap-break-word md:text-[17px]">{servico.nome}</h3>
+        {categoria && <p className="mb-0.5 text-xs font-medium text-texto-3">{categoria}</p>}
+        <h3 className="text-[15px] leading-[1.4] font-semibold wrap-break-word md:text-[17px]">{nome ?? servico.nome}</h3>
         {servico.descricao && (
           <p className="mt-1 text-sm leading-normal wrap-break-word text-texto-2 md:mt-1.5 md:max-w-[520px] md:text-[15px] md:leading-[1.55]">
             {servico.descricao}

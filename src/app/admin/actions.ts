@@ -17,6 +17,7 @@ import {
   normalizarEmail,
 } from "@/lib/acesso";
 import { lerInteiro, lerPreco, slugify, texto } from "@/lib/formato";
+import { lerTipo, MSG_ESCOLHA_TIPO, trocarTipo } from "@/lib/tipo-catalogo";
 
 export type Resultado = { ok?: boolean; erro?: string } | undefined;
 
@@ -57,6 +58,8 @@ export async function criarCliente(_prev: Resultado, fd: FormData): Promise<Resu
     if (!nome) return { erro: "Informe o nome." };
     const slug = slugify(texto(fd.get("slug")) ?? nome);
     if (!slug) return { erro: "Endereço (slug) inválido." };
+    const tipo = lerTipo(fd.get("tipo"));
+    if (!tipo) return { erro: MSG_ESCOLHA_TIPO };
     const [t] = await db
       .insert(tenants)
       .values({
@@ -64,6 +67,7 @@ export async function criarCliente(_prev: Resultado, fd: FormData): Promise<Resu
         slug,
         plano: umDe(PLANOS, fd.get("plano") ?? "start", "Plano"),
         status: "previa",
+        tipo,
       })
       .returning({ id: tenants.id });
     id = t.id;
@@ -133,6 +137,17 @@ export async function mudarPlanoCliente(fd: FormData) {
   await db.update(tenants).set({ plano, planoAlteradoEm: new Date() }).where(eq(tenants.id, id));
   revalidatePath("/admin");
   revalidatePath(`/admin/clientes/${id}`);
+}
+
+/** 007 r3: troca o tipo do catálogo; o servidor recusa fora de prévia. */
+export async function mudarTipoCliente(_prev: Resultado, fd: FormData): Promise<Resultado> {
+  await exigirAdmin();
+  const id = String(fd.get("id"));
+  const r = await trocarTipo(id, fd.get("tipo"));
+  if ("erro" in r) return { erro: r.erro };
+  revalidatePath("/admin");
+  revalidatePath(`/admin/clientes/${id}`);
+  return { ok: true };
 }
 
 /** Suspender / Voltar para prévia / Reativar. `previa → ativo` é só pela publicação. */
@@ -227,7 +242,7 @@ export async function excluirCategoria(fd: FormData) {
 
 function dadosServico(fd: FormData) {
   const nome = texto(fd.get("nome"));
-  if (!nome) throw new Error("Informe o nome do serviço.");
+  if (!nome) throw new Error("Informe o nome.");
   return {
     nome,
     descricao: texto(fd.get("descricao")),
@@ -273,7 +288,10 @@ export async function salvarServico(_prev: Resultado, fd: FormData): Promise<Res
       .select()
       .from(servicos)
       .where(and(eq(servicos.id, id), eq(servicos.tenantId, tenantId)));
-    if (!atual) return { erro: "Serviço não encontrado." };
+    if (!atual) return { erro: "Item não encontrado." };
+    // 007 r4/r7: em Produtos o formulário não manda a duração; o valor gravado fica guardado.
+    const [dono] = await db.select({ tipo: tenants.tipo }).from(tenants).where(eq(tenants.id, tenantId));
+    if (!fd.has("duracaoMin") || dono?.tipo === "produtos") dados.duracaoMin = atual.duracaoMin;
 
     const novaFoto = await enviarFoto(tenantId, fd.get("foto"));
     const removerFoto = fd.get("removerFoto") === "on";
