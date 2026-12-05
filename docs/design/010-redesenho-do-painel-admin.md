@@ -1,6 +1,6 @@
 ---
 spec: 010
-status: aguardando-aprovacao   # rascunho | aguardando-aprovacao | aprovado
+status: aprovado   # rascunho | aguardando-aprovacao | aprovado
 artifact: https://claude.ai/artifact/AphT6q5LpmBRMH8ZwKJD2U
 ---
 
