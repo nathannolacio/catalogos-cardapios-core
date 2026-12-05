@@ -18,6 +18,8 @@ import { PublicacaoCard } from "./publicacao-card";
 import { DadosClienteForm } from "./dados-form";
 import { NovaCategoriaForm } from "./nova-categoria-form";
 import { ServicoForm } from "./servico-form";
+import { RegrasVendaForm } from "./regras-venda-form";
+import { precoParaInput } from "@/lib/formato";
 import { TipoForm } from "./tipo-form";
 import { FiltroNome } from "./filtro-nome";
 import { rotuloFormas } from "@/lib/formas-form";
@@ -165,6 +167,12 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
       <section className="cartao space-y-4">
         <h2 className="font-semibold">Dados do negócio</h2>
         <DadosClienteForm cliente={t} />
+        {produtos && (
+          <RegrasVendaForm
+            id={t.id}
+            inicial={{ modo: t.atacadoModo, valor: precoParaInput(t.atacadoValorCentavos), minimo: precoParaInput(t.pedidoMinimoCentavos) }}
+          />
+        )}
       </section>
 
       <section className="cartao space-y-4">

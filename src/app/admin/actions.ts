@@ -20,7 +20,7 @@ import { gravarFormas, prepararFormas, salvarRegrasVenda as gravarRegrasVenda } 
 import { lerInteiro, lerPreco, slugify, texto } from "@/lib/formato";
 import { lerTipo, MSG_ESCOLHA_TIPO, trocarTipo } from "@/lib/tipo-catalogo";
 
-export type Resultado = { ok?: boolean; erro?: string } | undefined;
+export type Resultado = { ok?: boolean; erro?: string; campos?: Record<string, string> } | undefined;
 
 const STATUS_TENANT = ["previa", "ativo", "suspenso"] as const;
 const PLANOS = ["start", "pro"] as const;
@@ -156,7 +156,7 @@ export async function salvarRegrasVendaCliente(_prev: Resultado, fd: FormData): 
   await exigirAdmin();
   const id = String(fd.get("id"));
   const r = await gravarRegrasVenda(id, Object.fromEntries(fd));
-  if ("erro" in r) return { erro: r.erro };
+  if ("erro" in r) return { erro: r.erro, campos: r.campos };
   revalidatePath(`/admin/clientes/${id}`);
   return { ok: true };
 }
