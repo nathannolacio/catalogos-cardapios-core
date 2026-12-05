@@ -1,7 +1,9 @@
 import { exigirCliente } from "@/lib/cliente";
 import { config, urlDoSite } from "@/lib/config";
 import { vocabulario } from "@/lib/vocabulario";
+import { precoParaInput } from "@/lib/formato";
 import { DadosForm } from "./dados-form";
+import { RegrasVenda } from "./regras-venda";
 
 const PLANOS = { start: "Start", pro: "Pro" } as const;
 const STATUS = { previa: "Em prévia", ativo: "Ativo", suspenso: "Suspenso" } as const;
@@ -18,8 +20,16 @@ export default async function Pagina() {
   const site = urlDoSite(tenant.slug);
   // 007 r3: a cliente vê o tipo só como informação; só o Nathan troca, no admin.
   const v = vocabulario(tenant.tipo);
+  const regras =
+    tenant.tipo === "produtos" ? (
+      <RegrasVenda
+        somenteLeitura={somenteLeitura}
+        inicial={{ modo: tenant.atacadoModo, valor: precoParaInput(tenant.atacadoValorCentavos), minimo: precoParaInput(tenant.pedidoMinimoCentavos) }}
+      />
+    ) : null;
   return (
     <DadosForm
+      regras={regras}
       somenteLeitura={somenteLeitura}
       dados={{
         nome: tenant.nome,
