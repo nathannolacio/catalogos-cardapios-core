@@ -62,6 +62,11 @@ Confirmado ou Não enviou. Só contas com `role = admin` entram; cadastro públi
 2. **Neon pela integração da Vercel** (Storage → Neon, região São Paulo): conecte só a Production e Preview,
    marque "Create database branch" apenas para Preview e use o prefixo `DATABASE` (gera `DATABASE_URL`).
    Development fica fora para o `npm run dev` nunca apontar para o banco de produção.
+   O plano Free do Neon aceita **10 branches** por projeto. Cada branch de Git com preview cria uma
+   `preview/<branch>` no Neon, e quando o limite enche todo preview falha antes do build com
+   "Resource provisioning failed". O workflow `.github/workflows/neon-limpa-preview.yml` apaga a branch do
+   Neon quando o PR fecha; ele precisa, em GitHub → Settings → Secrets and variables → Actions, da variável
+   `NEON_PROJECT_ID` (Neon → Project settings) e do secret `NEON_API_KEY` (Neon → Account settings → API keys).
 3. **Blob**: dois stores, um conectado só a Production e outro a Preview + Development, para teste nunca apagar foto real.
 4. Variáveis:
    - `BETTER_AUTH_SECRET`: um valor diferente para Production e outro para Preview/Development.
