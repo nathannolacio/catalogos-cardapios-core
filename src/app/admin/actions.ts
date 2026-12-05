@@ -18,7 +18,6 @@ import {
 } from "@/lib/acesso";
 import { lerInteiro, lerPreco, slugify, texto } from "@/lib/formato";
 import { lerTipo, MSG_ESCOLHA_TIPO, trocarTipo } from "@/lib/tipo-catalogo";
-import { usaDuracao } from "@/lib/vocabulario";
 
 export type Resultado = { ok?: boolean; erro?: string } | undefined;
 
@@ -243,7 +242,7 @@ export async function excluirCategoria(fd: FormData) {
 
 function dadosServico(fd: FormData) {
   const nome = texto(fd.get("nome"));
-  if (!nome) throw new Error("Informe o nome do serviço.");
+  if (!nome) throw new Error("Informe o nome.");
   return {
     nome,
     descricao: texto(fd.get("descricao")),
@@ -289,7 +288,9 @@ export async function salvarServico(_prev: Resultado, fd: FormData): Promise<Res
       .select()
       .from(servicos)
       .where(and(eq(servicos.id, id), eq(servicos.tenantId, tenantId)));
-    if (!atual) return { erro: "Serviço não encontrado." };
+    if (!atual) return { erro: "Item não encontrado." };
+    // 007 r4/r7: em Produtos o formulário não manda a duração; o valor gravado fica guardado.
+    if (!fd.has("duracaoMin")) dados.duracaoMin = atual.duracaoMin;
 
     const novaFoto = await enviarFoto(tenantId, fd.get("foto"));
     const removerFoto = fd.get("removerFoto") === "on";

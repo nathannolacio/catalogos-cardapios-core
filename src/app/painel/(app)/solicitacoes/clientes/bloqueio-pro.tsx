@@ -2,12 +2,12 @@ import { linkWhatsappSuporte } from "@/lib/config";
 import { AbasTopo } from "../abas-topo";
 
 /** Tela do Start: "Disponível no Pro". Sem nenhum dado de cliente (006 r5). */
-export function BloqueioPro({ negocio }: { negocio: string }) {
+export function BloqueioPro({ negocio, pedidos = "Solicitações" }: { negocio: string; pedidos?: string }) {
   const link = linkWhatsappSuporte(`Olá! Quero passar o ${negocio} para o plano Pro.`);
   return (
     <>
-      <h1 className="m-0 text-2xl font-bold tracking-tight">Solicitações</h1>
-      <AbasTopo ativa="clientes" bloqueada />
+      <h1 className="m-0 text-2xl font-bold tracking-tight">{pedidos}</h1>
+      <AbasTopo pedidos={pedidos} ativa="clientes" bloqueada />
       <div className="mt-4 flex flex-col items-center rounded-2xl border border-[#EBEBED] bg-white px-5 pb-6 pt-8 text-center md:max-w-[480px]">
         <div aria-hidden="true" className="flex h-[52px] w-[52px] items-center justify-center rounded-[14px] border border-[#EBEBED]">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#52525B" strokeWidth="1.7" strokeLinecap="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>

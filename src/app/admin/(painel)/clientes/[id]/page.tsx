@@ -19,6 +19,7 @@ import { DadosClienteForm } from "./dados-form";
 import { NovaCategoriaForm } from "./nova-categoria-form";
 import { ServicoForm } from "./servico-form";
 import { TipoForm } from "./tipo-form";
+import { usaDuracao, vocabulario } from "@/lib/vocabulario";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -40,6 +41,8 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
       .limit(50),
   ]);
 
+  const v = vocabulario(t.tipo);
+  const comDuracao = usaDuracao(t.tipo);
   const nomeCat = new Map(cats.map((c) => [c.id, c.nome]));
   const opcoesCat = cats.map((c) => ({ id: c.id, nome: c.nome }));
 
@@ -172,7 +175,7 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
                 <form action={excluirCategoria}>
                   <input type="hidden" name="id" value={c.id} />
                   <input type="hidden" name="tenantId" value={t.id} />
-                  <button className="botao-perigo" title="Os serviços dela ficam sem categoria">
+                  <button className="botao-perigo" title={`Os ${v.itens} dela ficam sem categoria`}>
                     Excluir
                   </button>
                 </form>
@@ -184,7 +187,7 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
       </section>
 
       <section className="cartao space-y-4">
-        <h2 className="font-semibold">Serviços ({servs.length})</h2>
+        <h2 className="font-semibold">{v.Itens} ({servs.length})</h2>
         <ul className="divide-y divide-stone-100">
           {servs.map((s) => (
             <li key={s.id} className="py-3">
@@ -200,17 +203,17 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
                     <p className={`truncate font-medium ${s.ativo ? "" : "text-stone-400 line-through"}`}>{s.nome}</p>
                     <p className="truncate text-xs text-stone-500">
                       {s.categoriaId ? nomeCat.get(s.categoriaId) : "Sem categoria"} · {formatarPreco(s.precoCentavos)}
-                      {s.duracaoMin ? ` · ${s.duracaoMin} min` : ""}
+                      {comDuracao && s.duracaoMin ? ` · ${s.duracaoMin} min` : ""}
                     </p>
                   </div>
                   <span className="text-xs text-stone-400">editar</span>
                 </summary>
                 <div className="mt-4 space-y-3 rounded-lg bg-stone-50 p-4">
-                  <ServicoForm tenantId={t.id} categorias={opcoesCat} servico={s} />
+                  <ServicoForm tenantId={t.id} categorias={opcoesCat} servico={s} vocab={v} duracao={comDuracao} />
                   <form action={excluirServico}>
                     <input type="hidden" name="id" value={s.id} />
                     <input type="hidden" name="tenantId" value={t.id} />
-                    <button className="botao-perigo">Excluir serviço</button>
+                    <button className="botao-perigo">Excluir {v.item}</button>
                   </form>
                 </div>
               </details>
@@ -218,17 +221,17 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
           ))}
         </ul>
         <details className="rounded-lg border border-dashed border-stone-300 p-4" open={servs.length === 0}>
-          <summary className="cursor-pointer text-sm font-medium">+ Novo serviço</summary>
+          <summary className="cursor-pointer text-sm font-medium">+ {v.novoItem}</summary>
           <div className="mt-4">
-            <ServicoForm tenantId={t.id} categorias={opcoesCat} />
+            <ServicoForm tenantId={t.id} categorias={opcoesCat} vocab={v} duracao={comDuracao} />
           </div>
         </details>
       </section>
 
       <section className="cartao space-y-4">
-        <h2 className="font-semibold">Solicitações recentes</h2>
+        <h2 className="font-semibold">{v.Pedidos} recentes</h2>
         {sols.length === 0 ? (
-          <p className="text-sm text-stone-500">Nenhuma solicitação ainda.</p>
+          <p className="text-sm text-stone-500">{v.nenhumPedidoAinda}</p>
         ) : (
           <ul className="divide-y divide-stone-100">
             {sols.map((s) => (
@@ -238,7 +241,7 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
                     <span className="font-mono text-stone-500">#{s.codigo}</span> {s.nome}
                   </p>
                   <p className="text-xs text-stone-500">
-                    {s.servicoNome ?? "Sem serviço"} · {s.telefone} ·{" "}
+                    {s.servicoNome ?? v.semPedidoItem} · {s.telefone} ·{" "}
                     {s.createdAt.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}
                     {" · "}
                     {s.aceiteOrigem === "lembrado" ? "Concordo lembrado" : "Concordo marcado"}
@@ -270,7 +273,7 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
       <section className="cartao space-y-3 border-red-200">
         <h2 className="font-semibold text-red-800">Excluir cliente</h2>
         <p className="text-sm text-stone-600">
-          Apaga a cliente, categorias, serviços, fotos e solicitações. Não tem volta. Para confirmar, digite{" "}
+          Apaga a cliente, categorias, {v.itens}, fotos e {v.pedidos}. Não tem volta. Para confirmar, digite{" "}
           <span className="font-mono">{t.slug}</span>.
         </p>
         <form action={excluirCliente} className="flex gap-2">

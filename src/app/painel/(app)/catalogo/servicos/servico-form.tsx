@@ -8,6 +8,7 @@ import { FolhaConfirmacao } from "@/components/painel/folha-confirmacao";
 import { Interruptor } from "@/components/painel/interruptor";
 import { Segmentado } from "@/components/painel/segmentado";
 import { MSG_SUSPENSA } from "@/lib/cliente-regras";
+import type { Vocabulario } from "@/lib/vocabulario";
 import { apagarServico, criarServico, salvarServico } from "../../actions/servicos";
 
 type Servico = {
@@ -34,10 +35,15 @@ export function ServicoForm({
   categorias,
   servico,
   somenteLeitura,
+  vocab,
+  duracao = true,
 }: {
   categorias: { id: string; nome: string }[];
   servico?: Servico;
   somenteLeitura: boolean;
+  vocab: Vocabulario;
+  /** 007 r7: false no tipo Produtos (campo some e o valor gravado fica guardado). */
+  duracao?: boolean;
 }) {
   const router = useRouter();
   const editando = !!servico;
@@ -117,7 +123,7 @@ export function ServicoForm({
     if (v.sobConsulta) fd.set("sobConsulta", "on");
     fd.set("preco", v.sobConsulta ? "" : v.preco);
     const total = v.horas * 60 + v.minutos;
-    fd.set("duracaoMin", total ? String(total) : "");
+    if (duracao) fd.set("duracaoMin", total ? String(total) : "");
     fd.set("categoriaId", v.categoriaId);
     fd.set("ativo", v.ativo ? "on" : "");
     if (foto) fd.set("foto", foto);
@@ -131,7 +137,7 @@ export function ServicoForm({
         return;
       }
       setErros({});
-      setToast(r.aviso ? `Salvo. ${r.aviso}` : "Salvo. No site em até 1 minuto.");
+      setToast(r.aviso ? `Salvo. ${vocab.itemSalvoSemFoto}` : "Salvo. No site em até 1 minuto.");
       if (editando) {
         setBase(v);
         setFoto(null);
@@ -179,7 +185,7 @@ export function ServicoForm({
         <Link href="/painel/catalogo" aria-label="Voltar para o catálogo" className="flex h-11 w-11 items-center justify-center">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#18181B" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
         </Link>
-        <h1 className="m-0 text-[17px] font-semibold">{editando ? "Editar serviço" : "Novo serviço"}</h1>
+        <h1 className="m-0 text-[17px] font-semibold">{editando ? vocab.editarItem : vocab.novoItem}</h1>
       </div>
 
       {bloqueado && (
@@ -277,7 +283,7 @@ export function ServicoForm({
             )}
             {v.sobConsulta && <p className="m-0 text-[13px] text-[#71717A]">O site mostra “Sob consulta” no lugar do valor.</p>}
           </div>
-          <div className="flex flex-col gap-1.5">
+          {duracao && <div className="flex flex-col gap-1.5">
             <p className="m-0 text-sm font-medium">Duração <span className="font-normal text-[#71717A]">(opcional)</span></p>
             <div className="grid grid-cols-2 gap-2">
               <select aria-label="Horas" value={v.horas} disabled={bloqueado} onChange={(e) => mudar("horas", Number(e.target.value))} className={seletor}>
@@ -293,7 +299,7 @@ export function ServicoForm({
             </div>
             <p className="m-0 text-[13px] text-[#71717A]">Deixe em 0 h 0 min para não mostrar a duração.</p>
             {campoErro("duracaoMin")}
-          </div>
+          </div>}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="sc" className="text-sm font-medium">Categoria</label>
             <select
@@ -317,7 +323,7 @@ export function ServicoForm({
         <section className={`${caixa} flex items-center justify-between gap-3 !py-3.5`}>
           <div>
             <p className="m-0 text-[15px] font-semibold">Mostrar no site</p>
-            <p className="m-0 mt-0.5 text-[13px] text-[#52525B]">Desligado, o serviço fica só no painel.</p>
+            <p className="m-0 mt-0.5 text-[13px] text-[#52525B]">Desligado, o {vocab.item} fica só no painel.</p>
           </div>
           <Interruptor rotulo="Mostrar no site" marcado={v.ativo} desativado={bloqueado} onChange={(x) => mudar("ativo", x)} />
         </section>
@@ -330,7 +336,7 @@ export function ServicoForm({
             className="flex h-12 items-center justify-center gap-2 rounded-xl border border-[#FECACA] bg-white text-sm font-medium text-[#B91C1C] disabled:opacity-50"
           >
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
-            Apagar serviço
+            Apagar {vocab.item}
           </button>
         )}
 
@@ -357,10 +363,10 @@ export function ServicoForm({
 
       {folha?.tipo === "apagar" && (
         <FolhaConfirmacao
-          titulo={`Apagar o serviço ${servico?.nome ?? ""}?`}
-          texto="O serviço e a foto saem do site. Os pedidos já recebidos continuam como estavam."
+          titulo={`Apagar o ${vocab.item} ${servico?.nome ?? ""}?`}
+          texto={`O ${vocab.item} e a foto saem do site. Os pedidos já recebidos continuam como estavam.`}
           aviso="Esta ação não pode ser desfeita."
-          confirmar="Apagar serviço"
+          confirmar={`Apagar ${vocab.item}`}
           ocupado={apagando}
           onConfirmar={apagar}
           onCancelar={fecharFolha}

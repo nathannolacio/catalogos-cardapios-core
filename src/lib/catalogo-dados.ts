@@ -335,7 +335,7 @@ async function categoriaDoTenant(tenantId: string, categoriaId: string | null) {
   return !!c;
 }
 
-const AVISO_SEM_FOTO = "O serviço foi salvo sem a foto.";
+const AVISO_SEM_FOTO = "O serviço foi salvo sem a foto."; // a tela troca pelo texto do tipo (vocabulario.itemSalvoSemFoto)
 const ERRO_CATEGORIA = "Escolha uma categoria da sua lista.";
 
 /** Sobe a foto; se falhar, devolve o aviso em vez de derrubar o salvamento. */
@@ -380,6 +380,8 @@ export async function salvarServico(tenantId: string, id: string, e: Entrada): P
     .where(and(eq(servicos.tenantId, tenantId), eq(servicos.id, id)))
     .limit(1);
   if (!atual) return { erro: "Não encontrado." };
+  // 007 r4/r7: no tipo Produtos o formulário não manda a duração; o valor gravado fica guardado.
+  if (e.duracaoMin === undefined) l.dados.duracaoMin = atual.duracaoMin;
   if (!(await categoriaDoTenant(tenantId, l.dados.categoriaId))) {
     return { erro: ERRO_CATEGORIA, campos: { categoriaId: ERRO_CATEGORIA } };
   }

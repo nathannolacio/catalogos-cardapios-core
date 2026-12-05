@@ -6,11 +6,12 @@ import { chaveTelefone, historico, linkWhatsapp } from "@/lib/solicitacoes-paine
 import { dataCurta, telefoneBonito } from "@/lib/data-painel";
 import { PilulaSituacao } from "@/components/painel/pilula-situacao";
 import { BloqueioPro } from "../bloqueio-pro";
+import { vocabulario } from "@/lib/vocabulario";
 
 export default async function Pagina({ params }: { params: Promise<{ chave: string }> }) {
   const { tenant } = await exigirCliente();
   // Plano checado no servidor antes de qualquer consulta (Start não vê dados do Pro nem pelo endereço).
-  if (!recursosDoPlano(tenant.plano).historicoClientes) return <BloqueioPro negocio={tenant.nome} />;
+  if (!recursosDoPlano(tenant.plano).historicoClientes) return <BloqueioPro negocio={tenant.nome} pedidos={vocabulario(tenant.tipo).Pedidos} />;
 
   const { chave } = await params;
   if (!/^\d{8,13}$/.test(chave) || chaveTelefone(chave) !== chave) notFound();
@@ -50,7 +51,7 @@ export default async function Pagina({ params }: { params: Promise<{ chave: stri
           <li key={p.id} className="border-b border-[#F0F0F1] last:border-b-0">
             <Link href={`/painel/solicitacoes/${p.id}`} className="flex min-h-[60px] items-center gap-3 px-0.5 py-3">
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">{p.servicoNome ?? "Serviço removido"}</span>
+                <span className="block truncate text-sm font-semibold">{p.servicoNome ?? vocabulario(tenant.tipo).itemRemovido}</span>
                 <span className="mt-0.5 block text-xs text-[#71717A]">#{p.codigo} · {dataCurta(p.createdAt)}</span>
               </span>
               <PilulaSituacao status={p.status} />

@@ -6,6 +6,7 @@ import { moverServico } from "../actions/servicos";
 import { BotaoAcao } from "@/components/painel/botao-acao";
 import { useToast } from "@/components/painel/toast";
 import { MSG_SUSPENSA } from "@/lib/cliente-regras";
+import { contarItens, type Vocabulario } from "@/lib/vocabulario";
 
 export type ItemServico = {
   id: string;
@@ -21,8 +22,6 @@ export type ItemServico = {
 };
 export type GrupoServicos = { chave: string; titulo: string; ativa: boolean; itens: ItemServico[] };
 
-const plural = (n: number) => `${n} ${n === 1 ? "serviço" : "serviços"}`;
-
 function Miniatura({ item, lado }: { item: ItemServico; lado: number }) {
   const estilo = { width: lado, height: lado };
   return item.fotoUrl ? (
@@ -35,7 +34,21 @@ function Miniatura({ item, lado }: { item: ItemServico; lado: number }) {
 
 const seta = "flex h-10 w-10 items-center justify-center rounded-[10px] text-[#52525B] hover:bg-[#F4F4F5] disabled:opacity-30 disabled:hover:bg-transparent";
 
-export function ListaServicos({ grupos, somenteLeitura }: { grupos: GrupoServicos[]; somenteLeitura: boolean }) {
+export function ListaServicos({
+  grupos,
+  somenteLeitura,
+  vocab,
+  comDuracao = true,
+}: {
+  grupos: GrupoServicos[];
+  somenteLeitura: boolean;
+  vocab: Vocabulario;
+  /** 007 r7: sem a coluna Duração no tipo Produtos. */
+  comDuracao?: boolean;
+}) {
+  const colunas = comDuracao
+    ? "grid-cols-[minmax(0,2.4fr)_minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.4fr)_88px]"
+    : "grid-cols-[minmax(0,2.4fr)_minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,1.4fr)_88px]";
   const [pendente, iniciar] = useTransition();
   const { toast, mostrar } = useToast();
 
@@ -69,10 +82,10 @@ export function ListaServicos({ grupos, somenteLeitura }: { grupos: GrupoServico
           <section key={g.chave} aria-label={g.titulo} className="rounded-2xl border border-[#EBEBED] bg-white px-3.5">
             <div className="flex items-baseline justify-between gap-3 pb-1.5 pt-3.5">
               <h2 className="m-0 min-w-0 truncate text-base font-semibold">{g.titulo}</h2>
-              <span className="shrink-0 text-[13px] text-[#71717A]">{plural(g.itens.length)}</span>
+              <span className="shrink-0 text-[13px] text-[#71717A]">{contarItens(vocab, g.itens.length)}</span>
             </div>
-            {!g.ativa && <p className="m-0 mb-2 rounded-[10px] bg-[#F4F4F5] px-2.5 py-2 text-[13px] text-[#52525B]">Categoria desativada: nenhum destes serviços aparece no site</p>}
-            {g.itens.length === 0 && <p className="m-0 pb-4 pt-1 text-[13px] text-[#71717A]">Nenhum serviço nesta categoria</p>}
+            {!g.ativa && <p className="m-0 mb-2 rounded-[10px] bg-[#F4F4F5] px-2.5 py-2 text-[13px] text-[#52525B]">{vocab.categoriaDesativada}</p>}
+            {g.itens.length === 0 && <p className="m-0 pb-4 pt-1 text-[13px] text-[#71717A]">{vocab.nenhumNaCategoria}</p>}
             {g.itens.map((it, i) => (
               <div key={it.id} className={`flex min-h-16 items-center gap-1 py-2 ${i < g.itens.length - 1 ? "border-b border-[#F0F0F1]" : ""}`}>
                 <Link href={`/painel/catalogo/servicos/${it.id}`} className="flex min-w-0 flex-1 items-center gap-3 py-1 text-[#18181B] no-underline">
@@ -94,21 +107,21 @@ export function ListaServicos({ grupos, somenteLeitura }: { grupos: GrupoServico
 
       {/* Computador: tabela */}
       <div className="hidden overflow-hidden rounded-2xl border border-[#EBEBED] bg-white md:block">
-        <div className="grid grid-cols-[minmax(0,2.4fr)_minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.4fr)_88px] gap-4 border-b border-[#F0F0F1] bg-[#FAFAFA] px-5 py-3 text-xs font-semibold text-[#71717A]">
-          <span>Serviço</span><span>Categoria</span><span>Preço</span><span>Duração</span><span>Situação</span><span className="sr-only">Ordem</span>
+        <div className={`grid ${colunas} gap-4 border-b border-[#F0F0F1] bg-[#FAFAFA] px-5 py-3 text-xs font-semibold text-[#71717A]`}>
+          <span>{vocab.Item}</span><span>Categoria</span><span>Preço</span>{comDuracao && <span>Duração</span>}<span>Situação</span><span className="sr-only">Ordem</span>
         </div>
-        {grupos.every((g) => g.itens.length === 0) && <p className="m-0 px-5 py-6 text-sm text-[#71717A]">Nenhum serviço nesta categoria</p>}
+        {grupos.every((g) => g.itens.length === 0) && <p className="m-0 px-5 py-6 text-sm text-[#71717A]">{vocab.nenhumNaCategoria}</p>}
         {grupos.flatMap((g) => g.itens).map((it, i, todos) => {
           const situacao = !it.ativo ? "Desativado" : !it.categoriaAtiva ? "Categoria desativada" : "No site";
           return (
-            <div key={it.id} className={`grid grid-cols-[minmax(0,2.4fr)_minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.4fr)_88px] items-center gap-4 px-5 py-2.5 ${i < todos.length - 1 ? "border-b border-[#F0F0F1]" : ""}`}>
+            <div key={it.id} className={`grid ${colunas} items-center gap-4 px-5 py-2.5 ${i < todos.length - 1 ? "border-b border-[#F0F0F1]" : ""}`}>
               <Link href={`/painel/catalogo/servicos/${it.id}`} className="flex min-w-0 items-center gap-3 text-[#18181B] no-underline">
                 <Miniatura item={it} lado={36} />
                 <span className={`truncate text-sm font-semibold ${it.ativo ? "" : "text-[#71717A]"}`}>{it.nome}</span>
               </Link>
               <span className="truncate text-sm text-[#52525B]">{it.categoria}</span>
               <span className="text-sm">{it.preco}</span>
-              <span className="text-sm text-[#52525B]">{it.duracao ?? "—"}</span>
+              {comDuracao && <span className="text-sm text-[#52525B]">{it.duracao ?? "—"}</span>}
               <span>
                 <span className={`inline-flex h-6 items-center whitespace-nowrap rounded-full px-[9px] text-xs font-semibold ${situacao === "No site" ? "bg-[#18181B] text-white" : "border border-[#E4E4E7] bg-[#F4F4F5] text-[#52525B]"}`}>{situacao}</span>
               </span>

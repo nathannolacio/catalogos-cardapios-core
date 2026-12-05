@@ -2,6 +2,7 @@ import { asc, count, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { categorias, servicos } from "@/db/schema";
 import { exigirCliente } from "@/lib/cliente";
+import { vocabulario } from "@/lib/vocabulario";
 import { CategoriasLista } from "./categorias-lista";
 
 export default async function Pagina() {
@@ -20,6 +21,7 @@ export default async function Pagina() {
   return (
     <CategoriasLista
       somenteLeitura={somenteLeitura}
+      vocab={vocabulario(tenant.tipo)}
       categorias={cats.map((c) => ({ ...c, servicos: total.get(c.id) ?? 0 }))}
     />
   );

@@ -23,11 +23,17 @@ export function DadosForm({
   fixos,
   suporte,
   somenteLeitura,
+  textos = {
+    ajudaWhatsapp: "É para este número que chegam os pedidos pelo botão Solicitar.",
+    avisoSemWhatsapp: "Sem WhatsApp, o botão Solicitar some do seu site.",
+  },
 }: {
   dados: Dados;
   fixos: [string, string][];
   suporte: string;
   somenteLeitura: boolean;
+  /** 007: textos conforme o tipo do catálogo. */
+  textos?: { ajudaWhatsapp: string; avisoSemWhatsapp: string };
 }) {
   const router = useRouter();
   const inicial = useMemo(() => dados, [dados]);
@@ -144,7 +150,7 @@ export function DadosForm({
                 className={`h-[46px] w-full rounded-[10px] border bg-white px-3.5 text-base text-[#18181B] outline-none focus:border-[#18181B] disabled:opacity-60 ${erros[c.k] ? "border-[#DC2626]" : "border-[#E4E4E7]"}`}
               />
               {erros[c.k] && <p id={`e-${c.k}`} role="alert" className="m-0 text-[13px] text-[#B91C1C]">{erros[c.k]}</p>}
-              {c.k === "whatsapp" && !erros.whatsapp && <p className="m-0 text-[13px] text-[#71717A]">É para este número que chegam os pedidos pelo botão Solicitar.</p>}
+              {c.k === "whatsapp" && !erros.whatsapp && <p className="m-0 text-[13px] text-[#71717A]">{textos.ajudaWhatsapp}</p>}
             </div>
           ))}
         </section>
@@ -182,7 +188,7 @@ export function DadosForm({
       {folha?.tipo === "whatsapp" && (
         <FolhaConfirmacao
           titulo="Apagar o WhatsApp?"
-          texto="Sem WhatsApp, o botão Solicitar some do seu site."
+          texto={textos.avisoSemWhatsapp}
           confirmar="Apagar e salvar"
           onConfirmar={gravar}
           onCancelar={fecharFolha}

@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+const PEDIDOS = "Solicitações";
 const ITENS = [
   { href: "/painel/catalogo", rotulo: "Catálogo", lateral: "Catálogo", icone: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></> },
-  { href: "/painel/solicitacoes", rotulo: "Solicitações", lateral: "Solicitações", icone: <><path d="M4 13h4l2 3h4l2-3h4" /><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Z" /></> },
+  { href: "/painel/solicitacoes", rotulo: PEDIDOS, lateral: PEDIDOS, icone: <><path d="M4 13h4l2 3h4l2-3h4" /><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Z" /></> },
   { href: "/painel/dados", rotulo: "Dados", lateral: "Dados do negócio", icone: <><path d="M4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9" /><path d="M3 10 5 4h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z" /></> },
 ];
 
@@ -22,14 +23,15 @@ export function rotuloSelo(n: number) {
 }
 
 /** Menu do painel: 3 abas embaixo no celular, menu lateral no computador. */
-export function Abas({ variante, pendentes = 0 }: { variante: "embaixo" | "lateral"; pendentes?: number }) {
+export function Abas({ variante, pendentes = 0, pedidos = PEDIDOS }: { variante: "embaixo" | "lateral"; pendentes?: number; /** 007: "Pedidos" no tipo Produtos. */ pedidos?: string }) {
   const caminho = usePathname();
+  const itens = ITENS.map((i) => (i.rotulo === PEDIDOS ? { ...i, rotulo: pedidos, lateral: pedidos } : i));
   const ativo = (href: string) => caminho === href || caminho.startsWith(href + "/");
 
   if (variante === "embaixo") {
     return (
       <nav aria-label="Menu" className="fixed inset-x-0 bottom-0 z-20 grid h-[76px] grid-cols-3 border-t border-[#EBEBED] bg-white pb-3 md:hidden">
-        {ITENS.map((i) => (
+        {itens.map((i) => (
           <Link
             key={i.href}
             href={i.href}
@@ -49,7 +51,7 @@ export function Abas({ variante, pendentes = 0 }: { variante: "embaixo" | "later
   }
   return (
     <nav aria-label="Menu" className="mt-6 flex flex-col gap-0.5">
-      {ITENS.map((i) => (
+      {itens.map((i) => (
         <Link
           key={i.href}
           href={i.href}

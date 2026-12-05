@@ -22,6 +22,15 @@ const SERVICOS = {
   Pedidos: "Solicitações",
   nenhumPedido: "Nenhuma solicitação",
   semPedidoItem: "Sem serviço",
+  itemRemovido: "Serviço removido",
+  nenhumPedidoAinda: "Nenhuma solicitação ainda.",
+  quandoPedir: "Quando alguém pedir um serviço no seu site, aparece aqui.",
+  apagarPedido: "Apagar solicitação",
+  apagarEstePedido: "Apagar esta solicitação?",
+  voltarPedidos: "Voltar para solicitações",
+  botaoSite: "Solicitar",
+  avisoSemWhatsapp: "Sem WhatsApp, o botão Solicitar some do seu site.",
+  ajudaWhatsapp: "É para este número que chegam os pedidos pelo botão Solicitar.",
   tipo: "Serviços",
 } as const;
 
@@ -44,6 +53,15 @@ const PRODUTOS: Vocabulario = {
   Pedidos: "Pedidos",
   nenhumPedido: "Nenhum pedido",
   semPedidoItem: "Sem produto",
+  itemRemovido: "Produto removido",
+  nenhumPedidoAinda: "Nenhum pedido ainda.",
+  quandoPedir: "Quando alguém pedir um produto no seu site, aparece aqui.",
+  apagarPedido: "Apagar pedido",
+  apagarEstePedido: "Apagar este pedido?",
+  voltarPedidos: "Voltar para pedidos",
+  botaoSite: "Adicionar",
+  avisoSemWhatsapp: "Sem WhatsApp, o botão de pedir some do seu site.",
+  ajudaWhatsapp: "É para este número que chegam os pedidos feitos pelo site.",
   tipo: "Produtos",
 };
 

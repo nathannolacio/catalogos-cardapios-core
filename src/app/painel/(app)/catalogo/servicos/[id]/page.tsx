@@ -3,6 +3,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { categorias, servicos } from "@/db/schema";
 import { exigirCliente } from "@/lib/cliente";
+import { usaDuracao, vocabulario } from "@/lib/vocabulario";
 import { ServicoForm } from "../servico-form";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -27,6 +28,8 @@ export default async function Pagina({ params }: { params: Promise<{ id: string 
     <ServicoForm
       categorias={cats}
       somenteLeitura={somenteLeitura}
+      vocab={vocabulario(tenant.tipo)}
+      duracao={usaDuracao(tenant.tipo)}
       servico={{
         id: s.id,
         nome: s.nome,
