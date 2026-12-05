@@ -71,7 +71,8 @@ visual (cores, tipografia, espaçamento) fica para a etapa de UX/UI, a partir da
 19. **Produto novo** já vem com Visível ligado e, no tipo Produtos, com a forma "Unidade" (008, regra 2). Cada grupo de
     categoria do Catálogo tem "+ Produto aqui", que abre o produto novo com essa categoria já escolhida.
 20. **Dois botões ao criar:** "Salvar" (salva e fecha) e **"Salvar e cadastrar outro"** (salva, avisa e abre o
-    formulário em branco, **mantendo a categoria escolhida** e com o cursor no primeiro campo). Ao editar, só "Salvar".
+    formulário em branco, **mantendo só a categoria escolhida** e com o cursor no primeiro campo; as formas de venda
+    voltam ao padrão da regra 19). Ao editar, só "Salvar".
 21. **Feedback:** depois de salvar aparece o aviso "Salvo. No site em até 1 minuto." (004, regra 2). Erro de validação
     aparece no próprio campo e leva até ele; nada é salvo.
 22. **Alterações não salvas:** fechar o painel ou trocar de seção com mudanças pede confirmação (004, regra 2).
@@ -92,7 +93,15 @@ visual (cores, tipografia, espaçamento) fica para a etapa de UX/UI, a partir da
 ### Padrão de interação
 28. **Mesmos padrões do painel da cliente** (004): interruptor para ligado/desligado, aviso flutuante para "salvo"/erro,
     confirmação em folha para ações sem volta e o mesmo campo de foto. O Nathan vê no admin o que a cliente vê.
-29. **Funciona a partir de 360 px**, mas o desenho prioriza o computador, onde o Nathan cadastra catálogos inteiros.
+29. **Mobile first.** O desenho começa pelo celular (a partir de 360 px), porque a maioria de quem vai gerenciar
+    catálogos neste sistema usa o celular. No computador, onde o Nathan cadastra catálogos inteiros, a mesma estrutura
+    ganha menu lateral fixo e o painel do produto abre ao lado da lista. No celular, as seções da cliente ficam numa
+    barra de abas fácil de alcançar com o polegar, e o painel do produto ocupa a tela inteira com os botões de salvar
+    fixos no rodapé.
+30. **Referência visual:** a estrutura e o acabamento de `docs/design/referencias/` (painel-ref-1 a 5: menu lateral
+    com item ativo destacado, cartões brancos arredondados sobre fundo cinza-claro, números grandes, etiquetas em
+    pílula, busca no topo, muito respiro), seguindo os tokens de `docs/design/_linguagem-visual.md`. A UX/UI decide
+    cores e detalhes.
 
 ## Casos de borda
 - **Vazio:** sem clientes, `/admin` mostra "Nenhuma cliente ainda" e o botão "Nova cliente". Catálogo sem produtos
@@ -153,14 +162,8 @@ visual (cores, tipografia, espaçamento) fica para a etapa de UX/UI, a partir da
 - [ ] Usuário que não é admin não acessa nenhuma tela do admin.
 - [ ] Todas as telas funcionam em 360 px sem rolagem lateral.
 
-## Perguntas para o Nathan
-1. **Referências visuais:** até quando você manda? A UX/UI começa pela estrutura desta spec e aplica o visual quando
-   elas chegarem.
-2. **Onde você mais usa o admin?** A spec prioriza o computador e garante o celular (regra 29). Se for o contrário,
-   a UX/UI inverte a prioridade.
-3. **"Salvar e cadastrar outro"** mantém só a categoria (regra 20). Quer que mantenha também as formas de venda
-   (nomes, sem preços), para lojas com produtos parecidos?
-
 ## Histórico
 - 2026-12-05: criada a partir do pedido do Nathan (painel profissional, funções separadas, interface minimalista,
   foco no cadastro de produtos) e do mapeamento do fluxo atual
+- 2026-12-05: respostas do Nathan: referências 4 e 5 recebidas (regra 30); mobile first (regra 29); "Salvar e
+  cadastrar outro" mantém só a categoria (regra 20).
