@@ -1,0 +1,22 @@
+# Apaga a branch do Neon do preview (preview/<branch do PR>) quando o PR fecha ou é mergeado.
+# Sem isso as branches se acumulam, o plano Free do Neon chega ao limite de 10 branches e
+# todo deploy de Preview na Vercel falha com "Resource provisioning failed".
+# Precisa da variável NEON_PROJECT_ID e do secret NEON_API_KEY no repositório.
+name: Limpa branch do Neon do preview
+
+on:
+  pull_request:
+    types: [closed]
+
+jobs:
+  apaga-branch:
+    if: vars.NEON_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    # A branch pode não existir (PR sem deploy de preview); isso não é erro.
+    continue-on-error: true
+    steps:
+      - uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          branch: preview/${{ github.event.pull_request.head.ref }}
+          api_key: ${{ secrets.NEON_API_KEY }}
