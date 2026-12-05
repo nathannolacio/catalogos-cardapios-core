@@ -5,6 +5,7 @@ import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { config } from "@/lib/config";
+import { origensConfiaveis } from "@/lib/origens";
 import { enviarEmail } from "@/lib/email";
 import { redefinirSenha } from "@/lib/emails";
 import {
@@ -33,6 +34,7 @@ const baseURL =
 
 export const auth = betterAuth({
   baseURL,
+  trustedOrigins: origensConfiaveis(),
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: {
