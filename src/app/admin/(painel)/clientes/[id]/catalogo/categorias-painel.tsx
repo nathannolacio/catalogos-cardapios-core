@@ -75,7 +75,7 @@ export function CategoriasPainel({ tenantId, categorias, vocab: v }: { tenantId:
     if ("erro" in r) setErroNovo(r.campos?.nome ?? r.erro);
     else {
       setNovo("");
-      mostrar("Categoria criada.");
+      mostrar("Categoria criada. No site em até 1 minuto.");
     }
   }
 
@@ -86,7 +86,7 @@ export function CategoriasPainel({ tenantId, categorias, vocab: v }: { tenantId:
     if ("erro" in r) setEdicao({ ...edicao, erro: r.campos?.nome ?? r.erro });
     else {
       setEdicao(null);
-      mostrar("Nome salvo.");
+      mostrar("Salvo. No site em até 1 minuto.");
     }
   }
 
@@ -111,7 +111,7 @@ export function CategoriasPainel({ tenantId, categorias, vocab: v }: { tenantId:
     const r = await rodar(() => apagarCategoriaAdmin(tenantId, alvo.id));
     setApagar(null);
     if (!r) return;
-    mostrar("erro" in r ? r.erro : "Categoria apagada.");
+    mostrar("erro" in r ? r.erro : "Categoria apagada. No site em até 1 minuto.");
   }
 
   return (
@@ -188,12 +188,17 @@ export function CategoriasPainel({ tenantId, categorias, vocab: v }: { tenantId:
                           editando ? (editando.erro ? "border-2 border-erro bg-superficie" : "border-2 border-destaque bg-superficie") : `border-transparent bg-transparent ${ativo ? "text-texto" : "text-texto-2"}`
                         }`}
                       />
-                      {!editando && (
-                        <span className="inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-full border border-borda-forte bg-etiqueta px-[9px] text-xs font-semibold text-texto-2">
+                    </div>
+                    {!editando && (
+                      <div className="flex flex-wrap items-center gap-2 px-1">
+                        <span className="inline-flex h-6 items-center whitespace-nowrap rounded-full border border-borda-forte bg-etiqueta px-[9px] text-xs font-semibold text-texto-2">
                           {c.itens === 0 ? v.nenhumNaCategoria : contarItens(v, c.itens)}
                         </span>
-                      )}
-                    </div>
+                        {!ativo && (
+                          <span className="inline-flex h-6 items-center rounded-full border border-aviso-borda bg-aviso-fundo px-[9px] text-xs font-semibold text-aviso">Desativada</span>
+                        )}
+                      </div>
+                    )}
                     {editando ? (
                       <>
                         {editando.erro && (
@@ -224,9 +229,6 @@ export function CategoriasPainel({ tenantId, categorias, vocab: v }: { tenantId:
                           <Icone d="M12 5v14M6 13l6 6 6-6" />
                         </button>
                         <span className="flex-1" />
-                        {!ativo && (
-                          <span className="inline-flex h-6 items-center rounded-full border border-aviso-borda bg-aviso-fundo px-[9px] text-xs font-semibold text-aviso">Desativada</span>
-                        )}
                         <span className="text-[13px] text-texto-2">No site</span>
                         <Interruptor rotulo={`No site: ${c.nome}`} marcado={ativo} desativado={ocupado} onChange={(x) => alternar(c, x)} />
                         <button type="button" aria-label={`Apagar ${c.nome}`} disabled={ocupado} onClick={() => setApagar(c)} className={`${BOTAO_ICONE} ml-1 text-erro`}>
