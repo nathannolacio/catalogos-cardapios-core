@@ -1,7 +1,7 @@
 import { exigirAdmin } from "@/lib/admin";
-import { CascaAdmin } from "@/components/admin/casca-admin";
 
+/** Só confere o admin; cada área escolhe a própria casca (lista: CascaAdmin; cliente: CascaCliente). */
 export default async function PainelLayout({ children }: { children: React.ReactNode }) {
-  const s = await exigirAdmin();
-  return <CascaAdmin email={s.user.email}>{children}</CascaAdmin>;
+  await exigirAdmin();
+  return children;
 }

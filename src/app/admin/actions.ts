@@ -80,7 +80,7 @@ export async function criarCliente(_prev: Resultado, fd: FormData): Promise<Resu
     return { erro: msg(e) };
   }
   revalidatePath("/admin");
-  redirect(`/admin/clientes/${id}`);
+  redirect(`/admin/clientes/${id}/catalogo`);
 }
 
 export async function salvarCliente(_prev: Resultado, fd: FormData): Promise<Resultado> {
@@ -189,7 +189,7 @@ export async function publicarCliente(_prev: Resultado, fd: FormData): Promise<R
   const r = await publicar(id);
   if ("erro" in r) return { erro: r.erro };
   revalidatePath("/admin");
-  redirect(`/admin/clientes/${id}`);
+  redirect(`/admin/clientes/${id}/publicacao`);
 }
 
 export async function reenviarConviteCliente(_prev: Resultado, fd: FormData): Promise<Resultado> {
@@ -229,7 +229,7 @@ export async function criarCategoria(_prev: Resultado, fd: FormData): Promise<Re
     const nome = texto(fd.get("nome"));
     if (!nome) return { erro: "Informe o nome da categoria." };
     await db.insert(categorias).values({ tenantId, nome, ordem: lerInteiro(fd.get("ordem")) ?? 0 });
-    revalidatePath(`/admin/clientes/${tenantId}`);
+    revalidatePath(`/admin/clientes/${tenantId}`, "layout");
     return { ok: true };
   } catch (e) {
     return { erro: msg(e) };
@@ -246,7 +246,7 @@ export async function salvarCategoria(fd: FormData) {
     .update(categorias)
     .set({ nome, ordem: lerInteiro(fd.get("ordem")) ?? 0, ativo: fd.get("ativo") === "on" })
     .where(and(eq(categorias.id, id), eq(categorias.tenantId, tenantId)));
-  revalidatePath(`/admin/clientes/${tenantId}`);
+  revalidatePath(`/admin/clientes/${tenantId}`, "layout");
 }
 
 export async function excluirCategoria(fd: FormData) {
@@ -254,7 +254,7 @@ export async function excluirCategoria(fd: FormData) {
   const id = String(fd.get("id"));
   const tenantId = String(fd.get("tenantId"));
   await db.delete(categorias).where(and(eq(categorias.id, id), eq(categorias.tenantId, tenantId)));
-  revalidatePath(`/admin/clientes/${tenantId}`);
+  revalidatePath(`/admin/clientes/${tenantId}`, "layout");
 }
 
 // ---------- Serviços ----------
@@ -306,7 +306,7 @@ export async function criarServico(_prev: Resultado, fd: FormData): Promise<Resu
         .returning({ id: servicos.id });
       if (formas) await gravarFormas(tx, tenantId, novo.id, formas.formas);
     });
-    revalidatePath(`/admin/clientes/${tenantId}`);
+    revalidatePath(`/admin/clientes/${tenantId}`, "layout");
     return { ok: true };
   } catch (e) {
     return { erro: msg(e) };
@@ -345,7 +345,7 @@ export async function salvarServico(_prev: Resultado, fd: FormData): Promise<Res
       if (formas) formaIds = await gravarFormas(tx, tenantId, id, formas.formas);
     });
     if (atual.fotoUrl && atual.fotoUrl !== fotoUrl) await apagarFotos([atual.fotoUrl]);
-    revalidatePath(`/admin/clientes/${tenantId}`);
+    revalidatePath(`/admin/clientes/${tenantId}`, "layout");
     return formaIds ? { ok: true, formaIds } : { ok: true };
   } catch (e) {
     return { erro: msg(e) };
@@ -361,7 +361,7 @@ export async function excluirServico(fd: FormData) {
     .where(and(eq(servicos.id, id), eq(servicos.tenantId, tenantId)))
     .returning({ fotoUrl: servicos.fotoUrl });
   if (s) await apagarFotos([s.fotoUrl]);
-  revalidatePath(`/admin/clientes/${tenantId}`);
+  revalidatePath(`/admin/clientes/${tenantId}`, "layout");
 }
 
 // ---------- Solicitações ----------

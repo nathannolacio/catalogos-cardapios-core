@@ -4,10 +4,11 @@ import { tenants } from "@/db/schema";
 import { exigirAdmin } from "@/lib/admin";
 import { urlDoSite } from "@/lib/config";
 import { enderecoDaCliente } from "@/lib/admin-catalogo";
+import { CascaAdmin } from "@/components/admin/casca-admin";
 import { ListaClientes } from "./lista-clientes";
 
 export default async function AdminHome() {
-  await exigirAdmin();
+  const s = await exigirAdmin();
   const lista = await db
     .select({
       id: tenants.id,
@@ -29,5 +30,9 @@ export default async function AdminHome() {
     plano: t.plano,
   }));
 
-  return <ListaClientes clientes={clientes} />;
+  return (
+    <CascaAdmin email={s.user.email}>
+      <ListaClientes clientes={clientes} />
+    </CascaAdmin>
+  );
 }
