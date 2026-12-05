@@ -22,6 +22,7 @@ Next.js 16 (App Router) · Drizzle · Postgres no Neon (PGlite local) · Better 
 | Tech Lead | `tech-lead` | plano em `docs/arquitetura/`, ADRs, issues de task; revisa PRs |
 | Dev | `dev` | código + testes de uma issue, em um PR |
 | QA | `qa` | testa a issue; bugs viram issues |
+| Marketing | `marketing` | nome, marca e materiais de demonstração em `docs/marketing/` |
 
 O **Nathan é o diretor** e aprova: spec (1), telas (2), entrega final (3).
 
@@ -35,7 +36,7 @@ O **Nathan é o diretor** e aprova: spec (1), telas (2), entrega final (3).
 7. **Nathan valida** e faz o merge
 
 ## Onde fica cada coisa
-- **Repositório:** `docs/produto`, `docs/specs`, `docs/design`, `docs/arquitetura`, `docs/decisoes` (modelos `_modelo-*.md` em cada pasta). Como usar o processo: `docs/COMO-USAR.md`.
+- **Repositório:** `docs/produto`, `docs/specs`, `docs/design`, `docs/arquitetura`, `docs/decisoes`, `docs/marketing` (modelos `_modelo-*.md` em cada pasta). Como usar o processo: `docs/COMO-USAR.md`.
 - **GitHub Issues + Project:** tasks e bugs. Status = coluna do Project: `A fazer | Fazendo | Revisão | QA | Feito | Bloqueada`. Mudar status: `scripts/status.sh N "Coluna"`.
 - Comentários nas issues começam com o papel: `Dev:`, `Tech Lead:`, `QA:`.
 
