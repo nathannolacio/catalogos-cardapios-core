@@ -25,6 +25,12 @@ import { FiltroNome } from "./filtro-nome";
 import { rotuloFormas } from "@/lib/formas-form";
 import { usaDuracao, vocabulario } from "@/lib/vocabulario";
 
+/** Adapta action que devolve Resultado para `<form action>` (a tela atual ignora o retorno). */
+const sem = (fn: (fd: FormData) => Promise<unknown>) => async (fd: FormData) => {
+  "use server";
+  await fn(fd);
+};
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function ClientePage({ params }: { params: Promise<{ id: string }> }) {
@@ -94,7 +100,7 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
           </div>
           <div>
             <p className="mb-2 text-sm font-medium">Plano</p>
-            <form action={mudarPlanoCliente} className="grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1">
+            <form action={sem(mudarPlanoCliente)} className="grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1">
               <input type="hidden" name="id" value={t.id} />
               {(["start", "pro"] as const).map((p) => (
                 <button
@@ -128,7 +134,7 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
                   <p className="mt-0.5 text-[13px] text-stone-600">Para passar a ativo, use “Publicar”.</p>
                 )}
                 {t.status === "ativo" && (
-                  <form action={mudarStatusCliente} className="mt-2">
+                  <form action={sem(mudarStatusCliente)} className="mt-2">
                     <input type="hidden" name="id" value={t.id} />
                     <button name="status" value="previa" className="botao-sec">Voltar para prévia</button>
                   </form>
@@ -137,7 +143,7 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
               <div className={`rounded-xl border p-3 ${t.status === "ativo" ? "border-stone-900" : "border-stone-200"}`}>
                 <p className="text-sm font-semibold">Ativo</p>
                 {t.status === "suspenso" && (
-                  <form action={mudarStatusCliente} className="mt-2">
+                  <form action={sem(mudarStatusCliente)} className="mt-2">
                     <input type="hidden" name="id" value={t.id} />
                     <button name="status" value="ativo" className="botao-sec">Reativar</button>
                   </form>
@@ -153,7 +159,7 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
                   <p className="mt-0.5 text-[13px] text-stone-600">Site fora do ar e painel só para leitura.</p>
                 </div>
                 {t.status === "ativo" && (
-                  <form action={mudarStatusCliente}>
+                  <form action={sem(mudarStatusCliente)}>
                     <input type="hidden" name="id" value={t.id} />
                     <button name="status" value="suspenso" className="botao-sec text-red-700">Suspender</button>
                   </form>
@@ -272,7 +278,7 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
                 </div>
                 <div className="flex items-center gap-2">
                   <BadgeSolicitacao status={s.status} />
-                  <form action={mudarStatusSolicitacao} className="flex gap-1">
+                  <form action={sem(mudarStatusSolicitacao)} className="flex gap-1">
                     <input type="hidden" name="id" value={s.id} />
                     <input type="hidden" name="tenantId" value={t.id} />
                     {s.status !== "confirmado" && (
@@ -296,11 +302,11 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
         <h2 className="font-semibold text-red-800">Excluir cliente</h2>
         <p className="text-sm text-stone-600">
           Apaga a cliente, categorias, {v.itens}, fotos e {v.pedidos}. Não tem volta. Para confirmar, digite{" "}
-          <span className="font-mono">{t.slug}</span>.
+          <span className="font-mono">{t.nome}</span>.
         </p>
         <form action={excluirCliente} className="flex gap-2">
           <input type="hidden" name="id" value={t.id} />
-          <input name="confirmacao" className="campo max-w-xs" placeholder={t.slug} autoComplete="off" />
+          <input name="confirmacao" className="campo max-w-xs" placeholder={t.nome} autoComplete="off" />
           <button className="botao-perigo">Excluir</button>
         </form>
       </section>

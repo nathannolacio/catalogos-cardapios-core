@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
+import { z } from "zod";
 import { db } from "@/db";
 import { tenants, categorias, servicos, solicitacoes, user } from "@/db/schema";
 import { exigirAdmin } from "@/lib/admin";
@@ -18,9 +19,12 @@ import {
 } from "@/lib/acesso";
 import { gravarFormas, prepararFormas, salvarRegrasVenda as gravarRegrasVenda } from "@/lib/formas-venda";
 import { lerInteiro, lerPreco, slugify, texto } from "@/lib/formato";
+import { nomeConfere } from "@/lib/admin-clientes";
 import { lerTipo, MSG_ESCOLHA_TIPO, trocarTipo } from "@/lib/tipo-catalogo";
 
 export type Resultado = { ok?: boolean; formaIds?: string[]; erro?: string; campos?: Record<string, string> } | undefined;
+
+const ehUuid = (v: string) => z.uuid().safeParse(v).success;
 
 const STATUS_TENANT = ["previa", "ativo", "suspenso"] as const;
 const PLANOS = ["start", "pro"] as const;
@@ -121,7 +125,7 @@ export async function salvarCliente(_prev: Resultado, fd: FormData): Promise<Res
         horario: texto(fd.get("horario")),
       })
       .where(eq(tenants.id, id));
-    revalidatePath(`/admin/clientes/${id}`);
+    revalidatePath(`/admin/clientes/${id}`, "layout");
     revalidatePath("/admin");
     return { ok: true };
   } catch (e) {
@@ -129,15 +133,17 @@ export async function salvarCliente(_prev: Resultado, fd: FormData): Promise<Res
   }
 }
 
-export async function mudarPlanoCliente(fd: FormData) {
+export async function mudarPlanoCliente(fd: FormData): Promise<Resultado> {
   await exigirAdmin();
   const id = String(fd.get("id"));
   const plano = umDe(PLANOS, fd.get("plano"), "Plano");
   const [t] = await db.select().from(tenants).where(eq(tenants.id, id));
-  if (!t || t.plano === plano) return;
+  if (!t) return { erro: "Cliente não encontrada." };
+  if (t.plano === plano) return { ok: true };
   await db.update(tenants).set({ plano, planoAlteradoEm: new Date() }).where(eq(tenants.id, id));
   revalidatePath("/admin");
-  revalidatePath(`/admin/clientes/${id}`);
+  revalidatePath(`/admin/clientes/${id}`, "layout");
+  return { ok: true };
 }
 
 /** 007 r3: troca o tipo do catálogo; o servidor recusa fora de prévia. */
@@ -147,7 +153,7 @@ export async function mudarTipoCliente(_prev: Resultado, fd: FormData): Promise<
   const r = await trocarTipo(id, fd.get("tipo"));
   if ("erro" in r) return { erro: r.erro };
   revalidatePath("/admin");
-  revalidatePath(`/admin/clientes/${id}`);
+  revalidatePath(`/admin/clientes/${id}`, "layout");
   return { ok: true };
 }
 
@@ -157,20 +163,22 @@ export async function salvarRegrasVendaCliente(_prev: Resultado, fd: FormData): 
   const id = String(fd.get("id"));
   const r = await gravarRegrasVenda(id, Object.fromEntries(fd));
   if ("erro" in r) return { erro: r.erro, campos: r.campos };
-  revalidatePath(`/admin/clientes/${id}`);
+  revalidatePath(`/admin/clientes/${id}`, "layout");
   return { ok: true };
 }
 
 /** Suspender / Voltar para prévia / Reativar. `previa → ativo` é só pela publicação. */
-export async function mudarStatusCliente(fd: FormData) {
+export async function mudarStatusCliente(fd: FormData): Promise<Resultado> {
   await exigirAdmin();
   const id = String(fd.get("id"));
   const status = umDe(STATUS_TENANT, fd.get("status"), "Status");
   const [t] = await db.select().from(tenants).where(eq(tenants.id, id));
-  if (!t || !transicaoPermitida(t.status, status)) return;
+  if (!t) return { erro: "Cliente não encontrada." };
+  if (!transicaoPermitida(t.status, status)) return { erro: "Essa mudança de status não é permitida." };
   await mudarStatus(id, status);
   revalidatePath("/admin");
-  revalidatePath(`/admin/clientes/${id}`);
+  revalidatePath(`/admin/clientes/${id}`, "layout");
+  return { ok: true };
 }
 
 // ---------- Publicação e convite ----------
@@ -188,7 +196,7 @@ export async function reenviarConviteCliente(_prev: Resultado, fd: FormData): Pr
   await exigirAdmin();
   const id = String(fd.get("id"));
   const r = await reenviarConvite(id);
-  revalidatePath(`/admin/clientes/${id}`);
+  revalidatePath(`/admin/clientes/${id}`, "layout");
   if ("erro" in r) return { erro: r.erro };
   return r.enviado ? { ok: true } : { erro: "Não foi possível enviar o e-mail." };
 }
@@ -204,7 +212,7 @@ export async function excluirCliente(fd: FormData) {
   const id = String(fd.get("id"));
   const confirmacao = String(fd.get("confirmacao") ?? "");
   const [t] = await db.select().from(tenants).where(eq(tenants.id, id));
-  if (!t || confirmacao !== t.slug) return;
+  if (!t || !nomeConfere(confirmacao, t.nome)) return;
   const fotos = await db.select({ url: servicos.fotoUrl }).from(servicos).where(eq(servicos.tenantId, id));
   await apagarFotos(fotos.map((f) => f.url));
   await db.delete(tenants).where(eq(tenants.id, id));
@@ -358,13 +366,17 @@ export async function excluirServico(fd: FormData) {
 
 // ---------- Solicitações ----------
 
-export async function mudarStatusSolicitacao(fd: FormData) {
+export async function mudarStatusSolicitacao(fd: FormData): Promise<Resultado> {
   await exigirAdmin();
   const id = String(fd.get("id"));
   const tenantId = String(fd.get("tenantId"));
-  await db
+  if (!ehUuid(id) || !ehUuid(tenantId)) return { erro: "Solicitação não encontrada." };
+  const r = await db
     .update(solicitacoes)
     .set({ status: umDe(STATUS_SOL, fd.get("status"), "Status") })
-    .where(and(eq(solicitacoes.id, id), eq(solicitacoes.tenantId, tenantId)));
-  revalidatePath(`/admin/clientes/${tenantId}`);
+    .where(and(eq(solicitacoes.id, id), eq(solicitacoes.tenantId, tenantId)))
+    .returning({ id: solicitacoes.id });
+  if (!r.length) return { erro: "Solicitação não encontrada." };
+  revalidatePath(`/admin/clientes/${tenantId}`, "layout");
+  return { ok: true };
 }
