@@ -69,7 +69,7 @@ export function FormasVendaCampo({
   );
 
   return (
-    <section aria-labelledby={`${idBase}-titulo`} className="flex flex-col gap-3">
+    <section aria-labelledby={`${idBase}-titulo`} className="flex min-w-0 flex-col gap-3">
       <div>
         <h2 id={`${idBase}-titulo`} className="m-0 text-base font-semibold">Formas de venda</h2>
         <p className="m-0 mt-0.5 text-[13px] text-[#71717A]">A primeira é a principal e dá o preço mostrado na lista.</p>
@@ -77,7 +77,7 @@ export function FormasVendaCampo({
       {erros.formas && <p role="alert" className="m-0 text-[13px] text-[#B91C1C]">{erros.formas}</p>}
 
       {formas.map((f, i) => (
-        <div key={f.chave} role="group" aria-label={`Forma de venda ${i + 1}`} className="flex flex-col gap-3.5 rounded-2xl border border-[#EBEBED] bg-white p-4">
+        <div key={f.chave} role="group" aria-label={`Forma de venda ${i + 1}`} className="flex min-w-0 flex-col gap-3.5 rounded-2xl border border-[#EBEBED] bg-white p-4">
           <div className="flex items-center gap-1">
             <span className="text-sm font-semibold">Forma {i + 1}</span>
             {i === 0 && <span className="inline-flex h-5 items-center rounded-full bg-[#18181B] px-2 text-[11px] font-semibold text-white">Principal</span>}

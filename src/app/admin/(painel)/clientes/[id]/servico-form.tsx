@@ -68,7 +68,7 @@ export function ServicoForm({
   }, [estado, s]);
 
   return (
-    <form ref={ref} action={acao} className="grid gap-3 sm:grid-cols-2">
+    <form ref={ref} action={acao} className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
       <input type="hidden" name="tenantId" value={tenantId} />
       {s && <input type="hidden" name="id" value={s.id} />}
       <div className="sm:col-span-2">
@@ -88,7 +88,7 @@ export function ServicoForm({
           ))}
         </select>
       </div>
-      <div className={`grid gap-2 ${colunasDoGrid}`}>
+      <div className={`grid gap-2 ${colunasDoGrid} [&>*]:min-w-0`}>
         {!produtos && (
           <div>
             <label className="rotulo">Preço (R$)</label>
