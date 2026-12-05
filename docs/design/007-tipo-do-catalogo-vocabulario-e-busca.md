@@ -34,5 +34,6 @@ igual ao painel, serviços com 15+ itens usam "Buscar serviços".
 - No painel, enquanto há texto na busca, o filtro de categorias some (os dois juntos confundem).
 - No admin, trocar o tipo em prévia vale na hora, sem confirmação, porque nada é apagado.
 
-## Dúvidas para o Produto
-- Trocar o tipo em prévia sem confirmação está ok? **Sugestão:** sim, porque nada se perde e dá para voltar.
+## Decisões do Nathan (04/12)
+Respondeu "OK" às sugestões:
+- Trocar o tipo em prévia sem confirmação está ok? **Decidido:** Sim, porque nada se perde e dá para voltar.

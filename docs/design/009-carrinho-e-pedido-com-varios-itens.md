@@ -39,7 +39,8 @@ flutuante escuro; envio sem internet usa o erro da 002; suspensa ou sem WhatsApp
 - Produto de várias formas mantém o botão "Adicionar" (para outra forma) e mostra o que já está no pedido logo abaixo.
 - Em serviços não há seletor de quantidade: o botão alterna entre "Adicionar" e "✓ Adicionado".
 
-## Dúvidas para o Produto
-- A barra mostra o total sem "+ sob consulta" para caber em 360 px. **Sugestão:** ok, o aviso aparece em "Meu pedido".
-- Na lista do painel de serviços, escrever "2 serviços · R$ 200,00" em vez de "2 itens"? **Sugestão:** sim, segue o vocabulário da 007.
-- O detalhe da solicitação de serviços no painel mostra a duração somada? **Sugestão:** sim, uma linha "Duração aprox." acima do total.
+## Decisões do Nathan (04/12)
+Respondeu "OK" às sugestões:
+- A barra mostra o total sem "+ sob consulta" para caber em 360 px. **Decidido:** Ok, o aviso aparece em "Meu pedido".
+- Na lista do painel de serviços, escrever "2 serviços · R$ 200,00" em vez de "2 itens"? **Decidido:** Sim, segue o vocabulário da 007.
+- O detalhe da solicitação de serviços no painel mostra a duração somada? **Decidido:** Sim, uma linha "Duração aprox." acima do total.

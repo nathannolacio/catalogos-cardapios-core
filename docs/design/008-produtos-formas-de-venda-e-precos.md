@@ -33,5 +33,6 @@ some; admin usa o mesmo formulário; suspensa vê tudo só leitura (006).
 - Regras de venda ficam no fim de "Dados do negócio", não numa aba nova, porque mudam pouco.
 - No site, o botão "Adicionar" fica sempre na linha do preço principal; as outras formas vêm abaixo, sem botão próprio (a escolha da forma é na folha da 009).
 
-## Dúvidas para o Produto
-- No modo "pelo valor do pedido", o site mostra o preço de atacado de cada forma? **Sugestão:** sim, "Atacado: R$ 20,00", sem "a partir de", para o cliente ver a vantagem.
+## Decisões do Nathan (04/12)
+Respondeu "OK" às sugestões:
+- No modo "pelo valor do pedido", o site mostra o preço de atacado de cada forma? **Decidido:** Sim, "Atacado: R$ 20,00", sem "a partir de", para o cliente ver a vantagem.
