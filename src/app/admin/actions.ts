@@ -19,6 +19,7 @@ import {
 } from "@/lib/acesso";
 import { gravarFormas, prepararFormas, salvarRegrasVenda as gravarRegrasVenda } from "@/lib/formas-venda";
 import { lerInteiro, lerPreco, slugify, texto } from "@/lib/formato";
+import { mensagemDeErro } from "@/lib/erro-banco";
 import { nomeConfere } from "@/lib/admin-clientes";
 import { lerTipo, MSG_ESCOLHA_TIPO, trocarTipo } from "@/lib/tipo-catalogo";
 
@@ -36,11 +37,7 @@ function umDe<T extends readonly string[]>(lista: T, v: FormDataEntryValue | nul
   return s as T[number];
 }
 
-function msg(e: unknown) {
-  const m = e instanceof Error ? e.message : String(e);
-  if (/unique|duplicate/i.test(m)) return "Já existe uma cliente com esse endereço (slug).";
-  return m;
-}
+const msg = mensagemDeErro;
 
 function soDigitos(v: FormDataEntryValue | null) {
   const s = texto(v);
