@@ -1,7 +1,7 @@
 # ADR-009: Previews da Vercel usam um banco de dev fixo, não uma branch do Neon por preview
 
 - Data: 2026-12-05
-- Status: proposta
+- Status: aceita
 
 ## Contexto
 A integração Vercel + Neon criava uma branch `preview/<branch do Git>` no Neon a cada branch com deploy de
