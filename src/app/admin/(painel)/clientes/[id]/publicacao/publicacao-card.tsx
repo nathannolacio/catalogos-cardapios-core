@@ -135,7 +135,7 @@ function Situacao({ clienteId, a, emPrevia }: { clienteId: string; a: AcessoInfo
         <div className="space-y-2 rounded-xl border border-red-200 bg-red-50 p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="flex items-center gap-2.5 text-sm text-red-900">
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" strokeWidth="2" strokeLinecap="round">
+              <svg aria-hidden="true" className="text-erro" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 8v5M12 16h.01" />
               </svg>

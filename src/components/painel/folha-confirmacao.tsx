@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 
 /** Folha de confirmação embaixo da tela (padrão de "Apagar categoria"). */
 export function FolhaConfirmacao({
@@ -11,6 +11,8 @@ export function FolhaConfirmacao({
   cancelar = "Cancelar",
   perigo = true,
   ocupado = false,
+  confirmarDesativado = false,
+  children,
   onConfirmar,
   onCancelar,
 }: {
@@ -21,6 +23,10 @@ export function FolhaConfirmacao({
   cancelar?: string;
   perigo?: boolean;
   ocupado?: boolean;
+  /** Mantém o botão de confirmar desativado (ex.: até digitar o nome). */
+  confirmarDesativado?: boolean;
+  /** Conteúdo extra entre o texto e os botões (ex.: campo de confirmação). */
+  children?: ReactNode;
   onConfirmar: () => void;
   onCancelar: () => void;
 }) {
@@ -49,10 +55,11 @@ export function FolhaConfirmacao({
         <h2 id={id} className="m-0 text-xl font-[650] tracking-tight">{titulo}</h2>
         <p className="m-0 mt-2.5 text-[15px] leading-[1.55] text-[#3F3F46]">{texto}</p>
         {aviso && <p className="m-0 mt-2 text-sm leading-normal text-[#71717A]">{aviso}</p>}
+        {children}
         <div className="mt-6 flex flex-col gap-2">
           <button
             type="button"
-            disabled={ocupado}
+            disabled={ocupado || confirmarDesativado}
             onClick={onConfirmar}
             className={`h-[50px] rounded-xl border-0 text-base font-semibold text-white disabled:opacity-60 ${perigo ? "bg-[#DC2626]" : "bg-[#18181B]"}`}
           >

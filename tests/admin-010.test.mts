@@ -26,7 +26,7 @@ test("enderecoDaCliente tira o protocolo ou cai no slug", () => {
 });
 
 // Arquivos antigos do admin ainda não reescritos (esvaziar até a última issue do 010).
-const EXCECOES: string[] = ["src/app/admin/(painel)/clientes/[id]/publicacao-card.tsx"];
+const EXCECOES: string[] = [];
 
 function arquivos(dir: string): string[] {
   return readdirSync(dir).flatMap((n) => {
@@ -114,4 +114,19 @@ test("painel do produto: abre só produto da cliente da rota; sem cor hex; sem r
   assert.equal(existsSync("src/app/admin/(painel)/clientes/[id]/servico-form.tsx"), false);
   const antigas = readFileSync("src/app/admin/actions.ts", "utf8");
   assert.doesNotMatch(antigas, /export async function (criarServico|salvarServico|excluirServico)/);
+});
+
+test("publicação: folha com children/confirmarDesativado, excluir só com nome igual, sem adaptador sem()", () => {
+  const dir = "src/app/admin/(painel)/clientes/[id]/publicacao/";
+  const folha = readFileSync("src/components/painel/folha-confirmacao.tsx", "utf8");
+  assert.match(folha, /confirmarDesativado/);
+  assert.match(folha, /children/);
+  const excluir = readFileSync(dir + "excluir-cliente.tsx", "utf8");
+  assert.match(excluir, /confirmarDesativado=\{digitado\.trim\(\) !== nome\.trim\(\)\}/);
+  assert.match(excluir, /Digite o nome da cliente para confirmar/);
+  const pagina = readFileSync(dir + "page.tsx", "utf8");
+  assert.match(pagina, /exigirAdmin\(\)/);
+  assert.doesNotMatch(pagina, /const sem\b/);
+  assert.equal(existsSync("src/app/admin/(painel)/clientes/[id]/publicacao-card.tsx"), false);
+  for (const f of ["plano-status.tsx", "tipo-form.tsx"]) assert.match(readFileSync(dir + f, "utf8"), /FolhaConfirmacao/);
 });
