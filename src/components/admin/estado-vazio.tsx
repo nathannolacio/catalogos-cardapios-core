@@ -17,7 +17,7 @@ export function EstadoVazio({
   href?: string;
   /** Botão como ação (ex.: "Limpar busca"). */
   onAcao?: () => void;
-  acao: string;
+  acao?: string;
   icone?: React.ReactNode;
 }) {
   return (
@@ -32,7 +32,7 @@ export function EstadoVazio({
       )}
       <h2 className="break-words text-lg font-semibold text-texto [overflow-wrap:anywhere]">{titulo}</h2>
       {texto && <p className="max-w-[260px] text-sm leading-normal text-texto-2">{texto}</p>}
-      {href ? (
+      {!acao ? null : href ? (
         <Link href={href} className={BOTAO}>
           {acao}
         </Link>
