@@ -56,14 +56,21 @@ type Props = {
   desativado?: boolean;
   /** "padrao" (painel da cliente) ou "grande" (admin: área grande com arrastar e soltar). */
   variante?: "padrao" | "grande";
+  /** Avisa quando começa/termina a preparação da foto (para bloquear o salvar). */
+  onPreparando?: (preparando: boolean) => void;
 };
 
 /** Foto do serviço: um botão abre câmera ou galeria; a imagem é reduzida antes de ir para o servidor. */
-export function CampoFoto({ urlAtual, arquivo, removida, onEscolher, onRemover, erro, desativado, variante = "padrao" }: Props) {
+export function CampoFoto({ urlAtual, arquivo, removida, onEscolher, onRemover, erro, desativado, variante = "padrao", onPreparando }: Props) {
   const entrada = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState("");
   const [lendo, setLendo] = useState(false);
   const [arrastando, setArrastando] = useState(false);
+  const vivo = useRef(true);
+  useEffect(() => {
+    vivo.current = true;
+    return () => { vivo.current = false; };
+  }, []);
 
   const previa = useMemo(() => (arquivo ? URL.createObjectURL(arquivo) : null), [arquivo]);
   useEffect(() => () => { if (previa) URL.revokeObjectURL(previa); }, [previa]);
@@ -76,12 +83,18 @@ export function CampoFoto({ urlAtual, arquivo, removida, onEscolher, onRemover, 
       return;
     }
     setLendo(true);
+    onPreparando?.(true);
     try {
-      onEscolher(await reduzirFoto(f));
+      const r = await reduzirFoto(f);
+      // Formulário descartado enquanto reduzia: não entrega a foto ao próximo.
+      if (vivo.current) onEscolher(r);
     } catch {
-      setMsg(MSG_FOTO);
+      if (vivo.current) setMsg(MSG_FOTO);
     } finally {
-      setLendo(false);
+      if (vivo.current) {
+        setLendo(false);
+        onPreparando?.(false);
+      }
     }
   }
 

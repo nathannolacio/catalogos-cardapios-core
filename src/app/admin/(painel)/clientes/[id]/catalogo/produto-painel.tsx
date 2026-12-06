@@ -94,6 +94,10 @@ export function ProdutoPainel({
   const [salvando, setSalvando] = useState(false);
   const [apagarAberto, setApagarAberto] = useState(false);
   const [apagando, setApagando] = useState(false);
+  const [preparandoFoto, setPreparandoFoto] = useState(false);
+  const [criandoCategoria, setCriandoCategoria] = useState(false);
+  const [formKey, setFormKey] = useState(0);
+  const ocupado = salvando || preparandoFoto || criandoCategoria;
   const raiz = useRef<HTMLDivElement>(null);
   const nomeRef = useRef<HTMLInputElement>(null);
 
@@ -133,7 +137,7 @@ export function ProdutoPainel({
 
   async function enviar(e: React.FormEvent, outro = false) {
     e.preventDefault();
-    if (salvando) return;
+    if (ocupado) return;
     setSalvando(true);
     setErroGeral("");
     const fd = new FormData();
@@ -177,6 +181,9 @@ export function ProdutoPainel({
         setBase(limpo);
         setFoto(null);
         setFotoRemovida(false);
+        setPreparandoFoto(false);
+        setCriandoCategoria(false);
+        setFormKey((n) => n + 1);
         router.refresh();
         nomeRef.current?.focus();
       } else {
@@ -239,6 +246,8 @@ export function ProdutoPainel({
 
         <div className="flex flex-col gap-3 px-3 pb-32 pt-4 md:min-h-0 md:flex-1 md:overflow-y-auto md:px-5 md:pb-6">
           <CampoFoto
+            key={`foto-${formKey}`}
+            onPreparando={setPreparandoFoto}
             variante="grande"
             urlAtual={produto?.fotoUrl ?? null}
             arquivo={foto}
@@ -331,6 +340,8 @@ export function ProdutoPainel({
 
           <section className={`${CAIXA} flex flex-col gap-3.5`}>
             <CampoCategoria
+              key={`cat-${formKey}`}
+              onCriando={setCriandoCategoria}
               categorias={categorias}
               valor={v.categoriaId}
               erro={erros.categoriaId}
@@ -394,7 +405,7 @@ export function ProdutoPainel({
           {!editando && (
             <button
               type="button"
-              disabled={salvando}
+              disabled={ocupado}
               onClick={(e) => enviar(e, true)}
               className="h-[50px] min-w-0 flex-1 rounded-principal border border-borda-forte bg-superficie text-sm font-semibold text-texto disabled:opacity-60"
             >
@@ -403,7 +414,7 @@ export function ProdutoPainel({
           )}
           <button
             type="submit"
-            disabled={salvando}
+            disabled={ocupado}
             className={`h-[50px] rounded-principal border-0 bg-destaque text-base font-semibold text-superficie disabled:opacity-60 ${editando ? "w-full" : "w-28"}`}
           >
             {salvando ? "Salvando…" : "Salvar"}
