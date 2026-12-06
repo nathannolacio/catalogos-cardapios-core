@@ -102,6 +102,7 @@ export function AbasCliente({
           key={i.slug}
           href={`${base}/${i.slug}`}
           aria-current={ativo(i.slug) ? "page" : undefined}
+          aria-label={aria(i.slug, i.completo)}
           className={`flex h-11 items-center gap-3 rounded-principal px-3 text-sm ${
             ativo(i.slug) ? "bg-etiqueta font-semibold text-texto" : "font-medium text-texto-2"
           }`}

@@ -57,8 +57,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const formas = completo && produtos ? await formasDoProduto(db, t.id, completo.id) : [];
   const catSugerida = abrirNovo && categoria && cats.some((c) => c.id === categoria) ? categoria : undefined;
   return (
-    <>
-      <CatalogoLista tenantId={t.id} grupos={grupos} totalItens={itens.length} totalCategorias={cats.length} vocab={vocab} />
+    // Computador: lista à esquerda, painel fixo à direita (rolagem própria); celular: o painel cobre a tela.
+    <div className="md:-mx-10 md:-mb-10 md:-mt-7 md:flex md:items-start">
+      <div className="min-w-0 flex-1 md:px-10 md:pb-10 md:pt-7">
+        <CatalogoLista tenantId={t.id} grupos={grupos} totalItens={itens.length} totalCategorias={cats.length} vocab={vocab} abertoId={completo?.id} />
+      </div>
       {abrirCategorias === "1" && <CategoriasPainel tenantId={t.id} categorias={painel} vocab={vocab} />}
       {(completo || abrirNovo) && (
         <ProdutoPainel
@@ -85,6 +88,6 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           }
         />
       )}
-    </>
+    </div>
   );
 }

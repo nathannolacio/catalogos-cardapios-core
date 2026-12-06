@@ -7,11 +7,14 @@ export function CampoBusca({
   onChange,
   rotulo,
   placeholder,
+  pilula = false,
 }: {
   valor: string;
   onChange: (v: string) => void;
   rotulo: string;
   placeholder: string;
+  /** Computador: campo em pílula (clientes). */
+  pilula?: boolean;
 }) {
   const id = useId();
   return (
@@ -39,7 +42,9 @@ export function CampoBusca({
         value={valor}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-[46px] w-full min-w-0 rounded-principal border border-borda-forte bg-superficie pl-[42px] pr-3.5 text-base text-texto placeholder:text-texto-3"
+        className={`h-[46px] w-full min-w-0 border bg-superficie pl-[42px] pr-2.5 text-base text-ellipsis text-texto placeholder:text-[15px] placeholder:text-texto-3 ${
+          pilula ? "rounded-full border-borda md:h-11" : "rounded-principal border-borda-forte"
+        }`}
       />
     </div>
   );
