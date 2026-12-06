@@ -33,3 +33,20 @@ test("reordenar um serviço muda a ordem em /api/catalogo (montarCatalogo)", asy
   assert.equal(await moverItem(t.id, "servicos", a.id, "cima"), false); // já é o primeiro
   assert.equal(await moverItem(t.id, "servicos", b.id, "baixo"), false); // já é o último
 });
+
+test("cadastro em série: categoria nova devolve id, nome repetido é recusado e cada produto entra no fim", async () => {
+  const { criarCategoria, criarServico } = await import("../src/lib/catalogo-dados");
+  const [t] = await db.insert(tenants).values({ slug: "serie", nome: "Série" }).returning();
+  const nova = await criarCategoria(t.id, "Balas");
+  assert.ok("ok" in nova && nova.id);
+  const repetida = await criarCategoria(t.id, "Balas");
+  assert.ok("erro" in repetida);
+  assert.equal(repetida.campos?.nome, "Você já tem uma categoria com esse nome.");
+  const id = (nova as { id: string }).id;
+  for (const n of ["Bala 1", "Bala 2", "Bala 3", "Bala 4", "Bala 5"]) {
+    const r = await criarServico(t.id, { nome: n, categoriaId: id, preco: "1,00", ativo: "on" });
+    assert.ok("ok" in r, JSON.stringify(r));
+  }
+  const nomes = (await montarCatalogo(t)).categorias[0].servicos.map((s: { nome: string }) => s.nome);
+  assert.deepEqual(nomes, ["Bala 1", "Bala 2", "Bala 3", "Bala 4", "Bala 5"]);
+});

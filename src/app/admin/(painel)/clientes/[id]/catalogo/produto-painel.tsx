@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { apagarProdutoAdmin, criarProdutoAdmin, salvarProdutoAdmin } from "@/app/admin/catalogo-actions";
+import { apagarProdutoAdmin, criarCategoriaAdmin, criarProdutoAdmin, salvarProdutoAdmin } from "@/app/admin/catalogo-actions";
 import { useSairSemSalvar } from "@/components/admin/use-sair-sem-salvar";
+import { CampoCategoria } from "./campo-categoria";
 import { CampoFoto } from "@/components/painel/campo-foto";
 import { FolhaConfirmacao } from "@/components/painel/folha-confirmacao";
 import { FormasVendaCampo } from "@/components/painel/formas-venda-campo";
@@ -35,7 +36,7 @@ const reais = (c: number | null) => (c === null ? "" : (c / 100).toFixed(2).repl
 
 export function ProdutoPainel({
   tenantId,
-  categorias,
+  categorias: categoriasDaLista,
   produto,
   categoriaInicial,
   vocab,
@@ -76,6 +77,12 @@ export function ProdutoPainel({
       formas: (!produtos ? [] : produto ? formasDoFormulario(formas, produto.precoCentavos) : formasDoProdutoNovo()) as FormaForm[],
     }),
     [produto, formas, produtos, categoriaInicial],
+  );
+  // Categorias criadas aqui entram no fim da lista até a página trazer a lista nova.
+  const [criadas, setCriadas] = useState<{ id: string; nome: string }[]>([]);
+  const categorias = useMemo(
+    () => [...categoriasDaLista, ...criadas.filter((c) => !categoriasDaLista.some((x) => x.id === c.id))],
+    [categoriasDaLista, criadas],
   );
   const [v, setV] = useState(inicial);
   const [base, setBase] = useState(inicial);
@@ -124,7 +131,7 @@ export function ProdutoPainel({
     });
   };
 
-  async function enviar(e: React.FormEvent) {
+  async function enviar(e: React.FormEvent, outro = false) {
     e.preventDefault();
     if (salvando) return;
     setSalvando(true);
@@ -163,6 +170,15 @@ export function ProdutoPainel({
         setFoto(null);
         setFotoRemovida(false);
         router.refresh();
+      } else if (outro) {
+        // Só a categoria fica; formas voltam ao padrão, foto vazia, Visível ligado e foco em Nome.
+        const limpo = { ...inicial, categoriaId: v.categoriaId, formas: produtos ? formasDoProdutoNovo() : [] };
+        setV(limpo);
+        setBase(limpo);
+        setFoto(null);
+        setFotoRemovida(false);
+        router.refresh();
+        nomeRef.current?.focus();
       } else {
         saida.liberar();
         setTimeout(() => router.push(lista, { scroll: false }), 1400);
@@ -314,23 +330,21 @@ export function ProdutoPainel({
           {produtos && <FormasVendaCampo formas={v.formas} onChange={mudarFormas} modo={atacadoModo} erros={erros} />}
 
           <section className={`${CAIXA} flex flex-col gap-3.5`}>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="pc" className="text-sm font-medium">Categoria</label>
-              <select
-                id="pc"
-                value={v.categoriaId}
-                aria-invalid={!!erros.categoriaId}
-                aria-describedby={erros.categoriaId ? "pe-categoriaId" : undefined}
-                onChange={(e) => mudar("categoriaId", e.target.value)}
-                className={`${SELETOR} ${erros.categoriaId ? "border-2 border-erro" : ""}`}
-              >
-                {categorias.map((c) => (
-                  <option key={c.id} value={c.id}>{c.nome}</option>
-                ))}
-                <option value="">Sem categoria</option>
-              </select>
-              {campoErro("categoriaId")}
-            </div>
+            <CampoCategoria
+              categorias={categorias}
+              valor={v.categoriaId}
+              erro={erros.categoriaId}
+              onChange={(id) => mudar("categoriaId", id)}
+              onCriar={async (nome) => {
+                const r = await criarCategoriaAdmin(tenantId, nome);
+                if ("erro" in r) return { erro: r.campos?.nome ?? r.erro };
+                if (!r.id) return { erro: ERRO_GERAL };
+                setCriadas((c) => [...c, { id: r.id as string, nome: nome.trim() }]);
+                mudar("categoriaId", r.id);
+                router.refresh();
+                return { id: r.id };
+              }}
+            />
             {duracao && (
               <div className="flex flex-col gap-1.5">
                 <p className="m-0 text-sm font-medium">Duração <span className="font-normal text-texto-3">(opcional)</span></p>
@@ -373,11 +387,21 @@ export function ProdutoPainel({
           )}
         </div>
 
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-borda bg-superficie px-4 pb-6 pt-3 md:left-auto md:w-[480px] md:pb-4">
+        <div className="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t border-borda bg-superficie px-4 pb-6 pt-3 md:left-auto md:w-[480px] md:pb-4">
+          {!editando && (
+            <button
+              type="button"
+              disabled={salvando}
+              onClick={(e) => enviar(e, true)}
+              className="h-[50px] min-w-0 flex-1 rounded-principal border border-borda-forte bg-superficie text-sm font-semibold text-texto disabled:opacity-60"
+            >
+              Salvar e cadastrar outro
+            </button>
+          )}
           <button
             type="submit"
             disabled={salvando}
-            className="h-[50px] w-full rounded-principal border-0 bg-destaque text-base font-semibold text-superficie disabled:opacity-60"
+            className={`h-[50px] rounded-principal border-0 bg-destaque text-base font-semibold text-superficie disabled:opacity-60 ${editando ? "w-full" : "w-28"}`}
           >
             {salvando ? "Salvando…" : "Salvar"}
           </button>
