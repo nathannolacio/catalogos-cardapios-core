@@ -12,12 +12,15 @@ export function CampoCategoria({
   erro,
   onChange,
   onCriar,
+  onCriando,
 }: {
   categorias: { id: string; nome: string }[];
   valor: string;
   erro?: string;
   onChange: (id: string) => void;
   onCriar: (nome: string) => Promise<{ id: string } | { erro: string }>;
+  /** Avisa quando começa/termina a criação (para bloquear o salvar). */
+  onCriando?: (criando: boolean) => void;
 }) {
   const [aberto, setAberto] = useState(false);
   const [nome, setNome] = useState("");
@@ -25,6 +28,7 @@ export function CampoCategoria({
   const [criando, setCriando] = useState(false);
 
   function cancelar() {
+    if (criando) return;
     setAberto(false);
     setNome("");
     setErroNovo("");
@@ -33,15 +37,21 @@ export function CampoCategoria({
   async function criar() {
     if (criando) return;
     setCriando(true);
+    onCriando?.(true);
     setErroNovo("");
     try {
       const r = await onCriar(nome);
       if ("erro" in r) setErroNovo(r.erro);
-      else cancelar();
+      else {
+        setAberto(false);
+        setNome("");
+        setErroNovo("");
+      }
     } catch {
       setErroNovo("Não foi possível criar. Tente de novo.");
     } finally {
       setCriando(false);
+      onCriando?.(false);
     }
   }
 
@@ -53,7 +63,8 @@ export function CampoCategoria({
         id="pc"
         value={aberto ? NOVA : valor}
         aria-invalid={!!erro}
-        aria-describedby={erro ? "pe-categoriaId" : undefined}
+        disabled={criando}
+        aria-describedby={erro && !aberto ? "pe-categoriaId" : undefined}
         onChange={(e) => (e.target.value === NOVA ? setAberto(true) : (cancelar(), onChange(e.target.value)))}
         className={`${SELETOR} ${erro ? "border-2 border-erro" : ""}`}
       >
@@ -94,7 +105,7 @@ export function CampoCategoria({
             <p role="alert" id="pe-categoria-nova" className="m-0 text-[13px] text-erro">{msg}</p>
           )}
           <div className="flex gap-2">
-            <button type="button" onClick={cancelar} className="h-11 flex-1 rounded-principal border border-borda-forte bg-superficie text-sm font-semibold text-texto">
+            <button type="button" disabled={criando} onClick={cancelar} className="h-11 flex-1 rounded-principal border border-borda-forte bg-superficie text-sm font-semibold text-texto disabled:opacity-60">
               Cancelar
             </button>
             <button type="button" disabled={criando} onClick={criar} className="h-11 flex-1 rounded-principal border-0 bg-destaque text-sm font-semibold text-superficie disabled:opacity-60">
