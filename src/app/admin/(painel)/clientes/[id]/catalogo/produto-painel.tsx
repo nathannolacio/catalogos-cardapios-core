@@ -222,22 +222,22 @@ export function ProdutoPainel({
   return (
     <div
       ref={raiz}
-      className="fixed inset-0 z-40 overflow-y-auto overflow-x-hidden bg-fundo md:left-auto md:w-[480px] md:border-l md:border-borda md:shadow-[0_0_32px_rgba(9,9,11,0.12)]"
+      className="fixed inset-0 z-40 overflow-y-auto overflow-x-hidden bg-fundo md:sticky md:inset-auto md:top-0 md:z-auto md:flex md:h-screen md:w-[480px] md:shrink-0 md:flex-col md:overflow-hidden md:border-l md:border-borda"
     >
-      <form onSubmit={enviar} noValidate>
-        <header className="sticky top-0 z-10 flex h-[60px] items-center justify-between gap-1 border-b border-borda bg-superficie pl-1 pr-3">
+      <form onSubmit={enviar} noValidate className="md:flex md:min-h-0 md:flex-1 md:flex-col">
+        <header className="sticky top-0 z-10 flex h-[60px] shrink-0 items-center justify-between gap-1 border-b border-borda bg-superficie pl-1 pr-3">
           <div className="flex min-w-0 items-center gap-1">
-            <Link href={lista} scroll={false} aria-label="Voltar para o catálogo" className="flex h-11 w-11 shrink-0 items-center justify-center text-texto">
+            <Link href={lista} scroll={false} aria-label="Voltar para o catálogo" className="flex h-11 w-11 shrink-0 md:hidden items-center justify-center text-texto">
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
             </Link>
             <h1 className="m-0 truncate text-[17px] font-semibold">{editando ? vocab.editarItem : vocab.novoItem}</h1>
           </div>
-          <Link href={lista} scroll={false} className="flex h-11 items-center px-2.5 text-sm font-semibold text-texto">
+          <Link href={lista} scroll={false} className="flex h-11 items-center px-2.5 text-sm font-semibold text-texto md:hidden">
             Fechar
           </Link>
         </header>
 
-        <div className="flex flex-col gap-3 px-3 pb-32 pt-4">
+        <div className="flex flex-col gap-3 px-3 pb-32 pt-4 md:min-h-0 md:flex-1 md:overflow-y-auto md:px-5 md:pb-6">
           <CampoFoto
             variante="grande"
             urlAtual={produto?.fotoUrl ?? null}
@@ -381,13 +381,16 @@ export function ProdutoPainel({
           )}
 
           {editando && (
-            <button type="button" onClick={() => setApagarAberto(true)} className="mx-auto mt-2 flex h-11 items-center px-3 text-sm font-medium text-erro">
+            <button type="button" onClick={() => setApagarAberto(true)} className="mx-auto mt-2 flex h-11 items-center px-3 text-sm font-medium text-erro md:mx-0 md:mt-4 md:self-start md:px-1">
               {vocab.excluirItem}
             </button>
           )}
         </div>
 
-        <div className="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t border-borda bg-superficie px-4 pb-6 pt-3 md:left-auto md:w-[480px] md:pb-4">
+        <div className="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t border-borda bg-superficie px-4 pb-6 pt-3 md:static md:shrink-0 md:pb-4">
+          <Link href={lista} scroll={false} className="hidden h-[50px] items-center justify-center rounded-principal border border-borda-forte bg-superficie px-5 text-sm font-semibold text-texto md:flex">
+            Fechar
+          </Link>
           {!editando && (
             <button
               type="button"

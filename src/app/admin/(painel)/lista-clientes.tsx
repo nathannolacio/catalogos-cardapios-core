@@ -61,12 +61,13 @@ export function ListaClientes({ clientes }: { clientes: ClienteLista[] }) {
         </div>
       ) : (
         <>
-          <div className="mt-4 md:max-w-[520px]">
+          <div className="mt-4">
             <CampoBusca
               valor={busca}
               onChange={setBusca}
               rotulo="Buscar cliente pelo nome ou endereço"
               placeholder="Buscar por nome ou endereço"
+              pilula
             />
           </div>
 
@@ -81,18 +82,31 @@ export function ListaClientes({ clientes }: { clientes: ClienteLista[] }) {
             </div>
           ) : (
             <ul className="mt-4 overflow-hidden rounded-cartao border border-borda bg-superficie">
+              <li aria-hidden="true" className="hidden grid-cols-[minmax(0,1fr)_130px_110px_90px_18px] items-center gap-4 border-b border-divisor bg-fundo px-5 py-2.5 text-xs font-semibold text-texto-2 md:grid">
+                <span>Cliente</span>
+                <span>Tipo</span>
+                <span>Situação</span>
+                <span>Plano</span>
+                <span />
+              </li>
               {visiveis.map((c) => (
                 <li key={c.id} className="border-b border-divisor last:border-b-0">
-                  <Link href={`/admin/clientes/${c.id}`} className="flex items-center gap-3 px-4 py-3.5 text-texto">
+                  <Link
+                    href={`/admin/clientes/${c.id}`}
+                    className="flex items-center gap-3 px-4 py-3.5 text-texto md:grid md:grid-cols-[minmax(0,1fr)_130px_110px_90px_18px] md:gap-4 md:px-5 md:hover:bg-fundo"
+                  >
                     <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
                       <span className="truncate text-[15px] font-semibold">{c.nome}</span>
                       <span className="truncate text-[13px] text-texto-2">{c.endereco}</span>
-                      <span className="mt-1.5 flex flex-wrap gap-1.5">
+                      <span className="mt-1.5 flex flex-wrap gap-1.5 md:hidden">
                         <PilulaTipo tipo={c.tipo} />
                         <PilulaSituacao status={c.status} />
                         <PilulaPlano plano={c.plano} />
                       </span>
                     </span>
+                    <span className="hidden md:flex"><PilulaTipo tipo={c.tipo} /></span>
+                    <span className="hidden md:flex"><PilulaSituacao status={c.status} /></span>
+                    <span className="hidden md:flex"><PilulaPlano plano={c.plano} /></span>
                     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-texto-3">
                       <path d="m9 6 6 6-6 6" />
                     </svg>

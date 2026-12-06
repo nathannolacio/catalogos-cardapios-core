@@ -29,12 +29,15 @@ export function CatalogoLista({
   totalItens,
   totalCategorias,
   vocab,
+  abertoId,
 }: {
   tenantId: string;
   grupos: GrupoCatalogo[];
   totalItens: number;
   totalCategorias: number;
   vocab: Vocabulario;
+  /** Produto aberto no painel ao lado (computador): fica destacado. */
+  abertoId?: string;
 }) {
   const [busca, setBusca] = useState("");
   const [ordenar, setOrdenar] = useState(false);
@@ -92,7 +95,7 @@ export function CatalogoLista({
         <Link
           href={novo}
           scroll={false}
-          className="inline-flex h-[46px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-principal border border-destaque bg-destaque px-3.5 text-sm font-semibold text-superficie"
+          className="inline-flex h-[46px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-principal border border-destaque bg-destaque px-3 text-sm font-semibold text-superficie"
         >
           <Icone d="M12 5v14M5 12h14" traco={2} />
           {vocab.novoItem}
@@ -105,10 +108,10 @@ export function CatalogoLista({
         </div>
       ) : (
         <>
-          <div className="flex items-center justify-between gap-2 px-4 pt-1">
-            <p className="text-[13px] text-texto-2">{resumo}</p>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 px-4 pt-1">
+            <p className="whitespace-nowrap text-[13px] text-texto-2">{resumo}</p>
             <span className="flex">
-              <Link href={`${base}?categorias=1`} scroll={false} className="flex h-11 items-center gap-1.5 px-2.5 text-sm font-semibold">
+              <Link href={`${base}?categorias=1`} scroll={false} className="flex h-11 items-center gap-1.5 px-2 text-sm font-semibold">
                 <Icone d="M4 7h16M4 12h16M4 17h10" />
                 Categorias
               </Link>
@@ -116,7 +119,7 @@ export function CatalogoLista({
                 type="button"
                 aria-pressed={ordenar}
                 onClick={() => setOrdenar((o) => !o)}
-                className="flex h-11 items-center gap-1.5 px-2.5 text-sm font-semibold md:hidden"
+                className="flex h-11 items-center gap-1.5 px-2 text-sm font-semibold md:hidden"
               >
                 <Icone d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4" />
                 {ordenar ? "Concluir" : "Ordenar"}
@@ -160,7 +163,11 @@ export function CatalogoLista({
                   )}
                   {g.itens.length === 0 && <p className="px-4 py-3 text-[13px] text-texto-2">{vocab.nenhumNaCategoria}</p>}
                   {g.itens.map((it) => (
-                    <div key={it.id} className="flex items-center gap-3 border-b border-divisor px-4 py-2.5 last:border-b-0">
+                    <div
+                      key={it.id}
+                      aria-current={abertoId === it.id ? "true" : undefined}
+                      className={`flex items-center gap-3 border-b border-divisor px-4 py-2.5 last:border-b-0 ${abertoId === it.id ? "bg-etiqueta" : ""}`}
+                    >
                       <Link
                         href={`${base}?produto=${it.id}`}
                         scroll={false}

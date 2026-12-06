@@ -130,3 +130,16 @@ test("publicação: folha com children/confirmarDesativado, excluir só com nome
   assert.equal(existsSync("src/app/admin/(painel)/clientes/[id]/publicacao-card.tsx"), false);
   for (const f of ["plano-status.tsx", "tipo-form.tsx"]) assert.match(readFileSync(dir + f, "utf8"), /FolhaConfirmacao/);
 });
+
+test("010 computador: painel ao lado da lista, Fechar no rodapé e setas na linha", () => {
+  const d = "src/app/admin/(painel)/clientes/[id]/catalogo/";
+  assert.match(readFileSync(d + "page.tsx", "utf8"), /md:flex md:items-start/);
+  const painel = readFileSync(d + "produto-painel.tsx", "utf8");
+  assert.match(painel, /md:sticky/);
+  assert.doesNotMatch(painel, /md:left-auto/);
+  assert.match(readFileSync(d + "categorias-painel.tsx", "utf8"), /md:sticky/);
+  const lista = readFileSync(d + "catalogo-lista.tsx", "utf8");
+  assert.match(lista, /shrink-0 md:flex/);
+  assert.match(lista, /aria-current=\{abertoId === it\.id/);
+  assert.match(readFileSync("src/components/admin/abas-cliente.tsx", "utf8").split('variante === "embaixo"')[1], /aria-label=\{aria\(i\.slug, i\.completo\)\}/);
+});

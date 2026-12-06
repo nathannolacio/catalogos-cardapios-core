@@ -115,7 +115,7 @@ export function CategoriasPainel({ tenantId, categorias, vocab: v }: { tenantId:
   }
 
   return (
-    <div className="fixed inset-0 z-40 overflow-y-auto bg-fundo md:left-auto md:w-[480px] md:border-l md:border-borda md:shadow-[0_0_32px_rgba(9,9,11,0.12)]">
+    <div className="fixed inset-0 z-40 overflow-y-auto bg-fundo md:sticky md:inset-auto md:top-0 md:z-auto md:h-screen md:w-[480px] md:shrink-0 md:border-l md:border-borda">
       <header className="sticky top-0 z-10 flex h-[60px] items-center justify-between gap-1 border-b border-borda bg-superficie pl-1 pr-3">
         <div className="flex items-center gap-1">
           <Link href={voltar} scroll={false} aria-label="Voltar para o catálogo" className="flex h-11 w-11 items-center justify-center text-texto">
